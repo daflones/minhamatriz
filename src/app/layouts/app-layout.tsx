@@ -15,6 +15,7 @@ import { CelestialBackground } from '@/components/geometria';
 import { GalaxyBackground } from '@/components/ui/galaxy-background';
 import { useAuth } from '@/features/auth/auth-context';
 import { useExperience, ExperienceControls } from '@/features/app/ExperienceControls';
+import { ModuleSearch } from '@/features/app/ModuleSearch';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 
@@ -220,6 +221,7 @@ export function AppLayout() {
             </NavLink>
           </div>
           <div className="flex items-center gap-1">
+            <ModuleSearch />
             <ExperienceControls experience={experience} />
             <Dialog><DialogTrigger asChild><Button variant="ghost" size="icon" aria-label="Notificações"><Bell className="h-5 w-5" /></Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>Notificações</DialogTitle><DialogDescription>Seu espaço de novidades.</DialogDescription></DialogHeader><div className="mm-notification-empty"><Bell className="mx-auto h-7 w-7 text-gold" /><p className="t-card mt-3 text-ivory">Notificações em preparação</p><p className="t-caption mt-2 text-lavender">Este recurso ainda não está ativo.</p></div></DialogContent></Dialog>
             <NavLink
@@ -236,8 +238,8 @@ export function AppLayout() {
         <main id="conteudo" className="relative isolate min-w-0 flex-1 px-4 pb-24 pt-6 lg:px-8 lg:pb-10">
           <div className="mm-atmosphere pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
             {!quietAtmosphere && <CelestialBackground variant="minimal" intensity={0.6} speed={0.6} />}
-            <GalaxyBackground routeKey={location.pathname} quiet={protectedMatrix || quietAtmosphere} intensity={quietAtmosphere ? 0 : protectedMatrix ? .72 : 1} />
-            <BrandAtmosphere showEmblem={!(location.pathname === "/app" || location.pathname.startsWith("/app/matriz") || location.pathname.startsWith("/app/conexoes") || location.pathname.startsWith("/app/arquetipos"))} />
+            {!quietAtmosphere && <GalaxyBackground routeKey={location.pathname} quiet={protectedMatrix} intensity={protectedMatrix ? .72 : 1} />}
+            {!quietAtmosphere && <BrandAtmosphere showEmblem={!(location.pathname === "/app" || location.pathname.startsWith("/app/matriz") || location.pathname.startsWith("/app/conexoes") || location.pathname.startsWith("/app/arquetipos"))} />}
           </div>
           <div ref={contentRef} className="mx-auto w-full min-w-0 max-w-[76rem]">
             <Outlet context={{ user }} />
