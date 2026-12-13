@@ -235,3 +235,25 @@ img, svg, video {
   .mm-brand-atmosphere *, .mm-brand-atmosphere *::before, .mm-brand-atmosphere *::after { animation:none!important; }
   .mm-editorial-link:hover { transform:none; }
 }
+
+/* Galaxy: single viewport-sized canvas per layout, not a document-height bitmap. */
+.mm-galaxy {
+  position:fixed; inset:0; width:100%; height:100vh; height:100dvh;
+  max-width:none; display:block; z-index:0; pointer-events:none;
+}
+.mm-brand-atmosphere { z-index:1; }
+.mm-atmosphere {
+  background:radial-gradient(ellipse 72% 28rem at 76% 0%,#49354f70,transparent 90%),
+    radial-gradient(ellipse 35rem 40rem at 0 24%,#49354f26,transparent 85%);
+}
+.mm-galaxy-panel {
+  background:linear-gradient(145deg,#49354f4d,#191521c2 70%);
+  border:1px solid #a593b53b;
+  box-shadow:inset 0 1px 0 #f2ebdd0b,0 14px 34px #120e1926;
+  backdrop-filter:blur(10px);
+}
+.mm-landing .mm-galaxy-panel { transition:box-shadow .3s,border-color .3s; }
+.mm-landing .mm-galaxy-panel:hover { border-color:#bca17455; box-shadow:inset 0 1px 0 #f2ebdd12,0 14px 34px #120e1933; }
+.mm-landing-strip { background:linear-gradient(90deg,transparent,#49354f42,transparent); border-block:1px solid #a593b52a; }
+.mm-landing-divider { height:1px; background:linear-gradient(90deg,transparent,#bca17444,transparent); }
+.mm-landing section[id] { scroll-margin-top:5rem; }
