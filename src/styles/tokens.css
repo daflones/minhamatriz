@@ -1,0 +1,62 @@
+/* Minha Matriz — design tokens (paleta oficial v1.2)
+   Autoridade: PROJETO-MESTRE §14 + Guia Tipográfico §2.
+   Não alterar os hex aprovados; variações técnicas derivam dos tokens. */
+
+@theme {
+  /* Paleta institucional */
+  --color-obsidian: #191521;
+  --color-plum: #49354f;
+  --color-gold: #bca174;
+  --color-ivory: #f2ebdd;
+  --color-lavender: #a593b5;
+
+  /* Variações técnicas derivadas dos tokens (contraste/hover/elevação) */
+  --color-obsidian-raised: #221b2e;
+  --color-obsidian-sunken: #120e19;
+  --color-plum-hover: #574061;
+  --color-plum-deep: #3a2a40;
+  --color-gold-hover: #cbb288;
+  --color-gold-deep: #a68d61;
+  --color-ivory-dim: #d9d0bf;
+  --color-lavender-deep: #8d7ba0;
+  --color-line: #49354f80;
+  --color-line-strong: #a593b54d;
+
+  /* Semânticos */
+  --color-background: var(--color-obsidian);
+  --color-surface: var(--color-plum);
+  --color-accent: var(--color-gold);
+  --color-foreground: var(--color-ivory);
+  --color-muted: var(--color-lavender);
+  --color-destructive: #c96f6f;
+  --color-destructive-foreground: #f6e3e3;
+  --color-success: #8fae8b;
+  --color-warning: #c9a86f;
+  --color-info: #8ba3ae;
+
+  /* Famílias tipográficas */
+  --font-editorial: 'Nyght Serif', 'Iowan Old Style', 'Palatino Linotype', serif;
+  --font-ui: 'Satoshi', 'Inter', 'Segoe UI', system-ui, sans-serif;
+
+  /* Raios (12–20px conforme guia) */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+
+  /* Animação base */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-micro: 160ms;
+  --duration-panel: 260ms;
+  --duration-reveal: 420ms;
+}
+
+/* CSS custom properties fora do @theme (acessíveis em qualquer contexto) */
+:root {
+  --content-max: 76rem;
+  --reading-measure: 68ch;
+  --sidebar-w: 16rem;
+  --sidebar-w-compact: 4.5rem;
+  --topbar-h: 4rem;
+  --bottomnav-h: 4.25rem;
+}

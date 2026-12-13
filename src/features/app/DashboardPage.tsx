@@ -1,0 +1,129 @@
+import { Link } from 'react-router-dom';
+import {
+  Sparkles, Grid3x3, CircleDot, Layers, HeartHandshake, BookOpenText,
+  ScrollText, Orbit, PenLine, Crown, Lock, ArrowRight,
+} from 'lucide-react';
+import { arcanaById, arcanaRoman } from '@domain/index';
+import { useMatrix } from '@/features/matrix/matrix-context';
+import { useAuth } from '@/features/auth/auth-context';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/feedback';
+import { formatDateBR } from '@/lib/utils';
+
+/**
+ * Meu Universo — hub pessoal com cartões reais que funcionam hoje
+ * (matriz, ciclos, memórias, conexões) e estados honestos para módulos
+ * dependentes de conteúdo/plano.
+ */
+export function DashboardPage() {
+  const { result, birthDateIso } = useMatrix();
+  const { user } = useAuth();
+
+  if (!result) {
+    return (
+      <EmptyState
+        icon={<Sparkles className="h-8 w-8" />}
+        title="Seu universo ainda não está desenhado"
+        description="Calcule sua matriz para desbloquear seu espaço pessoal."
+        action={<Button asChild><Link to="/calcular">Calcular gratuitamente</Link></Button>}
+      />
+    );
+  }
+
+  const essence = arcanaById(result.positions.E);
+  const personality = arcanaById(result.positions.A);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <header>
+        <p className="t-eyebrow text-gold">Meu Universo</p>
+        <h1 className="t-h1 mt-2 text-ivory">
+          {(user?.user_metadata?.display_name as string | undefined) ?? 'Bem-vinde'}
+        </h1>
+        <p className="t-caption mt-2 text-lavender">
+          {birthDateIso && `Matriz de ${formatDateBR(birthDateIso)} · `}
+          Versão metodológica {result.methodologyVersion}
+        </p>
+      </header>
+
+      {/* Cartões de essência/personalidade com próprios dados */}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <EssenceCard label="Sua essência" code="E" value={result.positions.E} name={essence.name} to="/app/matriz/casa/E" />
+        <EssenceCard label="Sua personalidade" code="A" value={result.positions.A} name={personality.name} to="/app/matriz/casa/A" />
+      </div>
+
+      {/* Próximos passos */}
+      <section className="rounded-2xl border border-line bg-plum-deep/60 p-5">
+        <p className="t-eyebrow mb-4 text-gold">Próximos passos</p>
+        <ul className="space-y-3">
+          <StepItem to="/app/matriz" icon={<Grid3x3 className="h-4 w-4" />} label="Explorar as 32 posições da matriz" />
+          <StepItem to="/app/memorias" icon={<ScrollText className="h-4 w-4" />} label={`Descobrir sua bagagem kármica (${result.karmicKey.join('–')})`} />
+          <StepItem to="/app/ciclos" icon={<CircleDot className="h-4 w-4" />} label="Abrir a Roda da Vida" />
+          <StepItem to="/app/conexoes" icon={<HeartHandshake className="h-4 w-4" />} label="Criar sua primeira conexão" />
+          <StepItem to="/app/diario" icon={<PenLine className="h-4 w-4" />} label="Escrever no diário da jornada" />
+        </ul>
+      </section>
+
+      {/* Módulos */}
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ModuleCard to="/app/matriz" icon={<Grid3x3 className="h-5 w-5" />} title="Minha Matriz" desc="As 32 posições, propósitos, canais e chakras." available />
+        <ModuleCard to="/app/ciclos" icon={<CircleDot className="h-5 w-5" />} title="Ciclos da Vida" desc="Roda 0–80 e os 16 capítulos de cinco cartas." available />
+        <ModuleCard to="/app/arquetipos" icon={<Layers className="h-5 w-5" />} title="Arquetipos" desc="Os 22 arcanos e suas representações." available />
+        <ModuleCard to="/app/templo" icon={<BookOpenText className="h-5 w-5" />} title="Templo Interior" desc="Meditações, mantras e práticas simbólicas." available />
+        <ModuleCard to="/app/oraculo" icon={<Orbit className="h-5 w-5" />} title="Oráculo" desc="Perguntas à base publicada — requer plano ativo e catálogo editorial." available={false} />
+        <ModuleCard to="/app/planos" icon={<Crown className="h-5 w-5" />} title="Planos e leituras" desc="Essência, Jornada e leituras tradicionais." available={false} />
+      </section>
+    </div>
+  );
+}
+
+function EssenceCard({ label, code, value, name, to }: { label: string; code: string; value: number; name: string; to: string }) {
+  return (
+    <Link to={to} className="group rounded-2xl border border-gold/25 bg-gold/5 p-5 transition-colors hover:border-gold/50">
+      <p className="t-eyebrow text-gold">{label} · {code}</p>
+      <div className="mt-3 flex items-center gap-4">
+        <span className="t-matrix-number flex h-14 w-14 items-center justify-center rounded-full border-2 border-gold text-2xl text-ivory">{value}</span>
+        <div>
+          <p className="t-h3 text-ivory">{arcanaRoman(value)} — {name}</p>
+          <p className="t-caption mt-1 text-lavender transition-colors group-hover:text-ivory">
+            Ver leitura da casa <ArrowRight className="inline h-3.5 w-3.5" />
+          </p>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+function StepItem({ to, icon, label }: { to: string; icon: React.ReactNode; label: string }) {
+  return (
+    <li>
+      <Link to={to} className="t-ui flex items-center gap-3 rounded-lg px-3 py-2 text-ivory transition-colors hover:bg-plum/50">
+        <span className="text-gold">{icon}</span>
+        {label}
+        <ArrowRight className="ml-auto h-4 w-4 text-lavender/50" />
+      </Link>
+    </li>
+  );
+}
+
+function ModuleCard({ to, icon, title, desc, available }: { to: string; icon: React.ReactNode; title: string; desc: string; available: boolean }) {
+  return (
+    <Link
+      to={to}
+      className={`group flex flex-col gap-3 rounded-2xl border p-5 transition-colors ${
+        available
+          ? 'border-line bg-plum-deep/60 hover:border-gold/50'
+          : 'border-line/60 bg-obsidian-sunken/40'
+      }`}
+    >
+      <span className={available ? 'text-gold' : 'text-lavender/50'}>{icon}</span>
+      <div>
+        <p className="t-ui flex items-center gap-2 text-ivory">
+          {title}
+          {!available && <Lock className="h-3.5 w-3.5 text-lavender/50" aria-label="Em preparação" />}
+        </p>
+        <p className="t-caption mt-1 text-lavender">{desc}</p>
+      </div>
+    </Link>
+  );
+}

@@ -1,0 +1,264 @@
+import * as React from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, HeartHandshake, Plus, TriangleAlert } from 'lucide-react';
+import {
+  computePrimary, computeNatalMatrix, parseBirthDate, arcanaById, arcanaRoman,
+  jointResult, findJointProgram, karmicKeyString, computeWheelIntervals, type RelationType, RELATION_TYPES,
+} from '@domain/index';
+import { useMatrix } from '@/features/matrix/matrix-context';
+import { DateField } from '@/components/domain/DateField';
+import { MatrixDiagram } from '@/components/domain/MatrixDiagram';
+import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/feedback';
+import { Separator } from '@/components/ui/primitives';
+
+interface SavedConnection {
+  id: string;
+  name: string;
+  birthDateIso: string;
+  role: RelationType;
+  createdAt: string;
+}
+
+const ROLE_LABELS: Record<string, string> = Object.fromEntries(
+  RELATION_TYPES.map((r) => [r.id, r.label]),
+);
+
+const STORE_KEY = 'mm:conexoes';
+
+function loadConnections(): SavedConnection[] {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) ?? '[]'); } catch { return []; }
+}
+function saveConnections(list: SavedConnection[]) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(list));
+}
+
+export function ConexoesPage() {
+  const { result } = useMatrix();
+  const [connections, setConnections] = React.useState<SavedConnection[]>(() => loadConnections());
+  const [creating, setCreating] = React.useState(false);
+  const navigate = useNavigate();
+
+  if (!result) {
+    return (
+      <EmptyState
+        icon={<HeartHandshake className="h-8 w-8" />}
+        title="Calcule sua matriz para criar conexões"
+        description="A compatibilidade compara a sua matriz com a da outra pessoa."
+        action={<Button asChild><Link to="/calcular">Calcular</Link></Button>}
+      />
+    );
+  }
+
+  const create = (c: SavedConnection) => {
+    const next = [...connections, c];
+    setConnections(next);
+    saveConnections(next);
+    setCreating(false);
+    navigate(`/app/conexoes/${c.id}`);
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="t-eyebrow text-gold">Nossa Conexão</p>
+          <h1 className="t-h1 mt-2 text-ivory">Conexões</h1>
+          <p className="t-caption mt-2 text-lavender">
+            Sobreposição simbólica de duas matrizes — vínculos amorosos, familiares, de amizade ou sociedades.
+          </p>
+        </div>
+        <Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" /> Nova conexão</Button>
+      </header>
+
+      {creating && <NewConnectionForm onCreate={create} onCancel={() => setCreating(false)} />}
+
+      {connections.length === 0 && !creating && (
+        <EmptyState
+          icon={<HeartHandshake className="h-8 w-8" />}
+          title="Nenhuma conexão ainda"
+          description="Informe a data de nascimento da outra pessoa para revelar a essência do vínculo."
+          action={<Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" /> Criar conexão</Button>}
+        />
+      )}
+
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {connections.map((c) => (
+          <li key={c.id}>
+            <Link to={`/app/conexoes/${c.id}`} className="block rounded-xl border border-line bg-plum-deep/60 p-4 transition-colors hover:border-gold/50">
+              <p className="t-ui text-ivory">{c.name}</p>
+              <p className="t-caption mt-1 text-lavender">{ROLE_LABELS[c.role]}</p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function NewConnectionForm({ onCreate, onCancel }: { onCreate: (c: SavedConnection) => void; onCancel: () => void }) {
+  const [name, setName] = React.useState('');
+  const [iso, setIso] = React.useState('');
+  const [role, setRole] = React.useState<RelationType>('romantic');
+  const [error, setError] = React.useState<string | null>(null);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      parseBirthDate(iso);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Data inválida.');
+      return;
+    }
+    if (!name.trim()) { setError('Informe o nome da pessoa.'); return; }
+    onCreate({
+      id: crypto.randomUUID(),
+      name: name.trim(),
+      birthDateIso: iso,
+      role,
+      createdAt: new Date().toISOString(),
+    });
+  };
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-4 rounded-2xl border border-gold/25 bg-plum-deep/60 p-5" noValidate>
+      <p className="t-ui text-ivory">Nova conexão</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="conn-name" className="t-caption text-lavender">Nome ou iniciais</label>
+          <input
+            id="conn-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold"
+            required
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="conn-role" className="t-caption text-lavender">Tipo de vínculo</label>
+          <select
+            id="conn-role"
+            value={role}
+            onChange={(e) => setRole(e.target.value as RelationType)}
+            className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold"
+          >
+            {RELATION_TYPES.map((r) => (
+              <option key={r.id} value={r.id}>{r.label}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div>
+        <label htmlFor="conn-date" className="t-caption text-lavender">Data de nascimento da pessoa</label>
+        <div className="mt-1.5 max-w-sm">
+          <DateField id="conn-date" value={iso} onChange={setIso} error={error ?? undefined} required />
+        </div>
+      </div>
+      <div className="flex gap-2">
+        <Button type="submit">Revelar compatibilidade</Button>
+        <Button type="button" variant="ghost" onClick={onCancel}>Cancelar</Button>
+      </div>
+    </form>
+  );
+}
+
+export function ConexaoDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const { result: mine, birthDateIso: myBirth } = useMatrix();
+  const connections = React.useMemo(loadConnections, []);
+  const conn = connections.find((c) => c.id === id);
+  const navigate = useNavigate();
+
+  if (!mine || !myBirth) {
+    return <EmptyState title="Calcule sua matriz primeiro" action={<Button asChild><Link to="/calcular">Calcular</Link></Button>} />;
+  }
+  if (!conn) {
+    return <EmptyState title="Conexão não encontrada" action={<Button asChild><Link to="/app/conexoes">Ver conexões</Link></Button>} />;
+  }
+
+  const theirs = computeNatalMatrix(parseBirthDate(conn.birthDateIso));
+  const joint = jointResult(
+    computePrimary(mine.birthDate),
+    computePrimary(theirs.birthDate),
+  );
+  const jointProgram = findJointProgram(joint.karmicKey);
+
+  return (
+    <article className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+      <Button variant="ghost" size="sm" className="self-start" onClick={() => navigate('/app/conexoes')}>
+        <ArrowLeft className="h-4 w-4" /> Conexões
+      </Button>
+      <header>
+        <p className="t-eyebrow text-gold">{ROLE_LABELS[conn.role]}</p>
+        <h1 className="t-h1 mt-2 text-ivory">Você × {conn.name}</h1>
+        <p className="t-caption mt-2 text-lavender">
+          Matriz conjunta — nove pontos sobrepostos mais a bagagem compartilhada.
+        </p>
+      </header>
+
+      {/* Nove pontos */}
+      <section className="rounded-2xl border border-line bg-plum-deep/60 p-5">
+        <p className="t-eyebrow mb-4 text-gold">Nove pontos do vínculo</p>
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+          {(
+            [
+              ['Essência do vínculo', joint.positions.E],
+              ['Retrato em conjunto', joint.positions.A],
+              ['Essência superior', joint.positions.B],
+              ['Céu do vínculo', joint.positions.W],
+              ['Terra do vínculo', joint.positions.K],
+              ['Canal relacional', joint.positions.AMOR],
+              ['Interseção', joint.positions.R],
+              ['Canal material', joint.positions.DINHEIRO],
+              ['Recursos', joint.positions.Y],
+            ] as const
+          ).map(([label, v]) => (
+            <div key={label} className="rounded-lg border border-line bg-obsidian-sunken/60 p-3 text-center">
+              <p className="t-caption text-[0.65rem] text-lavender">{label}</p>
+              <p className="t-matrix-number mt-1 text-2xl text-gold">{v}</p>
+              <p className="t-caption mt-1 text-ivory">{arcanaRoman(v)} — {arcanaById(v).name}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Bagagem compartilhada */}
+      <section className="rounded-2xl border border-line bg-plum-deep/60 p-5">
+        <p className="t-eyebrow mb-2 text-gold">Bagagem kármica compartilhada</p>
+        <p className="t-ui text-ivory">Chave conjunta {karmicKeyString(joint.karmicKey)}</p>
+        {jointProgram ? (
+          <div className="mt-3">
+            <p className="t-card text-ivory">
+              {jointProgram.title || `Programa conjunto ${jointProgram.codeString}`}
+            </p>
+            {jointProgram.editorialStatus === 'pending_title' && (
+              <p className="t-caption mt-1 text-lavender">Título autoral aguardando aprovação editorial.</p>
+            )}
+            <Separator className="my-3" />
+            <p className="t-caption text-lavender">
+              Aprendizados e padrões simbólicos compartilhados do vínculo — a narrativa expandida segue o catálogo editorial.
+            </p>
+          </div>
+        ) : (
+          <p className="t-body mt-2 text-lavender">Combinação sem programa catalogado (uma das 9 caudas exclusivas de casal ainda sem nome editorial).</p>
+        )}
+      </section>
+
+      <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-4">
+        <MatrixDiagram positions={joint.positions} wheelIntervals={computeWheelIntervals(joint.positions)} />
+        <p className="t-caption mt-2 text-center text-lavender">
+          Matriz conjunta — sobreposição dos nove pontos de ambas as matrizes.
+        </p>
+      </div>
+
+      <aside className="flex items-start gap-3 rounded-xl border border-gold/25 bg-gold/5 p-4" role="note">
+        <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
+        <p className="t-caption text-lavender">
+          A compatibilidade indica padrões e dinâmicas simbólicas do vínculo — não
+          decide se um relacionamento “dá certo”. Nenhuma outra pessoa aparece na
+          conta sem consentimento e leituras conjuntas guardam suas privacidades.
+        </p>
+      </aside>
+    </article>
+  );
+}

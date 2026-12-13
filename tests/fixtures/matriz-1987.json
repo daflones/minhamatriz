@@ -1,0 +1,416 @@
+{
+  "status": "fixture derivada; validar versão metodológica antes de publicar",
+  "birth_date": "1987-10-06",
+  "positions": {
+    "A": 6,
+    "B": 10,
+    "C": 7,
+    "D": 5,
+    "E": 10,
+    "F": 16,
+    "G": 17,
+    "H": 12,
+    "I": 11,
+    "AP": 11,
+    "J": 15,
+    "K": 20,
+    "L": 16,
+    "M": 17,
+    "N": 9,
+    "O": 10,
+    "P": 22,
+    "Q": 5,
+    "R": 5,
+    "S": 20,
+    "T": 6,
+    "U": 22,
+    "V": 7,
+    "W": 3,
+    "X": 9,
+    "Y": 6,
+    "Z": 17,
+    "SEX": 21,
+    "C1": 8,
+    "C2": 3,
+    "AMOR": 20,
+    "DINHEIRO": 22
+  },
+  "purposes": {
+    "sky": 15,
+    "earth": 13,
+    "personal": 10,
+    "male_line": 10,
+    "female_line": 10,
+    "social": 20,
+    "universal": 3
+  },
+  "karmic_key_provisional": [
+    15,
+    20,
+    5
+  ],
+  "wheel_segments": [
+    {
+      "age_start": 0,
+      "age_end": 10,
+      "values": [
+        6,
+        16,
+        10,
+        5,
+        22,
+        6,
+        11,
+        9,
+        16
+      ]
+    },
+    {
+      "age_start": 10,
+      "age_end": 20,
+      "values": [
+        16,
+        22,
+        6,
+        14,
+        8,
+        8,
+        18,
+        10,
+        10
+      ]
+    },
+    {
+      "age_start": 20,
+      "age_end": 30,
+      "values": [
+        10,
+        11,
+        19,
+        10,
+        9,
+        17,
+        8,
+        7,
+        17
+      ]
+    },
+    {
+      "age_start": 30,
+      "age_end": 40,
+      "values": [
+        17,
+        22,
+        5,
+        11,
+        6,
+        19,
+        13,
+        20,
+        7
+      ]
+    },
+    {
+      "age_start": 40,
+      "age_end": 50,
+      "values": [
+        7,
+        15,
+        8,
+        9,
+        19,
+        5,
+        4,
+        16,
+        12
+      ]
+    },
+    {
+      "age_start": 50,
+      "age_end": 60,
+      "values": [
+        12,
+        5,
+        11,
+        10,
+        17,
+        12,
+        22,
+        9,
+        5
+      ]
+    },
+    {
+      "age_start": 60,
+      "age_end": 70,
+      "values": [
+        5,
+        8,
+        21,
+        10,
+        16,
+        7,
+        9,
+        20,
+        11
+      ]
+    },
+    {
+      "age_start": 70,
+      "age_end": 80,
+      "values": [
+        11,
+        21,
+        10,
+        9,
+        17,
+        22,
+        5,
+        11,
+        6
+      ]
+    }
+  ],
+  "life_chapters": [
+    {
+      "chapter": 1,
+      "age_start": 0,
+      "age_end": 5,
+      "values": [
+        6,
+        16,
+        10,
+        5,
+        22
+      ]
+    },
+    {
+      "chapter": 2,
+      "age_start": 5,
+      "age_end": 10,
+      "values": [
+        22,
+        6,
+        11,
+        9,
+        16
+      ]
+    },
+    {
+      "chapter": 3,
+      "age_start": 10,
+      "age_end": 15,
+      "values": [
+        16,
+        22,
+        6,
+        14,
+        8
+      ]
+    },
+    {
+      "chapter": 4,
+      "age_start": 15,
+      "age_end": 20,
+      "values": [
+        8,
+        8,
+        18,
+        10,
+        10
+      ]
+    },
+    {
+      "chapter": 5,
+      "age_start": 20,
+      "age_end": 25,
+      "values": [
+        10,
+        11,
+        19,
+        10,
+        9
+      ]
+    },
+    {
+      "chapter": 6,
+      "age_start": 25,
+      "age_end": 30,
+      "values": [
+        9,
+        17,
+        8,
+        7,
+        17
+      ]
+    },
+    {
+      "chapter": 7,
+      "age_start": 30,
+      "age_end": 35,
+      "values": [
+        17,
+        22,
+        5,
+        11,
+        6
+      ]
+    },
+    {
+      "chapter": 8,
+      "age_start": 35,
+      "age_end": 40,
+      "values": [
+        6,
+        19,
+        13,
+        20,
+        7
+      ]
+    },
+    {
+      "chapter": 9,
+      "age_start": 40,
+      "age_end": 45,
+      "values": [
+        7,
+        15,
+        8,
+        9,
+        19
+      ]
+    },
+    {
+      "chapter": 10,
+      "age_start": 45,
+      "age_end": 50,
+      "values": [
+        19,
+        5,
+        4,
+        16,
+        12
+      ]
+    },
+    {
+      "chapter": 11,
+      "age_start": 50,
+      "age_end": 55,
+      "values": [
+        12,
+        5,
+        11,
+        10,
+        17
+      ]
+    },
+    {
+      "chapter": 12,
+      "age_start": 55,
+      "age_end": 60,
+      "values": [
+        17,
+        12,
+        22,
+        9,
+        5
+      ]
+    },
+    {
+      "chapter": 13,
+      "age_start": 60,
+      "age_end": 65,
+      "values": [
+        5,
+        8,
+        21,
+        10,
+        16
+      ]
+    },
+    {
+      "chapter": 14,
+      "age_start": 65,
+      "age_end": 70,
+      "values": [
+        16,
+        7,
+        9,
+        20,
+        11
+      ]
+    },
+    {
+      "chapter": 15,
+      "age_start": 70,
+      "age_end": 75,
+      "values": [
+        11,
+        21,
+        10,
+        9,
+        17
+      ]
+    },
+    {
+      "chapter": 16,
+      "age_start": 75,
+      "age_end": 80,
+      "values": [
+        17,
+        22,
+        5,
+        11,
+        6
+      ]
+    }
+  ],
+  "chakra_rows": {
+    "coronario": [
+      6,
+      10,
+      16
+    ],
+    "frontal": [
+      22,
+      3,
+      7
+    ],
+    "laringeo": [
+      16,
+      20,
+      9
+    ],
+    "cardiaco": [
+      8,
+      3,
+      11
+    ],
+    "plexo": [
+      10,
+      10,
+      20
+    ],
+    "sacral": [
+      17,
+      15,
+      5
+    ],
+    "raiz": [
+      7,
+      5,
+      12
+    ]
+  },
+  "chakra_totals_by_formula": [
+    14,
+    12,
+    8
+  ],
+  "notes": [
+    "intervalos e fronteiras etárias ainda não validados",
+    "linha sacral e totais do PDF precisam de auditoria",
+    "chave kármica provisória",
+    "compatibilidade não implementada"
+  ]
+}

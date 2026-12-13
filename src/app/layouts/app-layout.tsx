@@ -1,0 +1,247 @@
+import * as React from 'react';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import {
+  Sparkles, Home, Grid3x3, Route, Hourglass, RefreshCcw,
+  Users, Orbit, Church, BookOpen, MessageCircleQuestion,
+  LogOut, PanelLeftClose, PanelLeftOpen, Compass, CircleUser, Bell,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { LogoSymbol } from '@/components/brand/LogoSymbol';
+import { useAuth } from '@/features/auth/auth-context';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+
+interface NavItem {
+  to: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  end?: boolean;
+}
+
+const NAV_GROUPS: { id: string; label: string; items: NavItem[] }[] = [
+  {
+    id: 'descobrir',
+    label: 'Descobrir',
+    items: [
+      { to: '/app', label: 'Meu Universo', icon: Home, end: true },
+      { to: '/app/matriz', label: 'Minha Matriz', icon: Grid3x3 },
+      { to: '/app/essencia', label: 'Minha Essência', icon: Sparkles },
+      { to: '/app/jornada', label: 'Minha Jornada', icon: Route },
+      { to: '/app/memorias', label: 'Memórias da Alma', icon: Hourglass },
+      { to: '/app/ciclos', label: 'Roda da Vida', icon: RefreshCcw },
+      { to: '/app/conexoes', label: 'Conexões', icon: Users },
+    ],
+  },
+  {
+    id: 'conectar',
+    label: 'Conectar',
+    items: [
+      { to: '/app/arquetipos', label: 'Conexão Arquetípica', icon: Orbit },
+      { to: '/app/templo', label: 'Templo Interior', icon: Church },
+      { to: '/app/diario', label: 'Meu Diário', icon: BookOpen },
+      { to: '/app/oraculo', label: 'Oráculo', icon: MessageCircleQuestion },
+    ],
+  },
+];
+
+const BOTTOM_NAV: NavItem[] = [
+  { to: '/app', label: 'Início', icon: Home, end: true },
+  { to: '/app/matriz', label: 'Matriz', icon: Grid3x3 },
+  { to: '/app/ciclos', label: 'Explorar', icon: Compass },
+  { to: '/app/oraculo', label: 'Oráculo', icon: MessageCircleQuestion },
+  { to: '/app/perfil', label: 'Eu', icon: CircleUser },
+];
+
+function NavList({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
+  return (
+    <nav className="flex flex-col gap-6" aria-label="Navegação principal">
+      {NAV_GROUPS.map((group) => (
+        <div key={group.id}>
+          {!collapsed && (
+            <p className="t-eyebrow mb-2 px-3 text-[0.6rem] text-lavender/70">{group.label}</p>
+          )}
+          <ul className="flex flex-col gap-0.5">
+            {group.items.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  end={item.end}
+                  onClick={onNavigate}
+                  title={item.label}
+                  className={({ isActive }) =>
+                    cn(
+                      't-ui flex items-center gap-3 rounded-lg px-3 py-2.5 text-lavender transition-colors',
+                      'hover:bg-plum/50 hover:text-ivory',
+                      isActive && 'bg-plum text-ivory [&_svg]:text-gold',
+                      collapsed && 'justify-center px-2',
+                    )
+                  }
+                >
+                  <item.icon className="h-5 w-5 shrink-0" />
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+function UserMenu({ collapsed }: { collapsed?: boolean }) {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  return (
+    <div className={cn('mt-auto flex flex-col gap-2 border-t border-line pt-4', collapsed && 'items-center')}>
+      <NavLink
+        to="/app/perfil"
+        className={cn('flex items-center gap-3 rounded-lg px-3 py-2 text-lavender hover:bg-plum/50 hover:text-ivory', collapsed && 'justify-center px-2')}
+      >
+        <CircleUser className="h-5 w-5 shrink-0" />
+        {!collapsed && (
+          <span className="t-caption truncate">
+            {user?.email ?? 'Conta local'}
+          </span>
+        )}
+      </NavLink>
+      <button
+        type="button"
+        onClick={async () => {
+          await signOut();
+          navigate('/');
+        }}
+        className={cn('t-ui flex items-center gap-3 rounded-lg px-3 py-2 text-lavender transition-colors hover:bg-plum/50 hover:text-ivory', collapsed && 'justify-center px-2')}
+      >
+        <LogOut className="h-5 w-5 shrink-0" />
+        {!collapsed && <span>Sair</span>}
+      </button>
+    </div>
+  );
+}
+
+export function AppLayout() {
+  const [collapsed, setCollapsed] = React.useState(false);
+  const { user } = useAuth();
+
+  return (
+    <div className="flex min-h-screen">
+      <a href="#conteudo" className="skip-link">Ir para o conteúdo</a>
+
+      {/* Sidebar desktop */}
+      <aside
+        className={cn(
+          'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-line bg-obsidian-sunken/80 p-4 backdrop-blur lg:flex',
+          collapsed ? 'w-[4.5rem]' : 'w-64',
+          'transition-[width] duration-200',
+        )}
+      >
+        <div className={cn('mb-6 flex items-center', collapsed ? 'justify-center' : 'justify-between px-2')}>
+          <NavLink to="/app" aria-label="Minha Matriz — início">
+            <LogoSymbol className="h-9 w-9 text-gold" />
+          </NavLink>
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={() => setCollapsed(true)}
+              aria-label="Recolher menu"
+              className="rounded-md p-1.5 text-lavender hover:bg-plum/50 hover:text-ivory"
+            >
+              <PanelLeftClose className="h-4.5 w-4.5" />
+            </button>
+          )}
+        </div>
+        {collapsed && (
+          <button
+            type="button"
+            onClick={() => setCollapsed(false)}
+            aria-label="Expandir menu"
+            className="mb-4 self-center rounded-md p-1.5 text-lavender hover:bg-plum/50 hover:text-ivory"
+          >
+            <PanelLeftOpen className="h-4.5 w-4.5" />
+          </button>
+        )}
+        <NavList collapsed={collapsed} />
+        <UserMenu collapsed={collapsed} />
+      </aside>
+
+      {/* Coluna principal */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Topbar */}
+        <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-line bg-obsidian/90 px-4 backdrop-blur lg:px-6">
+          <div className="flex items-center gap-3">
+            <Sheet>
+              <SheetTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Abrir menu"
+                  className="rounded-md p-2 text-lavender hover:bg-plum/50 lg:hidden"
+                >
+                  <PanelLeftOpen className="h-5 w-5" />
+                </button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-72 p-5">
+                <SheetHeader>
+                  <SheetTitle className="flex items-center gap-3">
+                    <LogoSymbol className="h-8 w-8 text-gold" />
+                    minha matriz
+                  </SheetTitle>
+                </SheetHeader>
+                <div className="mt-6">
+                  <NavList />
+                </div>
+              </SheetContent>
+            </Sheet>
+            <NavLink to="/app" className="lg:hidden" aria-label="Minha Matriz">
+              <LogoSymbol className="h-8 w-8 text-gold" />
+            </NavLink>
+          </div>
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="icon" aria-label="Notificações" disabled title="Notificações (opt-in)">
+              <Bell className="h-5 w-5" />
+            </Button>
+            <NavLink
+              to="/app/perfil"
+              aria-label="Perfil"
+              className="rounded-full p-2 text-lavender transition-colors hover:bg-plum/50 hover:text-ivory"
+            >
+              <CircleUser className="h-6 w-6" />
+            </NavLink>
+          </div>
+        </header>
+
+        {/* Conteúdo */}
+        <main id="conteudo" className="flex-1 px-4 pb-24 pt-6 lg:px-8 lg:pb-10">
+          <div className="mx-auto w-full max-w-[76rem]">
+            <Outlet context={{ user }} />
+          </div>
+        </main>
+
+        {/* Bottom nav mobile */}
+        <nav
+          className="fixed inset-x-0 bottom-0 z-40 flex h-[4.25rem] items-stretch border-t border-line bg-obsidian-sunken/95 backdrop-blur lg:hidden"
+          aria-label="Navegação inferior"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+        >
+          {BOTTOM_NAV.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) =>
+                cn(
+                  'flex flex-1 flex-col items-center justify-center gap-1 text-lavender transition-colors',
+                  'hover:text-ivory focus-visible:bg-plum/40',
+                  isActive && 'text-gold',
+                )
+              }
+            >
+              <item.icon className="h-5 w-5" />
+              <span className="text-[0.65rem] font-medium">{item.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+      </div>
+    </div>
+  );
+}
