@@ -23,6 +23,7 @@ const C = SIZE / 2;
 const R_NODE = 300; // raio da estrela interna
 const R_WHEEL = 356; // raio do anel de idades
 const R_LABEL = 392; // raio dos rótulos de idade
+const R_ANCHOR = 414; // raio dos marcos (0,10,...,80 anos)
 
 interface Point {
   x: number;
@@ -106,7 +107,7 @@ export const MatrixDiagram = memo(function MatrixDiagram({
 
   return (
     <svg
-      viewBox={`0 0 ${SIZE} ${SIZE}`}
+      viewBox={`-40 -40 ${SIZE + 80} ${SIZE + 80}`}
       role="group"
       aria-label="Diagrama da Matriz do Destino com 32 posições"
       className={cn('h-auto w-full select-none', className)}
@@ -147,7 +148,7 @@ export const MatrixDiagram = memo(function MatrixDiagram({
                       y={wheelPoint(k, R_LABEL).y}
                       textAnchor="middle"
                       dominantBaseline="middle"
-                      fontSize={isMarco ? 15 : 12.5}
+                      fontSize={isMarco ? 11 : 9.5}
                       fontFamily="Satoshi, sans-serif"
                       fontWeight={isMarco ? 700 : 400}
                       fill={isMarco ? '#BCA174' : '#A593B5'}
@@ -162,7 +163,7 @@ export const MatrixDiagram = memo(function MatrixDiagram({
           })}
           {/* Rótulos das âncoras (0,10,...,80 anos) */}
           {Array.from({ length: 9 }, (_, k) => {
-            const p = wheelPoint(k, R_LABEL);
+            const p = wheelPoint(k, R_ANCHOR);
             return (
               <text
                 key={k}
@@ -170,7 +171,7 @@ export const MatrixDiagram = memo(function MatrixDiagram({
                 y={p.y}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                fontSize="17"
+                fontSize="12.5"
                 fontFamily="Satoshi, sans-serif"
                 fontWeight={700}
                 fill="#F2EBDD"
