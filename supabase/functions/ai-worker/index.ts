@@ -144,14 +144,24 @@ async function generate(kind: string, prompt: string, sources: Source[]) {
   };
 }
 
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+const json = (body: unknown, status = 200) =>
+  Response.json(body, { status, headers: CORS });
+
 Deno.serve(async (req) => {
-  if (req.method !== 'POST') return new Response('method', { status: 405 });
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  if (req.method !== 'POST') return new Response('method', { status: 405, headers: CORS });
   let jobId = '';
   try {
     jobId = (await req.json()).jobId;
     const jobs = await rest(`/ai_jobs?id=eq.${jobId}&select=id,user_id,kind,status,input`);
     const job = jobs?.[0];
-    if (!job) return Response.json({ error: 'job not found' }, { status: 404 });
+    if (!job) return json({ error: 'job not found' }, 404);
 
     // Cota do plano
     const sub = await rest(`/subscriptions?user_id=eq.${job.user_id}&status=eq.active&select=plan_id&limit=1`);
@@ -163,7 +173,7 @@ Deno.serve(async (req) => {
       await rest(`/ai_jobs?id=eq.${jobId}`, {
         method: 'PATCH', body: JSON.stringify({ status: 'failed', error: 'QUOTA_EXCEEDED' }),
       });
-      return Response.json({ error: 'QUOTA_EXCEEDED' }, { status: 429 });
+      return json({ error: 'QUOTA_EXCEEDED' }, 429);
     }
 
     // Contexto por tipo de leitura
@@ -178,7 +188,7 @@ Deno.serve(async (req) => {
         await rest(`/ai_jobs?id=eq.${jobId}`, {
           method: 'PATCH', body: JSON.stringify({ status: 'failed', error: 'NO_MATRIX' }),
         });
-        return Response.json({ error: 'NO_MATRIX' }, { status: 400 });
+        return json({ error: 'NO_MATRIX' }, 400);
       }
       const ctx = await matrixContext(mtx, 'matriz do usuário');
       prompt = ctx.prompt;
@@ -206,7 +216,7 @@ Deno.serve(async (req) => {
         await rest(`/ai_jobs?id=eq.${jobId}`, {
           method: 'PATCH', body: JSON.stringify({ status: 'failed', error: 'NO_CONNECTION' }),
         });
-        return Response.json({ error: 'NO_CONNECTION' }, { status: 400 });
+        return json({ error: 'NO_CONNECTION' }, 400);
       }
       const ctx = await matrixContext(conn.joint_snapshot, `matriz conjunta do vínculo "${conn.display_name}" (${conn.relation_type})`);
       prompt = ctx.prompt;
@@ -247,13 +257,13 @@ Deno.serve(async (req) => {
       headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=representation' },
     }).catch(() => null);
 
-    return Response.json({ ok: true, citations: citations.length, model: gen.model });
+    return json({ ok: true, citations: citations.length, model: gen.model });
   } catch (e) {
     try {
       if (jobId) await rest(`/ai_jobs?id=eq.${jobId}`, {
         method: 'PATCH', body: JSON.stringify({ status: 'failed', error: String(e).slice(0, 500) }),
       });
     } catch { /* noop */ }
-    return Response.json({ error: String(e) }, { status: 500 });
+    return json({ error: String(e) }, 500);
   }
 });
