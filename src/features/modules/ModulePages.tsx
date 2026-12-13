@@ -559,20 +559,29 @@ function ConsentsPanel() {
 
 export function OnboardingPage() {
   const { result } = useMatrix();
+  const [step, setStep] = React.useState(0);
+  const stages = [
+    { pillar:'Descobrir', title:'Toda jornada começa com um encontro consigo.', text:'Bem-vinda(o) à Minha Matriz. Um espaço para explorar símbolos e novas perspectivas sobre si.' },
+    { pillar:'Compreender', title:'Existe mais em você.', text:'Conheça a linguagem da Matriz do Destino e explore seus significados no seu ritmo.' },
+    { pillar:'Integrar', title:'O caminho de volta a si.', text:'Reserve um espaço para suas perguntas, reflexões e descobertas.' },
+  ];
+  const stage = stages[step]!;
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center">
-      <p className="t-eyebrow text-gold">Boas-vindas</p>
-      <h1 className="t-h1 text-ivory">Seu universo está <em className="editorial-accent">desenhado.</em></h1>
-      <p className="t-lead text-lavender">
-        {result
-          ? 'Sua matriz foi calculada e vinculada à sua conta. Comece pela essência — e siga o mapa no seu ritmo.'
-          : 'Para completar seu universo, calcule sua matriz a partir da data de nascimento.'}
-      </p>
-      <div className="flex flex-wrap justify-center gap-3">
-        <Button size="lg" asChild>
-          <Link to={result ? '/app' : '/calcular'}>{result ? 'Ir para o Meu Universo' : 'Calcular minha matriz'}</Link>
-        </Button>
+    <div className="mm-welcome mx-auto flex max-w-2xl flex-col items-center gap-6 px-4 py-10 text-center">
+      <div className="mm-welcome-symbol" aria-hidden="true"><LogoSymbol className="h-full w-full text-gold" strokeWidth={1.1}/></div>
+      <div key={step} className="mm-welcome-copy" aria-live="polite">
+        <p className="t-eyebrow text-gold">{stage.pillar} · {step+1} de 3</p>
+        <h1 className="t-h1 mt-4 text-ivory">{stage.title}</h1>
+        <p className="t-lead mt-4 text-lavender">{stage.text}</p>
       </div>
+      <div className="flex justify-center gap-2" role="group" aria-label="Etapas da introdução">
+        {stages.map((s,i)=><button key={s.pillar} type="button" aria-label={s.pillar} aria-current={step===i?'step':undefined} onClick={()=>setStep(i)} className="mm-welcome-dot"/>)}
+      </div>
+      <div className="flex flex-wrap justify-center gap-3">
+        {step>0 && <Button variant="outline" onClick={()=>setStep(v=>v-1)}>Voltar</Button>}
+        {step<2 ? <Button size="lg" onClick={()=>setStep(v=>v+1)}>Continuar</Button> : <Button size="lg" asChild><Link to={result?'/app':'/calcular'}>{result?'Ir para o Meu Universo':'Calcular minha matriz'}</Link></Button>}
+      </div>
+      <Link to={result?'/app':'/calcular'} className="t-caption text-lavender hover:text-ivory">Pular introdução</Link>
     </div>
   );
 }
