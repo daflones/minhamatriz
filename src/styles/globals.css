@@ -147,3 +147,240 @@ img, svg, video {
 .skip-link:focus {
   left: 0;
 }
+
+/* Geometria Viva — atmosfera editorial do app. Não atua no SVG da matriz. */
+.mm-app-shell { background: var(--color-obsidian); }
+.mm-sidebar { background: linear-gradient(160deg, var(--color-obsidian), var(--color-obsidian-sunken)); border-right-color: color-mix(in srgb, var(--color-lavender) 13%, transparent); }
+.mm-topbar { box-shadow: 0 6px 24px #120e191c; }
+.mm-nav-item { position: relative; transition: background-color .22s, color .22s, box-shadow .22s; }
+.mm-nav-active { background: linear-gradient(105deg, #49354f, #49354f8a); box-shadow: inset 0 0 0 1px #a593b51a; }
+.mm-nav-active::before { content: ''; position: absolute; left: 0; top: 26%; bottom: 26%; width: 2px; border-radius: 3px; background: var(--color-gold); box-shadow: 0 0 12px #bca17455; }
+.mm-bottom-link[aria-current="page"] { background: radial-gradient(ellipse at 50% 0%, #49354f88, transparent 80%); }
+.mm-atmosphere {
+  background: radial-gradient(ellipse 80% 23rem at 78% 0, #49354f70, transparent 90%),
+              radial-gradient(ellipse 30rem 40rem at 0 24%, #49354f26, transparent 85%);
+}
+.mm-editorial-panel {
+  border-color: #a593b52e;
+  background: linear-gradient(145deg, #49354f45, #221b2eab);
+  box-shadow: inset 0 1px 0 #f2ebdd06, 0 12px 28px #120e1926;
+}
+.mm-map-panel {
+  min-width: 0;
+  border-color: #a593b52b;
+  background: radial-gradient(ellipse at 50% 58%, #49354f34, transparent 70%), #120e19a6;
+  box-shadow: inset 0 1px 0 #f2ebdd06, 0 12px 28px #120e1926;
+}
+.mm-editorial-header { min-width: 0; padding-block: .5rem 1rem; }
+.mm-editorial-header h1 { text-wrap: balance; }
+.mm-editorial-tabs [role="tab"] { flex-shrink: 0; transition: background-color .22s, color .22s, box-shadow .22s; }
+.mm-editorial-tabs [role="tab"][data-state="active"] { box-shadow: inset 0 0 0 1px #bca17470, 0 0 12px #bca17416; background: linear-gradient(135deg, #49354f, #3a2a40); }
+.mm-editorial-link { transition: border-color .25s, box-shadow .25s, background-color .25s; }
+.mm-editorial-link:hover { border-color: #bca17470; box-shadow: 0 8px 24px #120e1944, inset 0 1px 0 #bca17420; }
+@keyframes mm-starlight { 0%,100% { opacity:.45; } 50% { opacity:1; } }
+@media (max-width: 640px) {
+  .mm-editorial-header { padding-block: .25rem .5rem; }
+}
+
+/* Mystic Glass — approved palette, real brand emblem, isolated decorative motion. */
+.mm-brand-atmosphere { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.mm-brand-veils { position:absolute; inset:0 0 auto; width:100%; height:clamp(14rem,30vw,25rem); opacity:.82; }
+.mm-veil-drift { animation:mm-veil-drift 21s ease-in-out infinite alternate; }
+.mm-brand-emblem { position:absolute; top:-4.5rem; right:clamp(1rem,6vw,6rem); width:clamp(12rem,25vw,21rem); aspect-ratio:1; opacity:.68; }
+.mm-brand-halo { position:absolute; inset:-18%; border-radius:50%; background:radial-gradient(circle,#bca17417 0%,#49354f55 36%,#a593b51b 55%,transparent 72%); animation:mm-halo-breathe 7s ease-in-out infinite; }
+.mm-brand-symbol { position:absolute; inset:12%; width:76%; height:76%; color:var(--color-gold); filter:drop-shadow(0 0 8px #bca17440); animation:mm-brand-turn 85s linear infinite; }
+.mm-brand-symbol > path:last-child { transform-box:fill-box; transform-origin:center; animation:mm-centelha-breathe 6s ease-in-out infinite; }
+.mm-brand-ring { position:absolute; inset:3%; border:1px solid #bca17442; border-radius:50%; animation:mm-brand-turn 46s linear infinite reverse; }
+.mm-brand-ring > span { position:absolute; top:0; left:50%; width:5px; height:5px; border-radius:50%; background:var(--color-gold); box-shadow:0 0 10px #bca17499,0 0 23px #bca17455; transform:translate(-50%,-50%); animation:mm-starlight 5s ease-in-out infinite; }
+.mm-brand-ring-outer { inset:-8%; border-style:dashed; border-color:#a593b536; animation-duration:72s; animation-direction:normal; }
+.mm-brand-ring-outer > span { background:var(--color-ivory); width:3px; height:3px; }
+@keyframes mm-brand-turn { to { transform:rotate(360deg); } }
+@keyframes mm-centelha-breathe { 0%,100% { opacity:.67; transform:scale(.94); } 50% { opacity:1; transform:scale(1.07); } }
+@keyframes mm-halo-breathe { 0%,100% { opacity:.6; transform:scale(.96); } 50% { opacity:1; transform:scale(1.04); } }
+@keyframes mm-veil-drift { from { transform:translate(-1%,-5px); } to { transform:translate(1%,12px); } }
+
+/* Glass surfaces: only on HTML containers, never on diagram geometry. */
+.mm-topbar { background:linear-gradient(110deg,#191521ed,#221b2ec9); backdrop-filter:blur(16px); }
+.mm-sidebar { background:linear-gradient(165deg,#221b2ef5,#120e19f0 75%); backdrop-filter:blur(16px); }
+.mm-nav-item { transition:background-color .28s,color .28s,box-shadow .28s,border-color .28s; border:1px solid transparent; }
+.mm-nav-active { border-color:#a593b535; box-shadow:inset 0 1px 0 #f2ebdd12,0 4px 18px #120e1933; }
+.mm-editorial-panel,
+.mm-glass-card,
+.mm-app-shell :is(div,section,article,a)[class~="bg-plum-deep/60"][class~="border"],
+.mm-public-shell :is(div,section,article,a)[class~="bg-plum-deep/60"][class~="border"] {
+  background:linear-gradient(140deg,#49354f66,#221b2eb8 76%,#49354f38);
+  border-color:#a593b53e;
+  box-shadow:inset 0 1px 0 #f2ebdd10,0 12px 32px #120e1929;
+  backdrop-filter:blur(10px);
+}
+.mm-map-panel {
+  background:radial-gradient(ellipse at 50% 58%,#49354f55,transparent 70%),#120e19a3;
+  border-color:#a593b53e;
+  box-shadow:inset 0 1px 0 #f2ebdd10,0 12px 32px #120e1929;
+}
+.mm-editorial-tabs,.mm-glass-tabs { border-radius:1.5rem; background:#120e1999; border-color:#a593b53d; backdrop-filter:blur(12px); }
+.mm-editorial-tabs [role="tab"],.mm-glass-tabs [role="tab"] { border-radius:1.25rem; white-space:nowrap; flex-shrink:0; transition:background-color .25s,color .25s,box-shadow .25s; }
+.mm-editorial-tabs [role="tab"][data-state="active"],.mm-glass-tabs [role="tab"][data-state="active"] { box-shadow:inset 0 0 0 1px #bca17480,inset 0 0 14px #bca17414,0 0 12px #bca17420; background:linear-gradient(135deg,#49354f,#3a2a40); }
+.mm-glass-button { transition:background-color .24s,border-color .24s,box-shadow .24s; }
+.mm-glass-cta { box-shadow:inset 0 1px 0 #f2ebdd55,0 3px 12px #bca17412; }
+.mm-glass-cta:hover { box-shadow:inset 0 1px 0 #f2ebdd80,0 0 18px #bca17440; }
+.mm-glass-outline { background-color:#49354f20; border-color:#a593b54d; backdrop-filter:blur(6px); }
+.mm-editorial-link { transition:border-color .25s,box-shadow .25s,background-color .25s,transform .25s; }
+@media (hover:hover) and (pointer:fine) { .mm-editorial-link:hover { transform:translateY(-2px); } }
+@media(max-width:640px) {
+  .mm-brand-emblem { width:12rem; right:-2.5rem; top:-3rem; opacity:.38; }
+  .mm-brand-veils { opacity:.48; height:16rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .mm-brand-atmosphere *, .mm-brand-atmosphere *::before, .mm-brand-atmosphere *::after { animation:none!important; }
+  .mm-editorial-link:hover { transform:none; }
+}
+
+/* Galaxy: single viewport-sized canvas per layout, not a document-height bitmap. */
+.mm-galaxy {
+  position:fixed; inset:0; width:100%; height:100vh; height:100dvh;
+  max-width:none; display:block; z-index:0; pointer-events:none;
+}
+.mm-brand-atmosphere { z-index:1; }
+.mm-atmosphere {
+  background:radial-gradient(ellipse 72% 28rem at 76% 0%,#49354f70,transparent 90%),
+    radial-gradient(ellipse 35rem 40rem at 0 24%,#49354f26,transparent 85%);
+}
+.mm-galaxy-panel {
+  background:linear-gradient(145deg,#49354f4d,#191521c2 70%);
+  border:1px solid #a593b53b;
+  box-shadow:inset 0 1px 0 #f2ebdd0b,0 14px 34px #120e1926;
+  backdrop-filter:blur(10px);
+}
+.mm-landing .mm-galaxy-panel { transition:box-shadow .3s,border-color .3s; }
+.mm-landing .mm-galaxy-panel:hover { border-color:#bca17455; box-shadow:inset 0 1px 0 #f2ebdd12,0 14px 34px #120e1933; }
+.mm-landing-strip { background:linear-gradient(90deg,transparent,#49354f42,transparent); border-block:1px solid #a593b52a; }
+.mm-landing-divider { height:1px; background:linear-gradient(90deg,transparent,#bca17444,transparent); }
+.mm-landing section[id] { scroll-margin-top:5rem; }
+
+/* Refinamento por tela: uma geometria protagonista, com espaço próprio. */
+.mm-app-shell .mm-brand-veils { opacity:.54; mask-image:linear-gradient(90deg,transparent 0%,#0009 32%,#000 76%); }
+.mm-dashboard-hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(9rem,15rem); align-items:center; gap:1.5rem; }
+.mm-dashboard-emblem { display:grid; place-items:center; min-width:0; }
+.mm-brand-emblem-contained { position:relative; inset:auto; width:min(100%,13rem); aspect-ratio:1; opacity:.95; }
+.mm-brand-emblem-contained .mm-brand-symbol { filter:drop-shadow(0 0 9px #bca17455); }
+.mm-connection-header { display:grid; grid-template-columns:minmax(0,1fr) minmax(13rem,19rem); align-items:center; gap:1.25rem; }
+.mm-connection-emblem { width:100%; max-width:19rem; aspect-ratio:4/3; justify-self:end; pointer-events:none; }
+.mm-app-shell .mm-atmosphere {
+  background:radial-gradient(ellipse 65% 24rem at 78% 0%,#49354f75,transparent 90%),
+    radial-gradient(ellipse 30rem 22rem at 12% 35%,#49354f4d,transparent 85%),
+    radial-gradient(ellipse 32rem 28rem at 85% 70%,#49354f32,transparent 90%);
+}
+@media(max-width:640px) {
+  .mm-dashboard-hero { grid-template-columns:minmax(0,1fr); gap:.6rem; }
+  .mm-dashboard-emblem { justify-self:end; width:8rem; }
+  .mm-brand-emblem-contained { inset:auto; width:100%; opacity:.8; }
+  .mm-connection-header { grid-template-columns:minmax(0,1fr); gap:.5rem; }
+  .mm-connection-emblem { width:min(65%,13rem); justify-self:end; }
+  .mm-app-shell .mm-brand-veils { opacity:.35; }
+}
+
+/* Conexão Arquetípica — coleção editorial, molduras neutras até publicação das obras. */
+.mm-archetype-gallery { display:flex; flex-direction:column; align-items:center; gap:1.5rem; padding:clamp(1rem,3vw,2.5rem) 0; min-width:0; }
+.mm-arcana-view { display:flex; align-items:center; gap:.25rem; border:1px solid #a593b535; padding:.25rem; border-radius:1rem; background:#19152180; backdrop-filter:blur(12px); }
+.mm-arcana-showcase { width:100%; display:grid; gap:1.25rem; }
+.mm-arcana-stage { --card-w:clamp(9rem,25vw,15rem); position:relative; isolation:isolate; width:100%; min-width:0; height:clamp(16rem,40vw,26rem); overflow:hidden; perspective:1000px; touch-action:pan-y; background:radial-gradient(ellipse at 50% 52%,#49354f80,transparent 67%); }
+.mm-arcana-slide { position:absolute; top:50%; left:50%; width:var(--card-w); padding:0; border:0; background:none; border-radius:1rem; cursor:pointer; transform:translate(-50%,-50%); transition:transform .65s cubic-bezier(.22,1,.36,1), opacity .5s, filter .5s; }
+.mm-arcana-slide[data-offset="0"] { z-index:5; transform:translate(-50%,-50%) translateZ(50px); }
+.mm-arcana-slide[data-offset="-1"] { z-index:3; transform:translate(-50%,-50%) translateX(-82%) rotateY(24deg) scale(.84); opacity:.7; }
+.mm-arcana-slide[data-offset="1"] { z-index:3; transform:translate(-50%,-50%) translateX(82%) rotateY(-24deg) scale(.84); opacity:.7; }
+.mm-arcana-slide[data-offset="-2"] { z-index:1; transform:translate(-50%,-50%) translateX(-139%) rotateY(29deg) scale(.67); opacity:.34; }
+.mm-arcana-slide[data-offset="2"] { z-index:1; transform:translate(-50%,-50%) translateX(139%) rotateY(-29deg) scale(.67); opacity:.34; }
+.mm-arcana-slide[data-offset="hidden"] { opacity:0; visibility:hidden; pointer-events:none; transform:translate(-50%,-50%) scale(.65); }
+.mm-arcana-frame { aspect-ratio:2/3; width:100%; padding:6%; border-radius:1rem; border:1px solid #bca17485; background:radial-gradient(ellipse at 50% 40%,#49354f80,transparent 75%),linear-gradient(160deg,#302539,#191521 85%); box-shadow:0 14px 32px #120e1970,inset 0 1px #f2ebdd10; }
+.mm-arcana-inner-frame { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:12% 6%; border:1px solid #bca17435; border-radius:48% 48% .6rem .6rem; }
+.mm-arcana-numeral { font-family:var(--font-editorial); font-size:clamp(1.1rem,3vw,1.6rem); color:var(--color-gold); }
+.mm-arcana-watermark { width:52%; height:auto; color:var(--color-gold); opacity:.55; }
+.mm-arcana-frame-foot { font-family:var(--font-ui); font-size:.6rem; letter-spacing:.12em; text-transform:uppercase; color:var(--color-lavender); }
+.mm-arcana-slide[data-offset="0"] .mm-arcana-frame { border-color:#bca174d0; box-shadow:0 16px 42px #120e1977,0 0 28px #bca17420; }
+.mm-arcana-controls { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:1rem; align-items:center; width:min(100%,28rem); margin:auto; }
+.mm-arcana-grid { width:100%; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),1fr)); gap:1.25rem; }
+.mm-arcana-tile { display:block; text-align:center; padding:.6rem; border-radius:1rem; transition:transform .3s,background .3s; }
+.mm-arcana-tile:hover { transform:translateY(-3px); background:#49354f33; }
+.mm-arcana-slide:focus-visible,.mm-arcana-stage:focus-visible,.mm-arcana-tile:focus-visible { outline:2px solid var(--color-gold); outline-offset:4px; }
+@media(max-width:640px) {
+ .mm-arcana-stage { --card-w:clamp(8rem,40vw,12rem); height:clamp(15rem,76vw,20rem); }
+ .mm-arcana-slide[data-offset="-2"],.mm-arcana-slide[data-offset="2"] { visibility:hidden; pointer-events:none; }
+ .mm-arcana-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
+}
+@media(prefers-reduced-motion:reduce) { .mm-arcana-slide,.mm-arcana-tile { transition:none; } .mm-arcana-tile:hover { transform:none; } }
+
+/* Microinterações apenas nas superfícies HTML, sem interferir nas geometrias calculadas. */
+.mm-glass-button:not(:disabled):active { transform:translateY(1px); }
+.mm-glass-button:focus-visible { box-shadow:0 0 0 2px #191521,0 0 0 4px #bca174aa; }
+.mm-app-shell :is(input,textarea,select):focus-visible { outline-color:var(--color-gold); }
+.mm-app-shell .mm-brand-veils { opacity:.68; mask-image:linear-gradient(90deg,transparent 0%,#0009 25%,#000 65%,#0009); }
+.mm-app-shell .mm-atmosphere {
+ background:radial-gradient(ellipse 80% 31rem at 80% 0%,#49354f80,transparent 86%),
+ radial-gradient(ellipse 35rem 30rem at 15% 48%,#49354f47,transparent 88%),
+ radial-gradient(ellipse 30rem 32rem at 90% 80%,#a593b514,transparent 88%);
+}
+@media(prefers-reduced-motion:reduce) { .mm-glass-button:not(:disabled):active { transform:none; } }
+
+/* Editorial interiors — decorative styling only, independent of matrix calculations. */
+.mm-universe-invitation { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1.5rem; align-items:end; background:radial-gradient(ellipse at 100% 0,#49354f99,transparent 75%),linear-gradient(145deg,#49354f44,#221b2eaa); }
+.mm-universe-invitation .t-h2 { max-width:24ch; }
+.mm-universe-step { min-height:3.2rem; border:1px solid #a593b519; }
+.mm-universe-step:hover { border-color:#a593b54d; }
+.mm-universe .mm-dashboard-hero { min-height:15rem; }
+.mm-oracle-welcome { padding:1rem 0 .25rem; }
+.mm-oracle-surface { display:flex; flex-direction:column; gap:1.25rem; }
+.mm-oracle-suggestion { display:flex; align-items:center; gap:.8rem; text-align:left; color:var(--color-ivory); padding:.9rem 1rem; border:1px solid #a593b534; background:#19152144; border-radius:.85rem; transition:border-color .25s,background .25s; }
+.mm-oracle-suggestion:hover { border-color:#bca17488; background:#49354f55; }
+.mm-oracle-question { align-self:flex-end; width:fit-content; max-width:min(90%,34rem); border:1px solid #a593b54d; background:#49354f8a; border-radius:1.15rem 1.15rem .3rem 1.15rem; padding:1rem 1.2rem; }
+.mm-oracle-reply { padding:1.1rem; border-radius:.3rem 1.15rem 1.15rem 1.15rem; background:#19152185; border:1px solid #bca17430; color:var(--color-lavender); animation:mm-editorial-enter .32s ease-out both; }
+.mm-oracle-dot { display:inline-block; width:.5rem; height:.5rem; background:#bca174; border-radius:50%; box-shadow:0 0 10px #bca17477; margin-right:.5rem; animation:mm-starlight 2s ease-in-out infinite; }
+.mm-oracle-composer { display:flex; flex-direction:column; gap:.5rem; border:1px solid #a593b54a; border-radius:1rem; background:#19152190; }
+.mm-oracle-composer:focus-within { border-color:#bca17499; box-shadow:0 0 18px #bca17414; }
+.mm-journal-paper { border-color:#a593b550; background:radial-gradient(ellipse at 85% 0,#49354f80,transparent 60%),linear-gradient(150deg,#302539,#221b2e); box-shadow:inset 0 1px 0 #f2ebdd12,0 16px 40px #120e1944; }
+.mm-journal-input { min-height:15rem; line-height:2rem; background:repeating-linear-gradient(transparent 0,transparent calc(2rem - 1px),#a593b521 calc(2rem - 1px),#a593b521 2rem) #1915214d; background-position:0 1rem; font-family:var(--font-ui); resize:vertical; }
+.mm-journal-entry { border-left:2px solid #bca17466; }
+.mm-temple-hero { background:radial-gradient(ellipse at 85% 75%,#a593b524,transparent 60%),radial-gradient(ellipse at 75% 0,#49354fbb,transparent 75%),#221b2e80; }
+.mm-temple-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.2rem; }
+.mm-temple-practice { min-width:0; overflow:hidden; }
+.mm-temple-art { height:7rem; position:relative; overflow:hidden; border-radius:.8rem; margin-bottom:1.15rem; background:radial-gradient(ellipse at 50% 78%,#49354fbb,transparent 75%),#191521; }
+.mm-temple-art span { position:absolute; top:52%; left:50%; width:72%; height:60%; border:1px solid #a593b53b; border-radius:50%; transform:translate(-50%,-50%); }
+.mm-temple-art span:nth-child(2) { width:52%; height:43%; border-color:#bca17455; }
+.mm-temple-art span:nth-child(3) { width:.6rem; height:.6rem; background:#bca174; box-shadow:0 0 20px #bca17477; animation:mm-starlight 6s ease-in-out infinite; }
+.mm-temple-art[data-kind="meditacao"] { background:radial-gradient(ellipse at 55% 100%,#a593b548,transparent 65%),linear-gradient(#191521,#49354f77); }
+.mm-temple-art[data-kind="meditacao"] span:not(:last-child) { top:90%; width:105%; height:38%; }
+.mm-temple-art[data-kind="mantra"] span:not(:last-child) { transform:translate(-50%,-50%) rotate(-15deg); }
+.mm-temple-art[data-kind="afirmacao"] span:not(:last-child) { width:4rem; height:4rem; transform:translate(-50%,-50%) rotate(45deg); border-radius:.4rem; }
+.mm-temple-art[data-kind="respiracao"] { display:none; } /* breathing component remains the only protagonist */
+.mm-profile-avatar { display:grid; place-items:center; width:3.5rem; height:3.5rem; flex-shrink:0; color:#bca174; border:1px solid #bca17477; border-radius:50%; background:radial-gradient(circle,#49354f99,#191521); }
+.mm-profile-card { overflow-wrap:anywhere; }
+.mm-auth-shell { isolation:isolate; }
+.mm-auth-art { display:flex; flex-direction:column; align-items:center; text-align:center; min-width:0; }
+.mm-auth-emblem { width:min(100%,15rem); display:grid; place-items:center; margin-bottom:1.5rem; }
+.mm-auth-emblem .mm-brand-emblem-contained { width:100%; }
+.mm-auth-card { background:linear-gradient(145deg,#49354f70,#191521e6); border-color:#a593b54d; box-shadow:0 20px 65px #120e1977; }
+.mm-nav-item.mm-nav-sliding { background:transparent; box-shadow:none; border-color:transparent; isolation:isolate; }
+.mm-nav-item.mm-nav-sliding::before { display:none; }
+.mm-nav-indicator { position:absolute; inset:0; border-radius:inherit; z-index:0; background:linear-gradient(110deg,#49354f,#49354f80); border:1px solid #a593b54a; box-shadow:inset 0 1px #f2ebdd12,0 4px 18px #120e1933; pointer-events:none; }
+.mm-nav-indicator::before { content:''; position:absolute; left:0; top:26%; bottom:26%; width:2px; border-radius:2px; background:#bca174; box-shadow:0 0 10px #bca17477; }
+.mm-modal-overlay { background:#120e19ad; backdrop-filter:blur(9px); }
+.mm-modal-glass { background:linear-gradient(145deg,#49354ff0,#221b2ef2 75%); border-color:#a593b560; backdrop-filter:blur(22px); box-shadow:0 22px 80px #120e19aa,inset 0 1px 0 #f2ebdd18; }
+.mm-notification-empty { text-align:center; border:1px solid #a593b535; background:#19152155; padding:2rem 1rem; border-radius:1rem; margin-top:1.5rem; }
+.mm-institutional-art { position:relative; isolation:isolate; width:100%; aspect-ratio:6/7; overflow:hidden; border-radius:1.1rem; border:1px solid #bca17444; box-shadow:0 18px 48px #120e1940; }
+.mm-institutional-portal { border-radius:48% 48% 1.2rem 1.2rem; }
+.mm-institutional-memory,.mm-institutional-encounter { aspect-ratio:16/8; }
+.mm-art-svg { display:block; width:100%; height:100%; }
+.mm-art-veil { animation:mm-art-drift 22s ease-in-out infinite alternate; }
+.mm-art-portal-logo { position:absolute; top:41.1%; left:50%; width:47%; aspect-ratio:1; transform:translate(-50%,-50%); }
+.mm-art-logo { width:100%; height:100%; color:var(--color-gold); animation:mm-brand-turn 80s linear infinite; filter:drop-shadow(0 0 15px #bca17455); }
+@keyframes mm-art-drift { from { transform:translate(-8px,-6px); } to { transform:translate(8px,9px); } }
+@keyframes mm-editorial-enter { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+@media(max-width:760px) {
+ .mm-universe-invitation { grid-template-columns:minmax(0,1fr); align-items:start; }
+ .mm-universe-invitation a { justify-self:start; max-width:100%; white-space:normal; }
+ .mm-temple-grid { grid-template-columns:minmax(0,1fr); }
+ .mm-auth-emblem { width:7rem; margin-bottom:.75rem; }
+ .mm-auth-art .t-display { font-size:clamp(2rem,8vw,3rem); }
+ .mm-journal-input { min-height:12rem; }
+}
+@media(prefers-reduced-motion:reduce) { .mm-art-veil,.mm-art-logo,.mm-oracle-dot,.mm-oracle-reply,.mm-temple-art span { animation:none!important; } }

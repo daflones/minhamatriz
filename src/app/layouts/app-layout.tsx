@@ -1,5 +1,7 @@
 import * as React from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   Sparkles, Home, Grid3x3, Route, Hourglass, RefreshCcw,
   Users, Orbit, Church, BookOpen, MessageCircleQuestion,
@@ -7,8 +9,10 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
+import { BrandAtmosphere } from '@/components/brand/BrandAtmosphere';
 import { LogoWordmark } from '@/components/brand/LogoWordmark';
-import { EssenceOrb } from '@/components/geometria';
+import { CelestialBackground } from '@/components/geometria';
+import { GalaxyBackground } from '@/components/ui/galaxy-background';
 import { useAuth } from '@/features/auth/auth-context';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -55,6 +59,8 @@ const BOTTOM_NAV: NavItem[] = [
 ];
 
 function NavList({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
+  const indicatorId = React.useId();
+  const reduced = useReducedMotion();
   return (
     <nav className="flex flex-col gap-6" aria-label="Navegação principal">
       {NAV_GROUPS.map((group) => (
@@ -72,15 +78,14 @@ function NavList({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: 
                   title={item.label}
                   className={({ isActive }) =>
                     cn(
-                      't-ui flex items-center gap-3 rounded-lg px-3 py-2.5 text-lavender transition-colors',
+                      'mm-nav-item t-ui flex items-center gap-3 rounded-lg px-3 py-2.5 text-lavender transition-colors',
                       'hover:bg-plum/50 hover:text-ivory',
-                      isActive && 'bg-plum text-ivory [&_svg]:text-gold',
+                      isActive && 'mm-nav-active mm-nav-sliding text-ivory [&_svg]:text-gold',
                       collapsed && 'justify-center px-2',
                     )
                   }
                 >
-                  <item.icon className="h-5 w-5 shrink-0" />
-                  {!collapsed && <span className="truncate">{item.label}</span>}
+                  {({ isActive }) => <>{isActive && <motion.span aria-hidden="true" className="mm-nav-indicator" layoutId={indicatorId} transition={reduced ? {duration:0} : {type:"spring", stiffness:380, damping:38}} />}<item.icon className="relative z-10 h-5 w-5 shrink-0" />{!collapsed && <span className="relative z-10 truncate">{item.label}</span>}</>}
                 </NavLink>
               </li>
             ))}
@@ -124,26 +129,34 @@ function UserMenu({ collapsed }: { collapsed?: boolean }) {
 
 export function AppLayout() {
   const [collapsed, setCollapsed] = React.useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const location = useLocation();
+  const contentRef = React.useRef<HTMLDivElement>(null);
+  // Animate content only outside the original matrix reading/reveal routes.
+  React.useEffect(() => {
+    if (location.pathname.startsWith('/app/matriz') || location.pathname === '/calcular') return;
+    const node = contentRef.current;
+    if (!node?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const animation = node.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+    return () => animation.cancel();
+  }, [location.pathname]);
   const { user } = useAuth();
 
   return (
-    <div className="flex min-h-screen">
+    <div className="mm-app-shell flex min-h-screen">
       <a href="#conteudo" className="skip-link">Ir para o conteúdo</a>
 
       {/* Sidebar desktop */}
       <aside
         className={cn(
-          'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-line bg-obsidian-sunken/80 p-4 backdrop-blur lg:flex',
+          'mm-sidebar sticky top-0 z-30 hidden h-screen shrink-0 flex-col overflow-y-auto border-r border-line bg-obsidian-sunken/80 p-4 backdrop-blur lg:flex',
           collapsed ? 'w-[4.5rem]' : 'w-64',
-          'transition-[width] duration-200',
+          'transition-[width] duration-300 ease-out',
         )}
       >
         <div className={cn('mb-6 flex items-center', collapsed ? 'justify-center' : 'justify-between px-2')}>
           <NavLink to="/app" aria-label="Minha Matriz — início" className="flex items-center gap-2.5">
-            <span className="relative grid place-items-center">
-              <EssenceOrb size={52} variant="mini" intensity={0.55} className="absolute" />
-              <LogoSymbol className="relative h-9 w-9 text-gold" />
-            </span>
+            <LogoSymbol className="h-9 w-9 text-gold" />
             {!collapsed && <LogoWordmark className="h-4 text-ivory" />}
           </NavLink>
           {!collapsed && (
@@ -172,11 +185,11 @@ export function AppLayout() {
       </aside>
 
       {/* Coluna principal */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative isolate flex min-w-0 flex-1 flex-col">
         {/* Topbar */}
-        <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-line bg-obsidian/90 px-4 backdrop-blur lg:px-6">
+        <header className="mm-topbar sticky top-0 z-40 flex h-16 items-center justify-between border-b border-line bg-obsidian/90 px-4 backdrop-blur lg:px-6">
           <div className="flex items-center gap-3">
-            <Sheet>
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
                 <button
                   type="button"
@@ -194,7 +207,7 @@ export function AppLayout() {
                   </SheetTitle>
                 </SheetHeader>
                 <div className="mt-6">
-                  <NavList />
+                  <NavList onNavigate={() => setMobileMenuOpen(false)} />
                 </div>
               </SheetContent>
             </Sheet>
@@ -203,9 +216,7 @@ export function AppLayout() {
             </NavLink>
           </div>
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" aria-label="Notificações" disabled title="Notificações (opt-in)">
-              <Bell className="h-5 w-5" />
-            </Button>
+            <Dialog><DialogTrigger asChild><Button variant="ghost" size="icon" aria-label="Notificações"><Bell className="h-5 w-5" /></Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>Notificações</DialogTitle><DialogDescription>Seu espaço de novidades.</DialogDescription></DialogHeader><div className="mm-notification-empty"><Bell className="mx-auto h-7 w-7 text-gold" /><p className="t-card mt-3 text-ivory">Notificações em preparação</p><p className="t-caption mt-2 text-lavender">Este recurso ainda não está ativo.</p></div></DialogContent></Dialog>
             <NavLink
               to="/app/perfil"
               aria-label="Perfil"
@@ -217,8 +228,13 @@ export function AppLayout() {
         </header>
 
         {/* Conteúdo */}
-        <main id="conteudo" className="flex-1 px-4 pb-24 pt-6 lg:px-8 lg:pb-10">
-          <div className="mx-auto w-full max-w-[76rem]">
+        <main id="conteudo" className="relative isolate min-w-0 flex-1 px-4 pb-24 pt-6 lg:px-8 lg:pb-10">
+          <div className="mm-atmosphere pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+            <CelestialBackground variant="minimal" intensity={0.6} speed={0.6} />
+            <GalaxyBackground routeKey={location.pathname} quiet={location.pathname.startsWith("/app/matriz")} intensity={location.pathname.startsWith("/app/matriz") ? .72 : 1} />
+            <BrandAtmosphere showEmblem={!(location.pathname === "/app" || location.pathname.startsWith("/app/matriz") || location.pathname.startsWith("/app/conexoes") || location.pathname.startsWith("/app/arquetipos"))} />
+          </div>
+          <div ref={contentRef} className="mx-auto w-full min-w-0 max-w-[76rem]">
             <Outlet context={{ user }} />
           </div>
         </main>
@@ -236,7 +252,7 @@ export function AppLayout() {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  'flex flex-1 flex-col items-center justify-center gap-1 text-lavender transition-colors',
+                  'mm-bottom-link flex flex-1 flex-col items-center justify-center gap-1 text-lavender transition-colors',
                   'hover:text-ivory focus-visible:bg-plum/40',
                   isActive && 'text-gold',
                 )

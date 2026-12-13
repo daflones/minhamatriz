@@ -6,12 +6,15 @@ import { useAuth } from '@/features/auth/auth-context';
 import { persistJournalEntry } from '@/features/matrix/matrix-persistence';
 import { useArcanaRepresentation, usePublishedPractices } from '@/features/reading/content-service';
 import {
-  EssenceOrb, MemoryPortal, OraclePresence, BreathingCircle, ArchetypeHalo,
+  BreathingCircle, ArchetypeHalo,
 } from '@/components/geometria';
 import { Button } from '@/components/ui/button';
 import { Badge, ContentPending, EmptyState, ErrorState } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
 import { useParams } from 'react-router-dom';
+import { ArchetypeGallery } from './ArchetypeGallery';
+import { LogoSymbol } from '@/components/brand/LogoSymbol';
+import { ArrowUp, BookOpen, PenLine, ShieldCheck, UserRound, Sparkles } from 'lucide-react';
 
 /* ---------- Arquetipos ---------- */
 
@@ -23,35 +26,7 @@ const REPRESENTATIONS: { key: 'mitologia' | 'cosmovisao' | 'indigena' | 'naturez
 ];
 
 export function ArquetiposPage() {
-  return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <p className="t-eyebrow text-gold">Arquetipos</p>
-        <h1 className="t-h1 mt-2 text-ivory">Os 22 Arcanos</h1>
-        <p className="t-body mt-3 max-w-2xl text-lavender">
-          Cada arcano é um prisma vivo — quatro formas de contemplá-lo: mitologia,
-          cosmovisão, inspiração indígena e forças da natureza. As representações
-          de 1750 inspiram; as de 2026 recriam.
-        </p>
-      </header>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {ARCANA.map((a) => (
-          <li key={a.id}>
-            <Link
-              to={`/app/arquetipos/${a.id}`}
-              className="group flex items-center gap-3 rounded-xl border border-line bg-plum-deep/60 p-4 transition-colors hover:border-gold/50"
-            >
-              <span className="t-matrix-number flex h-11 w-11 items-center justify-center rounded-full border border-gold/40 text-lg text-ivory">{a.id}</span>
-              <div>
-                <p className="t-ui text-ivory">{a.name}</p>
-                <p className="t-caption text-lavender">{arcanaRoman(a.id)}</p>
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
+  return <ArchetypeGallery />;
 }
 
 export function ArcanoDetailPage() {
@@ -138,19 +113,21 @@ export function TemploPage() {
     byKind.set(p.kind, [...(byKind.get(p.kind) ?? []), p]);
   }
   return (
-    <div className="flex flex-col gap-6">
-      <header>
+    <div className="mm-temple flex flex-col gap-6">
+      <header className="mm-temple-hero mm-editorial-panel rounded-2xl border p-7 sm:p-12">
         <p className="t-eyebrow text-gold">Templo Interior</p>
-        <h1 className="t-h1 mt-2 text-ivory">Práticas de integração</h1>
+        <h1 className="t-h1 mt-2 text-ivory">O caminho de volta a si.</h1>
         <p className="t-body mt-3 max-w-2xl text-lavender">
           Espaço de contemplação para transformar a leitura em vivência —
           meditações, mantras, afirmações e rituais vinculados à sua matriz.
         </p>
       </header>
+      <div className="mm-temple-grid">
       {PRACTICE_KINDS.map(({ kind, label, desc }) => {
         const items = byKind.get(kind) ?? [];
         return (
-          <section key={kind} className="rounded-xl border border-line bg-plum-deep/60 p-5">
+          <section key={kind} className="mm-temple-practice mm-editorial-panel rounded-2xl border p-5">
+            <div className="mm-temple-art" data-kind={kind} aria-hidden="true"><span /><span /><span /></div>
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="t-card text-ivory">{label}</h3>
@@ -176,6 +153,7 @@ export function TemploPage() {
           </section>
         );
       })}
+      </div>
       {result && (
         <p className="t-caption text-center text-lavender/70">
           Sugestão: comece pela leitura da casa E ({arcanaRoman(result.positions.E)}) e retorne aqui para praticar.
@@ -226,31 +204,33 @@ export function DiarioPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+    <div className="mm-journal mx-auto flex w-full max-w-4xl flex-col gap-6">
       <header>
         <p className="t-eyebrow text-gold">Diário da Jornada</p>
-        <h1 className="t-h1 mt-2 text-ivory">Sua história, guardada com sigilo</h1>
+        <h1 className="t-h1 mt-2 text-ivory">As páginas da sua história.</h1>
         <p className="t-body mt-3 text-lavender">
           Escreva livremente. Suas anotações são privadas por padrão e nunca
           alimentam leituras ou anúncios sem consentimento explícito.
           {!entries.length && ' Neste ambiente local, são guardadas apenas neste navegador.'}
         </p>
       </header>
-      <form onSubmit={add} className="flex flex-col gap-3">
+      <form onSubmit={add} className="mm-journal-paper flex flex-col gap-3 rounded-2xl border p-5 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3"><p className="t-eyebrow flex items-center gap-2 text-gold"><PenLine className="h-4 w-4" /> Nova página</p><time className="t-caption text-lavender">{new Date().toLocaleDateString("pt-BR", {day:"numeric", month:"long",year:"numeric"})}</time></div>
         <label htmlFor="journal-entry" className="sr-only">Nova entrada do diário</label>
         <textarea
           id="journal-entry"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          rows={5}
+          rows={8}
           placeholder="O que está vivo em você hoje?"
-          className="w-full rounded-xl border border-line bg-plum-deep/60 p-4 text-ivory placeholder:text-lavender/40 focus-visible:outline-2 focus-visible:outline-gold"
+          className="mm-journal-input w-full rounded-xl p-4 text-ivory placeholder:text-lavender/60 focus-visible:outline-2 focus-visible:outline-gold"
         />
         <Button type="submit" className="self-end" disabled={!text.trim()}>Guardar entrada</Button>
       </form>
-      <ul className="space-y-3">
+      <h2 className="t-h3 flex items-center gap-3 text-ivory"><BookOpen className="h-5 w-5 text-gold" /> Minhas páginas</h2>
+      <ul className="mm-journal-entries space-y-3">
         {entries.map((en) => (
-          <li key={en.id} className="rounded-xl border border-line bg-plum-deep/40 p-4">
+          <li key={en.id} className="mm-journal-entry mm-editorial-panel rounded-xl border p-5">
             <p className="t-caption text-lavender/70">{new Date(en.createdAt).toLocaleString('pt-BR')}</p>
             <p className="t-body mt-2 whitespace-pre-wrap text-ivory">{en.text}</p>
           </li>
@@ -268,15 +248,20 @@ export function OraculoPage() {
   const [question, setQuestion] = React.useState('');
   const [answer, setAnswer] = React.useState<{ text: string; citations: { ref: string; title: string }[]; provider: string } | null>(null);
   const [busy, setBusy] = React.useState(false);
+  const [asked, setAsked] = React.useState('');
+  const suggestions = ['Como funciona a Matriz do Destino?', 'O que são os arcanos?', 'Como posso explorar minha matriz?'];
 
   const ask = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!question.trim()) return;
+    if (!question.trim() || busy) return;
+    setAsked(question.trim());
+    setAnswer(null);
     setBusy(true);
     try {
       const { askOracle } = await import('@/features/ai/ai-service');
       const result = await askOracle(question.trim());
       setAnswer({ text: result.text, citations: result.citations, provider: result.provider });
+      setQuestion("");
     } catch (err) {
       setAnswer({ text: err instanceof Error ? err.message : 'Erro ao consultar.', citations: [], provider: 'error' });
     } finally {
@@ -286,42 +271,29 @@ export function OraculoPage() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <header>
-        <p className="t-eyebrow text-gold">Oráculo</p>
-        <h1 className="t-h1 mt-2 text-ivory">Pergunte à base viva</h1>
-        <p className="t-body mt-3 text-lavender">
-          Responde exclusivamente a partir das fichas editoriais publicadas,
-          citando as fontes — nunca de memória de modelo.
-        </p>
+      <header className="mm-oracle-welcome">
+        <p className="t-eyebrow text-gold">Seu Oráculo</p>
+        <h1 className="t-h1 mt-3 text-ivory">O que habita seus pensamentos hoje?</h1>
+        <p className="t-body mt-3 text-lavender">Um espaço para suas perguntas, descobertas e reflexões, fundamentado nas leituras publicadas.</p>
       </header>
-      <OraclePresence
-        size={140}
-        state={busy ? 'thinking' : answer ? 'speaking' : question.trim() ? 'listening' : 'idle'}
-        className="self-center"
-      />
-      <form onSubmit={ask} className="flex flex-col gap-3">
-        <label htmlFor="oracle-q" className="sr-only">Sua pergunta</label>
-        <textarea
-          id="oracle-q" value={question} onChange={(e) => setQuestion(e.target.value)} rows={3}
-          placeholder="Ex.: o que significa a casa E na minha matriz?"
-          className="w-full rounded-xl border border-line bg-plum-deep/60 p-4 text-ivory placeholder:text-lavender/40 focus-visible:outline-2 focus-visible:outline-gold"
-        />
-        <Button type="submit" className="self-end" disabled={busy || !question.trim()}>
-          {busy ? 'Consultando…' : 'Perguntar'}
-        </Button>
-      </form>
-      {answer && (
-        <div className="rounded-2xl border border-line bg-plum-deep/60 p-5">
-          <p className="t-body whitespace-pre-wrap text-ivory">{answer.text}</p>
-          {answer.citations.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {answer.citations.map((c) => (
-                <Badge key={c.ref} variant="muted">{c.ref} · {c.title}</Badge>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      <section className="mm-oracle-surface mm-editorial-panel rounded-2xl border p-5 sm:p-7" aria-label="Conversa com seu Oráculo">
+        {!asked && <div className="grid gap-2">
+          <p className="t-eyebrow mb-2 text-gold">Comece por aqui</p>
+          {suggestions.map(q => <button key={q} type="button" onClick={() => setQuestion(q)} className="mm-oracle-suggestion"><Sparkles className="h-4 w-4 shrink-0 text-gold" /><span>{q}</span><ArrowUp className="ml-auto h-4 w-4 shrink-0 text-lavender" /></button>)}
+        </div>}
+        {asked && <div className="mm-oracle-question"><p className="t-eyebrow mb-2 text-gold">Você</p><p className="whitespace-pre-wrap break-words text-ivory">{asked}</p></div>}
+        {busy && <div className="mm-oracle-reply" role="status"><span className="mm-oracle-dot" /> Seu Oráculo está preparando a resposta…</div>}
+        {answer && <div className="mm-oracle-reply" role={answer.provider === 'error' ? 'alert' : undefined}>
+          <div className="flex items-center gap-3"><LogoSymbol className="h-7 w-7 text-gold" /><p className="t-eyebrow text-gold">Seu Oráculo</p></div>
+          <p className="t-body mt-3 whitespace-pre-wrap break-words text-ivory">{answer.text}</p>
+          {answer.citations.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{answer.citations.map(c => <Badge key={c.ref} variant="muted">{c.ref} · {c.title}</Badge>)}</div>}
+        </div>}
+        <form onSubmit={ask} className="mm-oracle-composer">
+          <label htmlFor="oracle-q" className="sr-only">Sua pergunta</label>
+          <textarea id="oracle-q" value={question} onChange={e => setQuestion(e.target.value)} rows={3} placeholder="Converse com seu Oráculo…" disabled={busy} className="w-full resize-y bg-transparent p-3 text-ivory placeholder:text-lavender/60 focus-visible:outline-2 focus-visible:outline-gold" />
+          <div className="flex items-center justify-between gap-3 px-3 pb-3"><span className="t-caption text-lavender">Uma pergunta de cada vez</span><Button type="submit" size="icon" aria-label="Enviar pergunta" disabled={busy || !question.trim()}><ArrowUp /></Button></div>
+        </form>
+      </section>
       {!user && (
         <aside className="rounded-xl border border-line bg-obsidian-sunken/60 p-4">
           <p className="t-caption text-lavender">
@@ -432,12 +404,13 @@ export function PlanosPage() {
 export function PerfilPage() {
   const { user, signOut } = useAuth();
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6">
+    <div className="mm-profile mx-auto flex w-full max-w-3xl flex-col gap-6">
       <header>
         <p className="t-eyebrow text-gold">Perfil</p>
-        <h1 className="t-h1 mt-2 text-ivory">Sua conta</h1>
+        <h1 className="t-h1 mt-2 text-ivory">Seu espaço pessoal</h1><p className="t-body mt-3 text-lavender">Gerencie sua conta, seu acesso e suas preferências de privacidade.</p>
       </header>
-      <div className="rounded-2xl border border-line bg-plum-deep/60 p-5">
+      <div className="mm-profile-card mm-editorial-panel rounded-2xl border p-6 sm:p-8">
+        <div className="mb-5 flex items-center gap-3"><span className="mm-profile-avatar"><UserRound className="h-7 w-7" /></span><div><p className="t-eyebrow text-gold">Minha conta</p><p className="t-caption text-lavender">Dados de acesso</p></div></div>
         {user ? (
           <>
             <p className="t-ui text-ivory">{(user.user_metadata?.display_name as string | undefined) ?? 'Pessoa exploradora'}</p>
@@ -454,6 +427,7 @@ export function PerfilPage() {
         )}
       </div>
       {user && <QuotaPanel />}
+      <div className="flex items-center gap-3"><ShieldCheck className="h-5 w-5 text-gold" /><h2 className="t-h3 text-ivory">Privacidade e consentimentos</h2></div>
       <ConsentsPanel />
     </div>
   );
@@ -709,11 +683,9 @@ export function EssenciaPage() {
         <p className="t-eyebrow text-gold">Nível 2</p>
         <h1 className="t-h1 mt-2 text-ivory">Minha Essência</h1>
         <p className="t-body mt-3 text-lavender">
-          Síntese com IA que cruza exclusivamente as posições da sua matriz
-          com a biblioteca editorial — com citação das fichas.
+          Tudo em você está conectado. Explore como as energias da sua matriz se relacionam e descubra novas perspectivas sobre sua essência.
         </p>
       </header>
-      <EssenceOrb size={150} variant="portal" className="self-center" />
       <AiReadingPanel kind="minha_essencia" />
     </div>
   );
@@ -726,11 +698,9 @@ export function JornadaPage() {
         <p className="t-eyebrow text-gold">Nível 3</p>
         <h1 className="t-h1 mt-2 text-ivory">Minha Jornada</h1>
         <p className="t-body mt-3 text-lavender">
-          A leitura mais profunda — cruza sua matriz, a base editorial e, se você
-          consentir, seus relatos do diário. Nunca usa dados de outras pessoas.
+          Nenhuma história é igual à sua. Integre as energias da sua matriz às experiências que escolher compartilhar, com respeito à sua privacidade.
         </p>
       </header>
-      <MemoryPortal size={150} className="self-center" />
       <AiReadingPanel kind="minha_jornada" />
       <Button asChild variant="outline" className="self-start">
         <Link to="/app/diario">Abrir o Diário</Link>

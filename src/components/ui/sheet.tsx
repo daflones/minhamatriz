@@ -10,7 +10,7 @@ const SheetClose = DialogPrimitive.Close;
 
 const sheetVariants = cva(
   [
-    'fixed z-50 bg-plum-deep shadow-2xl shadow-black/60 overflow-y-auto',
+    'mm-modal-glass fixed z-50 bg-plum-deep shadow-2xl shadow-black/60 overflow-y-auto',
     'data-[state=open]:animate-in data-[state=closed]:animate-out',
     'data-[state=closed]:duration-200 data-[state=open]:duration-300',
   ].join(' '),
@@ -36,7 +36,7 @@ interface SheetContentProps
 const SheetContent = React.forwardRef<React.ComponentRef<typeof DialogPrimitive.Content>, SheetContentProps>(
   ({ side = 'right', className, children, ...props }, ref) => (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-obsidian/80 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+      <DialogPrimitive.Overlay className="mm-modal-overlay fixed inset-0 z-50 bg-obsidian/80 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
       <DialogPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), className)} {...props}>
         {side === 'bottom' && (
           <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-lavender/40" aria-hidden="true" />
