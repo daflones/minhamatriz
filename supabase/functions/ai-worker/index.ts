@@ -1,13 +1,29 @@
 // ai-worker — Edge Function (Deno, sem dependências externas)
 // Processa jobs da fila ai_jobs: cota do plano → fontes publicadas →
-// OpenAI (se configurada) com prompt restrito à base → job + cota.
+// LLM (Groq/OpenAI, API compatível) com prompt restrito à base → job + cota.
 // Regras do mestre: IA nunca calcula matriz; nunca inventa conteúdo
 // editorial; cita as fichas utilizadas; fake só em dev.
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY') ?? '';
-const AI_MODEL = Deno.env.get('AI_MODEL') ?? 'gpt-4o-mini';
+
+// Provider configurável via secrets: AI_PROVIDER=groq|openai
+const PROVIDERS: Record<string, { url: string; key: string; model: string }> = {
+  groq: {
+    url: 'https://api.groq.com/openai/v1/chat/completions',
+    key: Deno.env.get('GROQ_API_KEY') ?? '',
+    model: 'llama-3.3-70b-versatile',
+  },
+  openai: {
+    url: 'https://api.openai.com/v1/chat/completions',
+    key: Deno.env.get('OPENAI_API_KEY') ?? '',
+    model: 'gpt-4o-mini',
+  },
+};
+const AI_PROVIDER = Deno.env.get('AI_PROVIDER') ??
+  (Deno.env.get('GROQ_API_KEY') ? 'groq' : 'openai');
+const LLM = PROVIDERS[AI_PROVIDER] ?? PROVIDERS.openai;
+const AI_MODEL = Deno.env.get('AI_MODEL') ?? LLM.model;
 
 const headers = {
   apikey: SERVICE_KEY,
@@ -111,7 +127,7 @@ const KIND_INSTRUCTIONS: Record<string, string> = {
 };
 
 async function generate(kind: string, prompt: string, sources: Source[]) {
-  if (!OPENAI_API_KEY) {
+  if (!LLM.key) {
     const text = sources.length === 0
       ? 'Não encontrei fichas publicadas para responder com segurança.'
       : 'Fontes encontradas: ' + sources.map((s) => `${s.title} (${s.ref})`).join('; ');
@@ -119,9 +135,9 @@ async function generate(kind: string, prompt: string, sources: Source[]) {
   }
   const context = sources.map((s, i) =>
     `FONTE ${i + 1} [${s.ref}] ${s.title}\n${s.excerpt}`).join('\n\n---\n\n');
-  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+  const r = await fetch(LLM.url, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${LLM.key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: AI_MODEL,
       temperature: 0.4,
@@ -134,7 +150,7 @@ async function generate(kind: string, prompt: string, sources: Source[]) {
       ],
     }),
   });
-  if (!r.ok) throw new Error(`openai ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  if (!r.ok) throw new Error(`${AI_PROVIDER} ${r.status}: ${(await r.text()).slice(0, 300)}`);
   const data = await r.json();
   return {
     text: data.choices?.[0]?.message?.content ?? '',
@@ -238,6 +254,7 @@ Deno.serve(async (req) => {
         status: 'succeeded',
         output: { text: gen.text },
         citations,
+        provider: AI_PROVIDER,
         model: gen.model,
         tokens_in: gen.tokens_in,
         tokens_out: gen.tokens_out,
