@@ -389,7 +389,6 @@ img, svg, video {
 .mm-immersive .mm-sidebar,.mm-immersive .mm-mobile-nav { display:none; }
 .mm-immersive main { padding-bottom:2rem; }
 .mm-immersive main > div:not(.mm-atmosphere) { max-width:64rem; }
-.mm-quiet-atmosphere .mm-atmosphere { background:radial-gradient(ellipse 80% 32rem at 80% 0%,#49354f47,transparent 85%); }
 .mm-reading-large .prose-reading, .mm-reading-large .prose-reading .t-body { font-size:1.24rem; line-height:1.8; }
 .mm-reading-large .mm-journal-input { font-size:1.15rem; }
 .mm-experience-settings { display:grid; gap:1.2rem; margin-top:1.4rem; }
