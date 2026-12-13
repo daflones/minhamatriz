@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { LogoSymbol } from './LogoSymbol';
 
 /** Marca viva decorativa. A geometria institucional é reutilizada sem redesenho. */
-export function BrandAtmosphere() {
+export function BrandAtmosphere({ showEmblem = true }: { showEmblem?: boolean }) {
   const id = useId();
   const veilId = `mm-veil-${id}`;
   const glowId = `mm-glow-${id}`;
@@ -29,12 +29,19 @@ export function BrandAtmosphere() {
           <path d="M-50 -65 C290 -100 460 170 720 55 S1040 -45 1250 130 L1250 220 C1040 63 970 163 720 145 S290 26 -50 25Z" fill={`url(#${veilId})`} opacity=".16" stroke="none" />
         </g>
       </svg>
-      <div className="mm-brand-emblem">
-        <div className="mm-brand-halo" />
-        <div className="mm-brand-ring"><span /></div>
-        <div className="mm-brand-ring mm-brand-ring-outer"><span /></div>
-        <LogoSymbol className="mm-brand-symbol" strokeWidth={1.25} />
-      </div>
+      {showEmblem && <BrandEmblem />}
+    </div>
+  );
+}
+
+/** Mesmo símbolo vivo, também utilizável em uma área dedicada do conteúdo. */
+export function BrandEmblem({ contained = false }: { contained?: boolean }) {
+  return (
+    <div className={contained ? "mm-brand-emblem mm-brand-emblem-contained" : "mm-brand-emblem"} aria-hidden="true">
+      <div className="mm-brand-halo" />
+      <div className="mm-brand-ring"><span /></div>
+      <div className="mm-brand-ring mm-brand-ring-outer"><span /></div>
+      <LogoSymbol className="mm-brand-symbol" strokeWidth={1.25} />
     </div>
   );
 }
