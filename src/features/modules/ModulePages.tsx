@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { ARCANA, arcanaRoman } from '@domain/index';
 import { useMatrix } from '@/features/matrix/matrix-context';
 import { useAuth } from '@/features/auth/auth-context';
-import { persistJournalEntry } from '@/features/matrix/matrix-persistence';
 import { useArcanaRepresentation, usePublishedPractices } from '@/features/reading/content-service';
 import {
   BreathingCircle, ArchetypeHalo,
@@ -14,7 +13,7 @@ import { Separator } from '@/components/ui/primitives';
 import { useParams } from 'react-router-dom';
 import { ArchetypeGallery } from './ArchetypeGallery';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
-import { ArrowUp, BookOpen, PenLine, ShieldCheck, UserRound, Sparkles } from 'lucide-react';
+import { ArrowUp, ShieldCheck, UserRound, Sparkles } from 'lucide-react';
 
 /* ---------- Arquetipos ---------- */
 
@@ -164,82 +163,7 @@ export function TemploPage() {
 }
 
 /* ---------- Diário ---------- */
-
-interface JournalEntry { id: string; text: string; createdAt: string }
-const JOURNAL_KEY = 'mm:diario';
-
-export function DiarioPage() {
-  const { user } = useAuth();
-  const [entries, setEntries] = React.useState<JournalEntry[]>(() => {
-    try { return JSON.parse(localStorage.getItem(JOURNAL_KEY) ?? '[]'); } catch { return []; }
-  });
-  const [text, setText] = React.useState('');
-
-  // Load from journal_entries when authed; localStorage is the offline fallback.
-  React.useEffect(() => {
-    if (!user) return;
-    void (async () => {
-      const { supabase } = await import('@/lib/supabase');
-      if (!supabase) return;
-      const { data } = await supabase
-        .from('journal_entries')
-        .select('id, body, created_at')
-        .order('created_at', { ascending: false })
-        .limit(200);
-      if (data && data.length) {
-        setEntries(data.map((r) => ({ id: r.id as string, text: r.body as string, createdAt: r.created_at as string })));
-      }
-    })();
-  }, [user]);
-
-  const add = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!text.trim()) return;
-    const body = text.trim();
-    const next = [{ id: crypto.randomUUID(), text: body, createdAt: new Date().toISOString() }, ...entries];
-    setEntries(next);
-    localStorage.setItem(JOURNAL_KEY, JSON.stringify(next));
-    void persistJournalEntry(body);
-    setText('');
-  };
-
-  return (
-    <div className="mm-journal mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <header>
-        <p className="t-eyebrow text-gold">Diário da Jornada</p>
-        <h1 className="t-h1 mt-2 text-ivory">As páginas da sua história.</h1>
-        <p className="t-body mt-3 text-lavender">
-          Escreva livremente. Suas anotações são privadas por padrão e nunca
-          alimentam leituras ou anúncios sem consentimento explícito.
-          {!entries.length && ' Neste ambiente local, são guardadas apenas neste navegador.'}
-        </p>
-      </header>
-      <form onSubmit={add} className="mm-journal-paper flex flex-col gap-3 rounded-2xl border p-5 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3"><p className="t-eyebrow flex items-center gap-2 text-gold"><PenLine className="h-4 w-4" /> Nova página</p><time className="t-caption text-lavender">{new Date().toLocaleDateString("pt-BR", {day:"numeric", month:"long",year:"numeric"})}</time></div>
-        <label htmlFor="journal-entry" className="sr-only">Nova entrada do diário</label>
-        <textarea
-          id="journal-entry"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          rows={8}
-          placeholder="O que está vivo em você hoje?"
-          className="mm-journal-input w-full rounded-xl p-4 text-ivory placeholder:text-lavender/60 focus-visible:outline-2 focus-visible:outline-gold"
-        />
-        <Button type="submit" className="self-end" disabled={!text.trim()}>Guardar entrada</Button>
-      </form>
-      <h2 className="t-h3 flex items-center gap-3 text-ivory"><BookOpen className="h-5 w-5 text-gold" /> Minhas páginas</h2>
-      <ul className="mm-journal-entries space-y-3">
-        {entries.map((en) => (
-          <li key={en.id} className="mm-journal-entry mm-editorial-panel rounded-xl border p-5">
-            <p className="t-caption text-lavender/70">{new Date(en.createdAt).toLocaleString('pt-BR')}</p>
-            <p className="t-body mt-2 whitespace-pre-wrap text-ivory">{en.text}</p>
-          </li>
-        ))}
-      </ul>
-      {entries.length === 0 && <EmptyState title="O diário ainda está em branco" description="A primeira página espera por você." />}
-    </div>
-  );
-}
+export { JournalPage as DiarioPage } from './JournalPage';
 
 /* ---------- Oráculo ---------- */
 
