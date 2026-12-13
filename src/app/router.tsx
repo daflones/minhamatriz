@@ -15,6 +15,7 @@ import {
   PlanosPage, PerfilPage, OnboardingPage, EssenciaPage, JornadaPage,
 } from '@/features/modules/ModulePages';
 import { AdminPage } from '@/features/admin/AdminPage';
+import { GeometriaDemoPage } from '@/features/geometria/GeometriaDemo';
 import { NotFoundPage } from '@/features/modules/NotFoundPage';
 
 export const router = createBrowserRouter([
@@ -54,6 +55,7 @@ export const router = createBrowserRouter([
       { path: '/app/planos', element: <Navigate to="/planos" replace /> },
       { path: '/app/perfil', element: <PerfilPage /> },
       { path: '/admin', element: <AdminPage /> },
+      { path: '/app/geometria', element: <GeometriaDemoPage /> },
     ],
   },
   { path: '*', element: <NotFoundPage /> },

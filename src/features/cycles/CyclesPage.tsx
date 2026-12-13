@@ -6,6 +6,7 @@ import { MatrixDiagram } from '@/components/domain/MatrixDiagram';
 import { Button } from '@/components/ui/button';
 import { Badge, EmptyState } from '@/components/ui/feedback';
 import { useCycleInterpretations } from '@/features/reading/content-service';
+import { CycleOrbit } from '@/components/geometria';
 
 /** Ciclos — roda + linha do tempo + 16 mesas. */
 export function CyclesPage() {
@@ -70,12 +71,15 @@ export function CyclesPage() {
               );
             })()}
           </div>
-          <div className="rounded-2xl border border-line bg-plum-deep/60 p-5">
-            <p className="t-ui text-ivory">Nota metodológica</p>
-            <p className="t-caption mt-2 text-lavender">
-              Energias se repetem por desenho do cálculo — a mesa é um conjunto de
-              influências, não cartas distintas garantidas.
-            </p>
+          <div className="flex items-center gap-4 rounded-2xl border border-line bg-plum-deep/60 p-5">
+            <CycleOrbit size={90} />
+            <div>
+              <p className="t-ui text-ivory">Nota metodológica</p>
+              <p className="t-caption mt-2 text-lavender">
+                Energias se repetem por desenho do cálculo — a mesa é um conjunto de
+                influências, não cartas distintas garantidas.
+              </p>
+            </div>
           </div>
         </aside>
       </div>

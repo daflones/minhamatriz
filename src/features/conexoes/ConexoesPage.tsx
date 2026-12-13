@@ -14,6 +14,7 @@ import { MatrixDiagram } from '@/components/domain/MatrixDiagram';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
+import { SoulConnection } from '@/components/geometria';
 
 interface SavedConnection {
   id: string;
@@ -230,6 +231,8 @@ export function ConexaoDetailPage() {
           Matriz conjunta — nove pontos sobrepostos mais a bagagem compartilhada.
         </p>
       </header>
+
+      <SoulConnection size={220} state="united" className="self-center" />
 
       {/* Nove pontos */}
       <section className="rounded-2xl border border-line bg-plum-deep/60 p-5">

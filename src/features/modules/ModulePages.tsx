@@ -5,6 +5,9 @@ import { useMatrix } from '@/features/matrix/matrix-context';
 import { useAuth } from '@/features/auth/auth-context';
 import { persistJournalEntry } from '@/features/matrix/matrix-persistence';
 import { useArcanaRepresentation, usePublishedPractices } from '@/features/reading/content-service';
+import {
+  EssenceOrb, MemoryPortal, OraclePresence, BreathingCircle, ArchetypeHalo,
+} from '@/components/geometria';
 import { Button } from '@/components/ui/button';
 import { Badge, ContentPending, EmptyState, ErrorState } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
@@ -65,7 +68,8 @@ export function ArcanoDetailPage() {
 
   return (
     <article className="mx-auto flex max-w-3xl flex-col gap-6">
-      <header className="text-center">
+      <header className="relative text-center">
+        <ArchetypeHalo size={220} intensity={0.8} className="absolute left-1/2 top-0 -translate-x-1/2 -z-10 opacity-80" />
         <p className="t-matrix-number text-6xl text-gold">{arcana.id}</p>
         <h1 className="t-h1 mt-2 text-ivory">{arcanaRoman(arcana.id)} — {arcana.name}</h1>
       </header>
@@ -147,8 +151,13 @@ export function TemploPage() {
         const items = byKind.get(kind) ?? [];
         return (
           <section key={kind} className="rounded-xl border border-line bg-plum-deep/60 p-5">
-            <h3 className="t-card text-ivory">{label}</h3>
-            <p className="t-caption mt-2 text-lavender">{desc}</p>
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h3 className="t-card text-ivory">{label}</h3>
+                <p className="t-caption mt-2 text-lavender">{desc}</p>
+              </div>
+              {kind === 'respiracao' && <BreathingCircle size={110} />}
+            </div>
             {items.length > 0 ? (
               <ul className="mt-4 flex flex-col gap-3">
                 {items.map((p) => (
@@ -285,6 +294,11 @@ export function OraculoPage() {
           citando as fontes — nunca de memória de modelo.
         </p>
       </header>
+      <OraclePresence
+        size={140}
+        state={busy ? 'thinking' : answer ? 'speaking' : question.trim() ? 'listening' : 'idle'}
+        className="self-center"
+      />
       <form onSubmit={ask} className="flex flex-col gap-3">
         <label htmlFor="oracle-q" className="sr-only">Sua pergunta</label>
         <textarea
@@ -699,6 +713,7 @@ export function EssenciaPage() {
           com a biblioteca editorial — com citação das fichas.
         </p>
       </header>
+      <EssenceOrb size={150} variant="portal" className="self-center" />
       <AiReadingPanel kind="minha_essencia" />
     </div>
   );
@@ -715,6 +730,7 @@ export function JornadaPage() {
           consentir, seus relatos do diário. Nunca usa dados de outras pessoas.
         </p>
       </header>
+      <MemoryPortal size={150} className="self-center" />
       <AiReadingPanel kind="minha_jornada" />
       <Button asChild variant="outline" className="self-start">
         <Link to="/app/diario">Abrir o Diário</Link>

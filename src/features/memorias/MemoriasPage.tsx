@@ -10,6 +10,7 @@ import { Badge, EmptyState } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
 import catalog from '@/data/karmic-programs.json';
 import { supabase } from '@/lib/supabase';
+import { MemoryPortal } from '@/components/geometria';
 import { useQuery } from '@tanstack/react-query';
 
 /**
@@ -91,7 +92,8 @@ export function MemoriasPage() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <header>
+      <header className="relative">
+        <MemoryPortal size={140} intensity={0.75} className="absolute -top-6 right-0 opacity-80" />
         <p className="t-eyebrow text-gold">Memórias da Alma</p>
         <h1 className="t-h1 mt-2 text-ivory">Sua bagagem kármica</h1>
         <p className="t-caption mt-2 text-lavender">

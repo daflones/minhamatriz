@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
+import { EssenceOrb } from '@/components/geometria';
 import { useAuth } from '@/features/auth/auth-context';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -137,8 +138,9 @@ export function AppLayout() {
         )}
       >
         <div className={cn('mb-6 flex items-center', collapsed ? 'justify-center' : 'justify-between px-2')}>
-          <NavLink to="/app" aria-label="Minha Matriz — início">
-            <LogoSymbol className="h-9 w-9 text-gold" />
+          <NavLink to="/app" aria-label="Minha Matriz — início" className="relative grid place-items-center">
+            <EssenceOrb size={52} variant="mini" intensity={0.55} className="absolute" />
+            <LogoSymbol className="relative h-9 w-9 text-gold" />
           </NavLink>
           {!collapsed && (
             <button

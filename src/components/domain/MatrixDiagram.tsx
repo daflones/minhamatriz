@@ -1,4 +1,5 @@
 import { memo, useMemo, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   HOUSE_DEFINITIONS,
   type HouseCode,
@@ -77,6 +78,8 @@ export interface MatrixDiagramProps {
   selectedHouse?: HouseCode | null;
   onSelectHouse?: (code: HouseCode) => void;
   showWheel?: boolean;
+  /** Animação de formação progressiva (MatrixReveal). */
+  reveal?: boolean;
   highlightHouses?: readonly HouseCode[];
   className?: string;
   id?: string;
@@ -88,11 +91,14 @@ export const MatrixDiagram = memo(function MatrixDiagram({
   selectedHouse,
   onSelectHouse,
   showWheel = true,
+  reveal = false,
   highlightHouses,
   className,
   id = 'matrix-diagram',
 }: MatrixDiagramProps) {
   const [focused, setFocused] = useState<HouseCode | null>(null);
+  const reduced = useReducedMotion();
+  const anim = reveal && !reduced;
   const coords = useMemo(
     () => new Map(HOUSE_DEFINITIONS.map((h) => [h.code, pt(h.x, h.y)])),
     [],
@@ -124,7 +130,12 @@ export const MatrixDiagram = memo(function MatrixDiagram({
 
       {/* Roda externa: círculo + marcas de intervalos */}
       {showWheel && (
-        <g aria-hidden="true">
+        <motion.g
+          aria-hidden="true"
+          initial={anim ? { opacity: 0 } : false}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.9, delay: anim ? 1.1 : 0 }}
+        >
           <circle cx={C} cy={C} r={R_WHEEL} fill="none" stroke="#A593B5" strokeOpacity="0.35" strokeWidth="1" />
           {Array.from({ length: 8 }, (_, i) => i).flatMap((seg) => {
             const marks = [];
@@ -180,23 +191,35 @@ export const MatrixDiagram = memo(function MatrixDiagram({
               </text>
             );
           })}
-        </g>
+        </motion.g>
       )}
 
       {/* Linhas estruturais */}
       <g stroke="#A593B5" strokeOpacity="0.45" strokeWidth="1.2">
-        {LINES.map(([a, b]) => {
+        {LINES.map(([a, b], i) => {
           const pa = coords.get(a)!;
           const pb = coords.get(b)!;
-          return <line key={`${a}-${b}`} x1={pa.x} y1={pa.y} x2={pb.x} y2={pb.y} />;
+          return (
+            <motion.line
+              key={`${a}-${b}`} x1={pa.x} y1={pa.y} x2={pb.x} y2={pb.y}
+              initial={anim ? { pathLength: 0 } : false}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.55, delay: anim ? 0.15 + i * 0.06 : 0, ease: 'easeOut' }}
+            />
+          );
         })}
       </g>
 
       {/* Canal amor/dinheiro */}
-      <path d={channelD} fill="none" stroke="#BCA174" strokeOpacity="0.55" strokeWidth="1.4" aria-hidden="true" />
+      <motion.path
+        d={channelD} fill="none" stroke="#BCA174" strokeOpacity="0.55" strokeWidth="1.4" aria-hidden="true"
+        initial={anim ? { pathLength: 0 } : false}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 0.7, delay: anim ? 0.75 : 0, ease: 'easeOut' }}
+      />
 
       {/* Nós das 32 casas */}
-      {HOUSE_DEFINITIONS.map((house) => {
+      {HOUSE_DEFINITIONS.map((house, hi) => {
         const p = coords.get(house.code)!;
         const value = positions[house.code];
         const r = TIER_RADIUS[house.tier];
@@ -228,38 +251,44 @@ export const MatrixDiagram = memo(function MatrixDiagram({
             onBlur={() => setFocused(null)}
             style={{ cursor: onSelectHouse ? 'pointer' : 'default', outline: 'none' }}
           >
-            {active && <circle r={r + 7} fill="none" stroke="#BCA174" strokeWidth="2" strokeDasharray="4 5" />}
-            <circle
-              r={r}
-              fill={fill}
-              stroke={stroke}
-              strokeOpacity={active || highlighted ? 1 : 0.65}
-              strokeWidth={isCenter || isVertex ? 2.2 : 1.4}
-            />
-            <text
-              textAnchor="middle"
-              dominantBaseline="central"
-              fontSize={TIER_FONT[house.tier]}
-              fontFamily="Satoshi, sans-serif"
-              fontWeight={700}
-              fill={textFill}
+            <motion.g
+              initial={anim ? { opacity: 0, y: 6 } : false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: anim ? 0.5 + hi * 0.045 : 0, ease: 'easeOut' }}
             >
-              {value}
-            </text>
-            {/* Rótulo da casa (fora do nó, só em nós principais) */}
-            {(house.tier === 'vertex' || house.tier === 'center' || house.tier === 'corner') && (
+              {active && <circle r={r + 7} fill="none" stroke="#BCA174" strokeWidth="2" strokeDasharray="4 5" />}
+              <circle
+                r={r}
+                fill={fill}
+                stroke={stroke}
+                strokeOpacity={active || highlighted ? 1 : 0.65}
+                strokeWidth={isCenter || isVertex ? 2.2 : 1.4}
+              />
               <text
-                y={r + 14}
                 textAnchor="middle"
-                fontSize="11.5"
+                dominantBaseline="central"
+                fontSize={TIER_FONT[house.tier]}
                 fontFamily="Satoshi, sans-serif"
-                fontWeight={500}
-                fill="#A593B5"
-                letterSpacing="0.08em"
+                fontWeight={700}
+                fill={textFill}
               >
-                {house.code}
+                {value}
               </text>
-            )}
+              {/* Rótulo da casa (fora do nó, só em nós principais) */}
+              {(house.tier === 'vertex' || house.tier === 'center' || house.tier === 'corner') && (
+                <text
+                  y={r + 14}
+                  textAnchor="middle"
+                  fontSize="11.5"
+                  fontFamily="Satoshi, sans-serif"
+                  fontWeight={500}
+                  fill="#A593B5"
+                  letterSpacing="0.08em"
+                >
+                  {house.code}
+                </text>
+              )}
+            </motion.g>
           </g>
         );
       })}

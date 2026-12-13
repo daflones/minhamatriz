@@ -6,6 +6,7 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
+import { CelestialBackground } from '@/components/geometria';
 
 /** Login e cadastro: email + senha e Google (Supabase Auth). */
 export function LoginPage() {
@@ -192,8 +193,9 @@ function OfflineAuthNotice() {
 
 function AuthShell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-[70vh] items-center justify-center px-4 py-10">
-      <Card className="w-full max-w-md">
+    <div className="relative flex min-h-[70vh] items-center justify-center overflow-hidden px-4 py-10">
+      <CelestialBackground variant="auth" />
+      <Card className="relative w-full max-w-md">
         <CardHeader className="text-center">
           <LogoSymbol className="mx-auto mb-2 h-10 w-10 text-gold" />
           <CardTitle className="t-card text-ivory">{title}</CardTitle>

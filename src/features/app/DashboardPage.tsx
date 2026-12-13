@@ -11,6 +11,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/feedback';
 import { formatDateBR } from '@/lib/utils';
+import { EssenceOrb } from '@/components/geometria';
 
 /**
  * Meu Universo — hub pessoal com cartões reais que funcionam hoje
@@ -42,7 +43,8 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
+      <header className="relative overflow-hidden rounded-2xl border border-line bg-plum-deep/40 p-6">
+        <EssenceOrb size={180} variant="portal" speed={0.8} className="absolute -right-8 -top-8 opacity-70" />
         <p className="t-eyebrow text-gold">Meu Universo</p>
         <h1 className="t-h1 mt-2 text-ivory">
           {(user?.user_metadata?.display_name as string | undefined) ?? 'Bem-vinde'}
@@ -51,6 +53,9 @@ export function DashboardPage() {
           {birthDateIso && `Matriz de ${formatDateBR(birthDateIso)} · `}
           Versão metodológica {result.methodologyVersion}
         </p>
+        <Button asChild variant="outline" size="sm" className="relative mt-4">
+          <Link to="/app/matriz">Abrir sua matriz</Link>
+        </Button>
       </header>
 
       {/* Cartões de essência/personalidade com próprios dados */}

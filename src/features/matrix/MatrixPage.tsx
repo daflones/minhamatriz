@@ -81,6 +81,7 @@ export function MatrixPage() {
                 wheelIntervals={result.wheelIntervals}
                 selectedHouse={selected}
                 onSelectHouse={onSelectHouse}
+                reveal
               />
             </div>
             <div className="hidden flex-col gap-5 lg:flex">
