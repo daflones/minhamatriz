@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
 import { LogoWordmark } from '@/components/brand/LogoWordmark';
-import { CelestialBackground } from '@/components/geometria';
+import { BrandEmblem } from '@/components/brand/BrandAtmosphere';
 
 /** Login e cadastro: email + senha e Google (Supabase Auth). */
 export function LoginPage() {
@@ -194,11 +194,11 @@ function OfflineAuthNotice() {
 
 function AuthShell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-[70vh] items-center justify-center overflow-hidden px-4 py-10">
-      <CelestialBackground variant="auth" />
-      <Card className="relative w-full max-w-md">
+    <div className="mm-auth-shell mx-auto grid min-h-[75vh] w-full max-w-[68rem] items-center gap-8 px-4 py-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
+      <div className="mm-auth-art"><div className="mm-auth-emblem"><BrandEmblem contained /></div><p className="t-eyebrow text-gold">O universo em você</p><h2 className="t-display mt-4 text-ivory">Existe mais <em className="editorial-accent">em você.</em></h2><p className="t-body mt-3 text-lavender">Descobrir · Compreender · Integrar</p></div>
+      <Card className="mm-auth-card relative mx-auto w-full max-w-md">
         <CardHeader className="text-center">
-          <LogoSymbol className="mx-auto mb-2 h-10 w-10 text-gold" />
+          <LogoSymbol className="mx-auto mb-2 h-10 w-10 text-gold lg:hidden" />
           <LogoWordmark className="mx-auto mb-3 h-5 text-ivory" />
           <CardTitle className="t-card text-ivory">{title}</CardTitle>
           <CardDescription>O universo em você</CardDescription>
