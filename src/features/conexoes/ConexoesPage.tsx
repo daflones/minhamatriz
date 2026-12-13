@@ -286,8 +286,8 @@ export function ConexaoDetailPage() {
         </p>
       </div>
 
-      {/* Leitura conjunta com IA */}
-      <NossaEssenciaPanel connectionId={conn.id} />
+      {/* Leituras conjuntas com IA */}
+      <NossaLeituraPanel connectionId={conn.id} />
 
       <aside className="flex items-start gap-3 rounded-xl border border-gold/25 bg-gold/5 p-4" role="note">
         <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
@@ -301,8 +301,10 @@ export function ConexaoDetailPage() {
   );
 }
 
-function NossaEssenciaPanel({ connectionId }: { connectionId: string }) {
+function NossaLeituraPanel({ connectionId }: { connectionId: string }) {
   const { user } = useAuth();
+  const [kind, setKind] = React.useState<'nossa_essencia' | 'nossa_jornada'>('nossa_essencia');
+  const [shared, setShared] = React.useState('');
   const [reading, setReading] = React.useState<{ text: string; citations: { ref: string; title: string }[] } | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -311,7 +313,10 @@ function NossaEssenciaPanel({ connectionId }: { connectionId: string }) {
     setBusy(true); setError(null);
     try {
       const { generateReading } = await import('@/features/ai/ai-service');
-      const r = await generateReading('nossa_essencia', { connection_id: connectionId });
+      const r = await generateReading(kind, {
+        connection_id: connectionId,
+        ...(shared.trim() ? { shared_context: shared.trim() } : {}),
+      });
       setReading({ text: r.text, citations: r.citations });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Erro ao gerar.');
@@ -323,18 +328,38 @@ function NossaEssenciaPanel({ connectionId }: { connectionId: string }) {
   if (!user) return null;
   return (
     <section className="rounded-2xl border border-line bg-plum-deep/60 p-5">
-      <p className="t-eyebrow mb-2 text-gold">Nossa Essência</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="t-eyebrow text-gold">Leitura do vínculo com IA</p>
+        <div className="flex gap-2" role="tablist" aria-label="Tipo de leitura">
+          {([['nossa_essencia', 'Nossa Essência'], ['nossa_jornada', 'Nossa Jornada']] as const).map(([k, l]) => (
+            <button
+              key={k} role="tab" aria-selected={kind === k}
+              onClick={() => { setKind(k); setReading(null); setError(null); }}
+              className={`rounded-full border px-3 py-1 text-[0.72rem] transition-colors ${kind === k ? 'border-gold bg-gold/15 text-gold' : 'border-line text-lavender hover:border-line-strong'}`}
+            >{l}</button>
+          ))}
+        </div>
+      </div>
+      {kind === 'nossa_jornada' && (
+        <label className="mt-3 flex flex-col gap-1.5">
+          <span className="t-caption text-lavender">Contexto do vínculo (opcional — história que vocês compartilham)</span>
+          <textarea
+            value={shared} onChange={(e) => setShared(e.target.value)} rows={3}
+            className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold"
+          />
+        </label>
+      )}
       {reading ? (
-        <p className="t-body whitespace-pre-wrap text-ivory">{reading.text}</p>
+        <p className="t-body mt-3 whitespace-pre-wrap text-ivory">{reading.text}</p>
       ) : (
-        <p className="t-caption text-lavender">
+        <p className="t-caption mt-3 text-lavender">
           Leitura com IA da matriz conjunta — fundamentada nas fichas publicadas
           e com citação das fontes. Consome cota mensal do seu plano.
         </p>
       )}
       {error && <p className="t-caption mt-2 text-destructive">{error}</p>}
       <Button className="mt-4" variant="outline" size="sm" onClick={run} disabled={busy}>
-        {busy ? 'Gerando…' : reading ? 'Gerar novamente' : 'Gerar leitura do vínculo'}
+        {busy ? 'Gerando…' : reading ? 'Gerar novamente' : `Gerar ${kind === 'nossa_essencia' ? 'Nossa Essência' : 'Nossa Jornada'}`}
       </Button>
       {reading && reading.citations.length > 0 && (
         <p className="t-caption mt-3 text-lavender/70">

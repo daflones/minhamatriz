@@ -4,6 +4,7 @@ import { ARCANA, arcanaRoman } from '@domain/index';
 import { useMatrix } from '@/features/matrix/matrix-context';
 import { useAuth } from '@/features/auth/auth-context';
 import { persistJournalEntry } from '@/features/matrix/matrix-persistence';
+import { useArcanaRepresentation, usePublishedPractices } from '@/features/reading/content-service';
 import { Button } from '@/components/ui/button';
 import { Badge, ContentPending, EmptyState, ErrorState } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
@@ -91,27 +92,47 @@ export function ArcanoDetailPage() {
         ))}
       </div>
 
-      <div className="rounded-2xl border border-line bg-plum-deep/60 p-6">
-        <ContentPending
-          description={`A representação “${REPRESENTATIONS.find((r) => r.key === rep)?.label}” de ${arcana.name} está em ilustração e redação editorial. Cada arcano terá quatro versões — e a coleção completa de cartas chega em 2026.`}
-        />
-      </div>
+      <ArcanaRepPanel arcanaId={arcana.id} representation={rep} repLabel={REPRESENTATIONS.find((r) => r.key === rep)?.label ?? rep} arcanaName={arcana.name} />
     </article>
+  );
+}
+
+function ArcanaRepPanel({ arcanaId, representation, repLabel, arcanaName }: { arcanaId: number; representation: string; repLabel: string; arcanaName: string }) {
+  const rep = useArcanaRepresentation(arcanaId, representation);
+  return (
+    <div className="rounded-2xl border border-line bg-plum-deep/60 p-6">
+      {rep.data ? (
+        <div className="prose-reading">
+          <h3 className="t-card text-ivory">{rep.data.title}</h3>
+          <p className="t-body mt-3 whitespace-pre-wrap text-lavender">{rep.data.bodyText}</p>
+        </div>
+      ) : (
+        <ContentPending
+          description={`A representação “${repLabel}” de ${arcanaName} está em ilustração e redação editorial. Cada arcano terá quatro versões — e a coleção completa de cartas chega em 2026.`}
+        />
+      )}
+    </div>
   );
 }
 
 /* ---------- Templo Interior ---------- */
 
+const PRACTICE_KINDS: { kind: string; label: string; desc: string }[] = [
+  { kind: 'meditacao', label: 'Meditações', desc: 'Práticas guiadas de presença para contemplar posições da matriz.' },
+  { kind: 'mantra', label: 'Mantras', desc: 'Sons e repetições vinculados aos arcanos.' },
+  { kind: 'afirmacao', label: 'Afirmações', desc: 'Declarações de integração para trabalhar padrões.' },
+  { kind: 'conexao_arquetipica', label: 'Conexão Arquetípica', desc: 'Prática de contato com a representação do arcano.' },
+  { kind: 'ritual', label: 'Rituais', desc: 'Gestos simbólicos de passagem e intenção.' },
+  { kind: 'respiracao', label: 'Respirações', desc: 'Práticas somáticas de ancoragem.' },
+];
+
 export function TemploPage() {
   const { result } = useMatrix();
-  const practices = [
-    ['Meditações', 'Práticas guiadas de presença para contemplar posições da matriz.'],
-    ['Mantras', 'Sons e repetições vinculados aos arcanos.'],
-    ['Afirmações', 'Declarações de integração para trabalhar padrões.'],
-    ['Conexão Arquetípica', 'Prática de contato com a representação do arcano.'],
-    ['Rituais', 'Gestos simbólicos de passagem e intenção.'],
-    ['Respirações', 'Práticas somáticas de ancoragem.'],
-  ];
+  const published = usePublishedPractices();
+  const byKind = new Map<string, typeof published.data>();
+  for (const p of published.data ?? []) {
+    byKind.set(p.kind, [...(byKind.get(p.kind) ?? []), p]);
+  }
   return (
     <div className="flex flex-col gap-6">
       <header>
@@ -122,15 +143,30 @@ export function TemploPage() {
           meditações, mantras, afirmações e rituais vinculados à sua matriz.
         </p>
       </header>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {practices.map(([title, desc]) => (
-          <div key={title} className="rounded-xl border border-line bg-plum-deep/60 p-5">
-            <h3 className="t-card text-ivory">{title}</h3>
+      {PRACTICE_KINDS.map(({ kind, label, desc }) => {
+        const items = byKind.get(kind) ?? [];
+        return (
+          <section key={kind} className="rounded-xl border border-line bg-plum-deep/60 p-5">
+            <h3 className="t-card text-ivory">{label}</h3>
             <p className="t-caption mt-2 text-lavender">{desc}</p>
-            <Badge variant="muted" className="mt-3">Em preparação editorial</Badge>
-          </div>
-        ))}
-      </div>
+            {items.length > 0 ? (
+              <ul className="mt-4 flex flex-col gap-3">
+                {items.map((p) => (
+                  <li key={p!.id} className="rounded-lg border border-line bg-obsidian-sunken/60 p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="t-ui text-ivory">{p!.title}</p>
+                      {p!.arcanaId && <Badge variant="muted">{arcanaRoman(p!.arcanaId)}</Badge>}
+                    </div>
+                    <p className="t-caption mt-2 whitespace-pre-wrap text-lavender">{p!.bodyText}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Badge variant="muted" className="mt-3">Em preparação editorial</Badge>
+            )}
+          </section>
+        );
+      })}
       {result && (
         <p className="t-caption text-center text-lavender/70">
           Sugestão: comece pela leitura da casa E ({arcanaRoman(result.positions.E)}) e retorne aqui para praticar.
@@ -404,7 +440,55 @@ export function PerfilPage() {
           </>
         )}
       </div>
+      {user && <QuotaPanel />}
       <ConsentsPanel />
+    </div>
+  );
+}
+
+function QuotaPanel() {
+  const { user } = useAuth();
+  const [info, setInfo] = React.useState<{ plan: string; quota: number; used: number } | null>(null);
+
+  React.useEffect(() => {
+    if (!user) return;
+    void (async () => {
+      const { supabase } = await import('@/lib/supabase');
+      if (!supabase) return;
+      const month = new Date().toISOString().slice(0, 7) + '-01';
+      const [{ data: sub }, { data: usage }] = await Promise.all([
+        supabase.from('subscriptions').select('plan_id').eq('status', 'active').limit(1),
+        supabase.from('ai_usage_monthly').select('requests').eq('month', month).limit(1),
+      ]);
+      const planId = (sub?.[0]?.plan_id as string | undefined) ?? 'free';
+      const { data: plan } = await supabase.from('plans').select('ai_monthly_quota').eq('id', planId).single();
+      setInfo({ plan: planId, quota: plan?.ai_monthly_quota ?? 0, used: usage?.[0]?.requests ?? 0 });
+    })();
+  }, [user]);
+
+  if (!info) return null;
+  const pct = info.quota > 0 ? Math.min(100, Math.round((info.used / info.quota) * 100)) : 0;
+  return (
+    <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-5">
+      <div className="flex items-center justify-between">
+        <p className="t-ui text-ivory">Leituras com IA</p>
+        <Badge variant={info.plan === 'free' ? 'muted' : 'gold'}>{info.plan}</Badge>
+      </div>
+      {info.quota > 0 ? (
+        <>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-plum">
+            <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${pct}%` }} />
+          </div>
+          <p className="t-caption mt-2 text-lavender">
+            {info.used} de {info.quota} leituras este mês
+          </p>
+        </>
+      ) : (
+        <p className="t-caption mt-2 text-lavender">
+          O plano gratuito não inclui leituras com IA —{' '}
+          <Link to="/app/planos" className="text-gold underline-offset-2 hover:underline">ver planos</Link>.
+        </p>
+      )}
     </div>
   );
 }

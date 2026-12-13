@@ -83,3 +83,109 @@ export function useHouseInterpretation(houseCode: HouseCode, arcanaId: number) {
     staleTime: 60_000,
   });
 }
+
+/* ---------- Representações arquetípicas ---------- */
+
+export interface ArcanaRepresentation {
+  title: string;
+  bodyText: string;
+  imagePath: string | null;
+}
+
+export function useArcanaRepresentation(arcanaId: number, representation: string) {
+  return useQuery({
+    queryKey: ['content', 'arcana-rep', arcanaId, representation],
+    queryFn: async (): Promise<ArcanaRepresentation | null> => {
+      if (!supabase) return null;
+      const { data, error } = await supabase
+        .from('arcana_representations')
+        .select('title, body, image_path')
+        .eq('arcana_id', arcanaId)
+        .eq('representation', representation)
+        .eq('locale', 'pt-BR')
+        .eq('status', 'published')
+        .order('collection_year', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!data) return null;
+      const body = data.body as { text?: string; sections?: { heading: string; text: string }[] };
+      return {
+        title: data.title,
+        bodyText: body.text ?? (body.sections ?? []).map((s) => `**${s.heading}**\n${s.text}`).join('\n\n'),
+        imagePath: data.image_path ?? null,
+      };
+    },
+    staleTime: 60_000,
+  });
+}
+
+/* ---------- Práticas do Templo Interior ---------- */
+
+export interface PublishedPractice {
+  id: string;
+  kind: string;
+  arcanaId: number | null;
+  title: string;
+  bodyText: string;
+  mediaPath: string | null;
+}
+
+export function usePublishedPractices() {
+  return useQuery({
+    queryKey: ['content', 'practices'],
+    queryFn: async (): Promise<PublishedPractice[]> => {
+      if (!supabase) return [];
+      const { data, error } = await supabase
+        .from('practices')
+        .select('id, kind, arcana_id, title, body, media_path')
+        .eq('locale', 'pt-BR')
+        .eq('status', 'published')
+        .order('created_at');
+      if (error) throw new Error(error.message);
+      return (data ?? []).map((p) => {
+        const body = p.body as { text?: string; steps?: string[] };
+        return {
+          id: p.id, kind: p.kind, arcanaId: p.arcana_id ?? null, title: p.title,
+          bodyText: body.text ?? (body.steps ?? []).join('\n'),
+          mediaPath: p.media_path ?? null,
+        };
+      });
+    },
+    staleTime: 60_000,
+  });
+}
+
+/* ---------- Fichas dos ciclos (16 capítulos × 5 cartas) ---------- */
+
+export interface CycleReading {
+  title: string;
+  bodyText: string;
+}
+
+export function useCycleInterpretations(arcanaIds: readonly number[]) {
+  const key = arcanaIds.filter((a) => a > 0).sort((a, b) => a - b).join(',');
+  return useQuery({
+    queryKey: ['content', 'cycle-interp', key],
+    enabled: key.length > 0,
+    queryFn: async (): Promise<Map<string, CycleReading>> => {
+      const map = new Map<string, CycleReading>();
+      if (!supabase || !key) return map;
+      const { data, error } = await supabase
+        .from('cycle_interpretations')
+        .select('chapter_index, card_index, arcana_id, title, body')
+        .eq('locale', 'pt-BR')
+        .eq('status', 'published')
+        .in('arcana_id', [...arcanaIds].filter((a) => a > 0));
+      if (error) throw new Error(error.message);
+      for (const r of data ?? []) {
+        const body = r.body as { text?: string };
+        map.set(`${r.chapter_index}:${r.card_index}:${r.arcana_id}`, {
+          title: r.title, bodyText: body.text ?? '',
+        });
+      }
+      return map;
+    },
+    staleTime: 60_000,
+  });
+}

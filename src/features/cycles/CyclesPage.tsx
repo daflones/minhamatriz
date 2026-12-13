@@ -5,6 +5,7 @@ import { useMatrix } from '@/features/matrix/matrix-context';
 import { MatrixDiagram } from '@/components/domain/MatrixDiagram';
 import { Button } from '@/components/ui/button';
 import { Badge, EmptyState } from '@/components/ui/feedback';
+import { useCycleInterpretations } from '@/features/reading/content-service';
 
 /** Ciclos — roda + linha do tempo + 16 mesas. */
 export function CyclesPage() {
@@ -117,6 +118,9 @@ export function ChapterPage() {
   const { result, birthDateIso } = useMatrix();
   const navigate = useNavigate();
   const chapterIndex = Number(id);
+  const fichas = useCycleInterpretations(
+    result?.chapters.find((c) => c.chapterIndex === chapterIndex)?.values ?? [],
+  );
 
   if (!result || !birthDateIso) {
     return (
@@ -159,28 +163,39 @@ export function ChapterPage() {
       <ol className="space-y-3">
         {ch.values.map((v, i) => {
           const arcana = arcanaById(v);
+          const ficha = fichas.data?.get(`${chapterIndex}:${i + 1}:${v}`);
           return (
-            <li key={i} className="flex items-center gap-4 rounded-xl border border-line bg-plum-deep/60 p-4">
-              <span className="t-matrix-number flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/50 text-lg text-ivory">{v}</span>
-              <div className="min-w-0 flex-1">
-                <p className="t-ui text-ivory">{arcanaRoman(v)} — {arcana.name}</p>
-                <p className="t-caption text-lavender">
-                  {seasons[i]} · marco ~{anchorAges[i]} anos {years[i] ? `(~${years[i]})` : ''}
-                </p>
+            <li key={i} className="rounded-xl border border-line bg-plum-deep/60 p-4">
+              <div className="flex items-center gap-4">
+                <span className="t-matrix-number flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/50 text-lg text-ivory">{v}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="t-ui text-ivory">{arcanaRoman(v)} — {arcana.name}</p>
+                  <p className="t-caption text-lavender">
+                    {seasons[i]} · marco ~{anchorAges[i]} anos {years[i] ? `(~${years[i]})` : ''}
+                  </p>
+                </div>
+                <Badge variant="muted">{i === 4 ? 'Ponte' : `E${i + 1}`}</Badge>
               </div>
-              <Badge variant="muted">{i === 4 ? 'Ponte' : `E${i + 1}`}</Badge>
+              {ficha && (
+                <div className="mt-3 border-t border-line pt-3">
+                  <p className="t-ui text-gold">{ficha.title}</p>
+                  <p className="t-caption mt-1 whitespace-pre-wrap text-lavender">{ficha.bodyText}</p>
+                </div>
+              )}
             </li>
           );
         })}
       </ol>
 
-      <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-5">
-        <p className="t-ui text-ivory">Leitura editorial do capítulo</p>
-        <p className="t-body mt-2 text-lavender">
-          A interpretação desta mesa depende do catálogo de ciclos publicado pela
-          equipe editorial — a estrutura já cruza as cinco energias com a base.
-        </p>
-      </div>
+      {!(fichas.data?.size) && (
+        <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-5">
+          <p className="t-ui text-ivory">Leitura editorial do capítulo</p>
+          <p className="t-body mt-2 text-lavender">
+            A interpretação desta mesa depende do catálogo de ciclos publicado pela
+            equipe editorial — a estrutura já cruza as cinco energias com a base.
+          </p>
+        </div>
+      )}
     </article>
   );
 }
