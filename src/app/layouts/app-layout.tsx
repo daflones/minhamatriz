@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   Sparkles, Home, Grid3x3, Route, Hourglass, RefreshCcw,
   Users, Orbit, Church, BookOpen, MessageCircleQuestion,
@@ -7,8 +7,9 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
+import { BrandAtmosphere } from '@/components/brand/BrandAtmosphere';
 import { LogoWordmark } from '@/components/brand/LogoWordmark';
-import { EssenceOrb, CelestialBackground } from '@/components/geometria';
+import { CelestialBackground } from '@/components/geometria';
 import { useAuth } from '@/features/auth/auth-context';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -124,6 +125,16 @@ function UserMenu({ collapsed }: { collapsed?: boolean }) {
 
 export function AppLayout() {
   const [collapsed, setCollapsed] = React.useState(false);
+  const location = useLocation();
+  const contentRef = React.useRef<HTMLDivElement>(null);
+  // Animate content only outside the original matrix reading/reveal routes.
+  React.useEffect(() => {
+    if (location.pathname.startsWith('/app/matriz') || location.pathname === '/calcular') return;
+    const node = contentRef.current;
+    if (!node?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const animation = node.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+    return () => animation.cancel();
+  }, [location.pathname]);
   const { user } = useAuth();
 
   return (
@@ -140,10 +151,7 @@ export function AppLayout() {
       >
         <div className={cn('mb-6 flex items-center', collapsed ? 'justify-center' : 'justify-between px-2')}>
           <NavLink to="/app" aria-label="Minha Matriz — início" className="flex items-center gap-2.5">
-            <span className="relative grid place-items-center">
-              <EssenceOrb size={52} variant="mini" intensity={0.55} className="absolute" />
-              <LogoSymbol className="relative h-9 w-9 text-gold" />
-            </span>
+            <LogoSymbol className="h-9 w-9 text-gold" />
             {!collapsed && <LogoWordmark className="h-4 text-ivory" />}
           </NavLink>
           {!collapsed && (
@@ -220,11 +228,9 @@ export function AppLayout() {
         <main id="conteudo" className="relative isolate min-w-0 flex-1 px-4 pb-24 pt-6 lg:px-8 lg:pb-10">
           <div className="mm-atmosphere pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
             <CelestialBackground intensity={0.6} speed={0.6} />
-            <div className="mm-celestial-ribbon" />
-            <div className="mm-celestial-moon" />
-            <div className="mm-celestial-orbit" />
+            <BrandAtmosphere />
           </div>
-          <div className="mx-auto w-full min-w-0 max-w-[76rem]">
+          <div ref={contentRef} className="mx-auto w-full min-w-0 max-w-[76rem]">
             <Outlet context={{ user }} />
           </div>
         </main>
