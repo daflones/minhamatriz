@@ -160,26 +160,6 @@ img, svg, video {
   background: radial-gradient(ellipse 80% 23rem at 78% 0, #49354f70, transparent 90%),
               radial-gradient(ellipse 30rem 40rem at 0 24%, #49354f26, transparent 85%);
 }
-.mm-celestial-ribbon { position: absolute; inset: 0 0 auto; height: 22rem; opacity: .24; overflow: hidden; }
-.mm-celestial-ribbon::before, .mm-celestial-ribbon::after {
-  content: ''; position: absolute; width: 115%; height: 13rem; right: -12%; top: -8rem;
-  border: 1px solid #a593b55c; border-radius: 50%; transform: rotate(17deg);
-  box-shadow: 0 10px 36px #a593b52c, inset 0 -12px 35px #49354f66;
-  animation: mm-ribbon-drift 24s ease-in-out infinite alternate;
-}
-.mm-celestial-ribbon::after { top: -6rem; right: -22%; opacity: .55; animation-delay: -12s; }
-.mm-celestial-moon {
-  position: absolute; top: -7rem; right: 4%; width: 16rem; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle at 31% 28%, #191521 40%, #49354f 70%, #a593b548 85%, #bca17444 98%);
-  box-shadow: inset -2px -2px 4px #bca17466, 0 0 55px #49354f55;
-  opacity: .40;
-}
-.mm-celestial-orbit {
-  position: absolute; right: -1rem; top: 1rem; width: min(30rem, 78%); aspect-ratio: 1.8;
-  border: 1px solid #bca17435; border-radius: 50%; transform: rotate(-19deg);
-  animation: mm-orbit-drift 34s ease-in-out infinite alternate;
-}
-.mm-celestial-orbit::after { content: ''; position: absolute; top: 7%; left: 23%; width: 5px; height: 5px; background: var(--color-gold); border-radius: 50%; box-shadow: 0 0 14px #bca174; animation: mm-starlight 5s ease-in-out infinite; }
 .mm-editorial-panel {
   border-color: #a593b52e;
   background: linear-gradient(145deg, #49354f45, #221b2eab);
@@ -197,12 +177,61 @@ img, svg, video {
 .mm-editorial-tabs [role="tab"][data-state="active"] { box-shadow: inset 0 0 0 1px #bca17470, 0 0 12px #bca17416; background: linear-gradient(135deg, #49354f, #3a2a40); }
 .mm-editorial-link { transition: border-color .25s, box-shadow .25s, background-color .25s; }
 .mm-editorial-link:hover { border-color: #bca17470; box-shadow: 0 8px 24px #120e1944, inset 0 1px 0 #bca17420; }
-@keyframes mm-ribbon-drift { from { transform: rotate(17deg) translateY(0); } to { transform: rotate(12deg) translateY(1.4rem); } }
-@keyframes mm-orbit-drift { from { transform: rotate(-19deg) translateY(0); } to { transform: rotate(-13deg) translateY(.6rem); } }
 @keyframes mm-starlight { 0%,100% { opacity:.45; } 50% { opacity:1; } }
 @media (max-width: 640px) {
-  .mm-celestial-moon { width: 10rem; top: -4rem; right: -2rem; opacity:.23; }
-  .mm-celestial-ribbon { height: 14rem; opacity:.15; }
-  .mm-celestial-orbit { opacity:.55; }
   .mm-editorial-header { padding-block: .25rem .5rem; }
+}
+
+/* Mystic Glass — approved palette, real brand emblem, isolated decorative motion. */
+.mm-brand-atmosphere { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.mm-brand-veils { position:absolute; inset:0 0 auto; width:100%; height:clamp(14rem,30vw,25rem); opacity:.82; }
+.mm-veil-drift { animation:mm-veil-drift 21s ease-in-out infinite alternate; }
+.mm-brand-emblem { position:absolute; top:-4.5rem; right:clamp(1rem,6vw,6rem); width:clamp(12rem,25vw,21rem); aspect-ratio:1; opacity:.68; }
+.mm-brand-halo { position:absolute; inset:-18%; border-radius:50%; background:radial-gradient(circle,#bca17417 0%,#49354f55 36%,#a593b51b 55%,transparent 72%); animation:mm-halo-breathe 7s ease-in-out infinite; }
+.mm-brand-symbol { position:absolute; inset:12%; width:76%; height:76%; color:var(--color-gold); filter:drop-shadow(0 0 8px #bca17440); animation:mm-brand-turn 85s linear infinite; }
+.mm-brand-symbol > path:last-child { transform-box:fill-box; transform-origin:center; animation:mm-centelha-breathe 6s ease-in-out infinite; }
+.mm-brand-ring { position:absolute; inset:3%; border:1px solid #bca17442; border-radius:50%; animation:mm-brand-turn 46s linear infinite reverse; }
+.mm-brand-ring > span { position:absolute; top:0; left:50%; width:5px; height:5px; border-radius:50%; background:var(--color-gold); box-shadow:0 0 10px #bca17499,0 0 23px #bca17455; transform:translate(-50%,-50%); animation:mm-starlight 5s ease-in-out infinite; }
+.mm-brand-ring-outer { inset:-8%; border-style:dashed; border-color:#a593b536; animation-duration:72s; animation-direction:normal; }
+.mm-brand-ring-outer > span { background:var(--color-ivory); width:3px; height:3px; }
+@keyframes mm-brand-turn { to { transform:rotate(360deg); } }
+@keyframes mm-centelha-breathe { 0%,100% { opacity:.67; transform:scale(.94); } 50% { opacity:1; transform:scale(1.07); } }
+@keyframes mm-halo-breathe { 0%,100% { opacity:.6; transform:scale(.96); } 50% { opacity:1; transform:scale(1.04); } }
+@keyframes mm-veil-drift { from { transform:translate(-1%,-5px); } to { transform:translate(1%,12px); } }
+
+/* Glass surfaces: only on HTML containers, never on diagram geometry. */
+.mm-topbar { background:linear-gradient(110deg,#191521ed,#221b2ec9); backdrop-filter:blur(16px); }
+.mm-sidebar { background:linear-gradient(165deg,#221b2ef5,#120e19f0 75%); backdrop-filter:blur(16px); }
+.mm-nav-item { transition:background-color .28s,color .28s,box-shadow .28s,border-color .28s; border:1px solid transparent; }
+.mm-nav-active { border-color:#a593b535; box-shadow:inset 0 1px 0 #f2ebdd12,0 4px 18px #120e1933; }
+.mm-editorial-panel,
+.mm-glass-card,
+.mm-app-shell :is(div,section,article,a)[class~="bg-plum-deep/60"][class~="border"],
+.mm-public-shell :is(div,section,article,a)[class~="bg-plum-deep/60"][class~="border"] {
+  background:linear-gradient(140deg,#49354f66,#221b2eb8 76%,#49354f38);
+  border-color:#a593b53e;
+  box-shadow:inset 0 1px 0 #f2ebdd10,0 12px 32px #120e1929;
+  backdrop-filter:blur(10px);
+}
+.mm-map-panel {
+  background:radial-gradient(ellipse at 50% 58%,#49354f55,transparent 70%),#120e19a3;
+  border-color:#a593b53e;
+  box-shadow:inset 0 1px 0 #f2ebdd10,0 12px 32px #120e1929;
+}
+.mm-editorial-tabs,.mm-glass-tabs { border-radius:1.5rem; background:#120e1999; border-color:#a593b53d; backdrop-filter:blur(12px); }
+.mm-editorial-tabs [role="tab"],.mm-glass-tabs [role="tab"] { border-radius:1.25rem; white-space:nowrap; flex-shrink:0; transition:background-color .25s,color .25s,box-shadow .25s; }
+.mm-editorial-tabs [role="tab"][data-state="active"],.mm-glass-tabs [role="tab"][data-state="active"] { box-shadow:inset 0 0 0 1px #bca17480,inset 0 0 14px #bca17414,0 0 12px #bca17420; background:linear-gradient(135deg,#49354f,#3a2a40); }
+.mm-glass-button { transition:background-color .24s,border-color .24s,box-shadow .24s; }
+.mm-glass-cta { box-shadow:inset 0 1px 0 #f2ebdd55,0 3px 12px #bca17412; }
+.mm-glass-cta:hover { box-shadow:inset 0 1px 0 #f2ebdd80,0 0 18px #bca17440; }
+.mm-glass-outline { background-color:#49354f20; border-color:#a593b54d; backdrop-filter:blur(6px); }
+.mm-editorial-link { transition:border-color .25s,box-shadow .25s,background-color .25s,transform .25s; }
+@media (hover:hover) and (pointer:fine) { .mm-editorial-link:hover { transform:translateY(-2px); } }
+@media(max-width:640px) {
+  .mm-brand-emblem { width:12rem; right:-2.5rem; top:-3rem; opacity:.38; }
+  .mm-brand-veils { opacity:.48; height:16rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .mm-brand-atmosphere *, .mm-brand-atmosphere *::before, .mm-brand-atmosphere *::after { animation:none!important; }
+  .mm-editorial-link:hover { transform:none; }
 }

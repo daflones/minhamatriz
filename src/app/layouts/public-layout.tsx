@@ -1,14 +1,15 @@
 import { Link, Outlet } from 'react-router-dom';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
+import { BrandAtmosphere } from '@/components/brand/BrandAtmosphere';
 import { LogoWordmark } from '@/components/brand/LogoWordmark';
 import { Button } from '@/components/ui/button';
 import { CelestialBackground } from '@/components/geometria';
 
 export function PublicLayout() {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="mm-public-shell flex min-h-screen flex-col">
       <a href="#conteudo" className="skip-link">Ir para o conteúdo</a>
-      <header className="sticky top-0 z-40 border-b border-line/60 bg-obsidian/85 backdrop-blur">
+      <header className="mm-topbar sticky top-0 z-40 border-b border-line/60 bg-obsidian/85 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-[76rem] items-center justify-between px-4 lg:px-6">
           <Link to="/" className="flex items-center gap-3" aria-label="Minha Matriz — página inicial">
             <LogoSymbol className="h-9 w-9 text-gold" />
@@ -38,8 +39,7 @@ export function PublicLayout() {
       <main id="conteudo" className="relative isolate min-w-0 flex-1">
         <div className="mm-atmosphere pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
           <CelestialBackground intensity={0.5} speed={0.6} />
-          <div className="mm-celestial-ribbon" />
-          <div className="mm-celestial-orbit" />
+          <BrandAtmosphere />
         </div>
         <Outlet />
       </main>
