@@ -3,13 +3,13 @@ import { BookOpen, Maximize2, Minimize2, Settings2, Volume2 } from 'lucide-react
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
-type Preferences = { atmosphere: 'full' | 'quiet'; reading: 'normal' | 'large'; sound: boolean };
+type Preferences = { reading: 'normal' | 'large'; sound: boolean };
 const KEY = 'mm:experience:v1';
-const defaults: Preferences = { atmosphere:'full', reading:'normal', sound:false };
+const defaults: Preferences = { reading:'normal', sound:false };
 function initial(): Preferences {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) || '{}');
-    return { atmosphere: v?.atmosphere === 'quiet' ? 'quiet' : 'full', reading: v?.reading === 'large' ? 'large' : 'normal', sound: false };
+    return { reading: v?.reading === 'large' ? 'large' : 'normal', sound: false };
   } catch { return defaults; }
 }
 export function useExperience(pathname: string) {
@@ -20,8 +20,8 @@ export function useExperience(pathname: string) {
   const allowed = /^\/app\/(essencia|jornada|memorias|ciclos|arquetipos|templo|diario)(\/|$)/.test(pathname);
   const immersive = allowed && focus;
   React.useEffect(() => {
-    try { localStorage.setItem(KEY, JSON.stringify({atmosphere:prefs.atmosphere, reading:prefs.reading})); } catch { /* preferences are optional */ }
-  }, [prefs.atmosphere,prefs.reading]);
+    try { localStorage.setItem(KEY, JSON.stringify({reading:prefs.reading})); } catch { /* preferences are optional */ }
+  }, [prefs.reading]);
   React.useEffect(() => { setFocus(false); }, [pathname]);
   const play = React.useCallback(() => {
     const ctx = audio.current;
@@ -64,9 +64,8 @@ export function ExperienceControls({ experience:e }: { experience: ReturnType<ty
   return <>
     {e.allowed && <Button type="button" variant="ghost" size="icon" aria-label={e.immersive?'Sair do modo imersivo':'Ativar modo imersivo'} title={e.immersive?'Sair do modo imersivo':'Modo imersivo'} aria-pressed={e.immersive} onClick={e.toggleFocus}>{e.immersive?<Minimize2 className="h-5 w-5"/>:<Maximize2 className="h-5 w-5"/>}</Button>}
     <Dialog><DialogTrigger asChild><Button variant="ghost" size="icon" aria-label="Preferências de experiência" title="Preferências de experiência"><Settings2 className="h-5 w-5"/></Button></DialogTrigger>
-      <DialogContent><DialogHeader><DialogTitle>Seu espaço, seu ritmo</DialogTitle><DialogDescription>Ajuste a atmosfera e o conforto da leitura neste navegador.</DialogDescription></DialogHeader>
+      <DialogContent><DialogHeader><DialogTitle>Seu espaço, seu ritmo</DialogTitle><DialogDescription>Personalize o conforto da leitura e o som neste navegador.</DialogDescription></DialogHeader>
         <div className="mm-experience-settings">
-          <label><span className="t-ui text-ivory">Atmosfera</span><select value={e.prefs.atmosphere} onChange={v=>e.setPrefs(p=>({...p,atmosphere:v.target.value==='quiet'?'quiet':'full'}))}><option value="full">Poeira Cósmica</option><option value="quiet">Suave e estática</option></select></label>
           <label><span className="flex items-center gap-2 t-ui text-ivory"><BookOpen className="h-4 w-4 text-gold"/> Texto das leituras</span><select value={e.prefs.reading} onChange={v=>e.setPrefs(p=>({...p,reading:v.target.value==='large'?'large':'normal'}))}><option value="normal">Original</option><option value="large">Ampliado</option></select></label>
           <div className="flex flex-wrap items-center justify-between gap-3"><span className="flex items-center gap-2 t-ui text-ivory"><Volume2 className="h-4 w-4 text-gold"/> Som de navegação</span><Button variant="outline" size="sm" aria-pressed={e.prefs.sound} onClick={()=>void e.toggleSound()}>{e.prefs.sound?'Desativar':'Ativar e ouvir'}</Button></div>
           <p className="t-caption text-lavender">O som começa apenas com sua autorização e fica desativado ao recarregar. A revelação da matriz não é afetada.</p>
