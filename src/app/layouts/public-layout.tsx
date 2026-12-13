@@ -1,5 +1,6 @@
 import { Link, Outlet } from 'react-router-dom';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
+import { LogoWordmark } from '@/components/brand/LogoWordmark';
 import { Button } from '@/components/ui/button';
 
 export function PublicLayout() {
@@ -10,9 +11,9 @@ export function PublicLayout() {
         <div className="mx-auto flex h-16 w-full max-w-[76rem] items-center justify-between px-4 lg:px-6">
           <Link to="/" className="flex items-center gap-3" aria-label="Minha Matriz — página inicial">
             <LogoSymbol className="h-9 w-9 text-gold" />
-            <span className="hidden flex-col leading-none sm:flex">
-              <span className="font-editorial text-lg tracking-tight text-ivory">minha matriz</span>
-              <span className="text-[0.55rem] font-medium uppercase tracking-[0.15em] text-lavender">
+            <span className="hidden flex-col justify-center leading-none sm:flex">
+              <LogoWordmark className="h-[1.15rem] text-ivory" />
+              <span className="mt-1.5 text-[0.55rem] font-medium uppercase tracking-[0.15em] text-lavender">
                 O universo em você
               </span>
             </span>
@@ -40,9 +41,9 @@ export function PublicLayout() {
         <div className="mx-auto flex w-full max-w-[76rem] flex-col gap-4 px-4 py-10 sm:flex-row sm:items-end sm:justify-between lg:px-6">
           <div className="flex items-center gap-3">
             <LogoSymbol className="h-8 w-8 text-gold" />
-            <div>
-              <p className="font-editorial text-ivory">minha matriz</p>
-              <p className="t-caption text-lavender">O caminho de volta a si.</p>
+            <div className="flex flex-col justify-center">
+              <LogoWordmark className="h-4 text-ivory" />
+              <p className="t-caption mt-1.5 text-lavender">O caminho de volta a si.</p>
             </div>
           </div>
           <p className="t-caption max-w-md text-lavender/80">

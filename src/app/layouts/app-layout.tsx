@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
+import { LogoWordmark } from '@/components/brand/LogoWordmark';
 import { EssenceOrb } from '@/components/geometria';
 import { useAuth } from '@/features/auth/auth-context';
 import { Button } from '@/components/ui/button';
@@ -138,9 +139,12 @@ export function AppLayout() {
         )}
       >
         <div className={cn('mb-6 flex items-center', collapsed ? 'justify-center' : 'justify-between px-2')}>
-          <NavLink to="/app" aria-label="Minha Matriz — início" className="relative grid place-items-center">
-            <EssenceOrb size={52} variant="mini" intensity={0.55} className="absolute" />
-            <LogoSymbol className="relative h-9 w-9 text-gold" />
+          <NavLink to="/app" aria-label="Minha Matriz — início" className="flex items-center gap-2.5">
+            <span className="relative grid place-items-center">
+              <EssenceOrb size={52} variant="mini" intensity={0.55} className="absolute" />
+              <LogoSymbol className="relative h-9 w-9 text-gold" />
+            </span>
+            {!collapsed && <LogoWordmark className="h-4 text-ivory" />}
           </NavLink>
           {!collapsed && (
             <button
@@ -186,7 +190,7 @@ export function AppLayout() {
                 <SheetHeader>
                   <SheetTitle className="flex items-center gap-3">
                     <LogoSymbol className="h-8 w-8 text-gold" />
-                    minha matriz
+                    <LogoWordmark className="h-4 text-ivory" />
                   </SheetTitle>
                 </SheetHeader>
                 <div className="mt-6">

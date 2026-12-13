@@ -6,6 +6,7 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
+import { LogoWordmark } from '@/components/brand/LogoWordmark';
 import { CelestialBackground } from '@/components/geometria';
 
 /** Login e cadastro: email + senha e Google (Supabase Auth). */
@@ -198,8 +199,9 @@ function AuthShell({ title, children }: { title: string; children: React.ReactNo
       <Card className="relative w-full max-w-md">
         <CardHeader className="text-center">
           <LogoSymbol className="mx-auto mb-2 h-10 w-10 text-gold" />
+          <LogoWordmark className="mx-auto mb-3 h-5 text-ivory" />
           <CardTitle className="t-card text-ivory">{title}</CardTitle>
-          <CardDescription>Minha Matriz — O universo em você</CardDescription>
+          <CardDescription>O universo em você</CardDescription>
         </CardHeader>
         <CardContent>{children}</CardContent>
       </Card>

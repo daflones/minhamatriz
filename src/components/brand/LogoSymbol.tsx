@@ -1,9 +1,9 @@
 import { cn } from '@/lib/utils';
+import { LogoWordmark } from './LogoWordmark';
 
 /**
  * Símbolo da marca: círculo com órbitas elípticas e estrela central.
- * Vetorização fiel à referência de marca (identidade/marca-referencia.png);
- * pendente apenas o lettering definitivo aprovado.
+ * Vetorização fiel à referência de marca (identidade/marca-referencia.png).
  */
 export function LogoSymbol({ className, strokeWidth = 2.5 }: { className?: string; strokeWidth?: number }) {
   return (
@@ -41,15 +41,15 @@ export function LogoSymbol({ className, strokeWidth = 2.5 }: { className?: strin
   );
 }
 
-/** Lockup horizontal: símbolo + wordmark editorial */
+/** Lockup horizontal: símbolo + wordmark oficial desenhado */
 export function LogoLockup({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
     <span className={cn('inline-flex items-center gap-3', className)}>
       <LogoSymbol className="h-9 w-9 text-gold" />
       {!compact && (
-        <span className="flex flex-col leading-none">
-          <span className="font-editorial text-[1.35rem] tracking-tight text-ivory">minha matriz</span>
-          <span className="t-eyebrow mt-1 text-[0.55rem] text-lavender">O universo em você</span>
+        <span className="flex flex-col justify-center leading-none">
+          <LogoWordmark className="h-[1.3rem] text-ivory" />
+          <span className="t-eyebrow mt-1.5 text-[0.55rem] text-lavender">O universo em você</span>
         </span>
       )}
     </span>
