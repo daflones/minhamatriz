@@ -85,3 +85,40 @@ export async function askOracle(question: string): Promise<AiJobResult> {
   const sources = await findSources(question);
   return provider.generate({ kind: 'oraculo', context: {}, question }, sources);
 }
+
+/** Leituras geradas (Essência/Jornada) — mesma fila e regras do Oráculo. */
+export async function generateReading(kind: 'minha_essencia' | 'minha_jornada'): Promise<AiJobResult> {
+  if (!supabase) throw new Error('Backend não configurado.');
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    return { text: 'Entre na sua conta para gerar a leitura personalizada.', citations: [], tokensIn: 0, tokensOut: 0, provider: 'auth-gate', model: '-' };
+  }
+  const hasConsent = await checkConsent(user.id, 'ai_reading');
+  if (!hasConsent) {
+    return { text: 'Ative "Leituras com IA" em Perfil → Privacidade para gerar sua leitura.', citations: [], tokensIn: 0, tokensOut: 0, provider: 'consent-gate', model: '-' };
+  }
+  const { data: job, error } = await supabase.from('ai_jobs').insert({
+    user_id: user.id, kind, status: 'queued', provider: 'openai', input: {},
+  }).select('id').single();
+  if (error) throw new Error(error.message);
+  const { error: fnErr } = await supabase.functions.invoke('ai-worker', { body: { jobId: job.id } });
+  if (fnErr) {
+    const { data: failed } = await supabase.from('ai_jobs').select('error').eq('id', job.id).single();
+    throw new Error(
+      failed?.error === 'QUOTA_EXCEEDED' ? 'Cota mensal esgotada — veja os planos.'
+      : failed?.error === 'NO_MATRIX' ? 'Calcule e salve sua matriz primeiro.'
+      : failed?.error ?? fnErr.message,
+    );
+  }
+  const { data: done } = await supabase
+    .from('ai_jobs').select('output, citations, model, tokens_in, tokens_out')
+    .eq('id', job.id).single();
+  return {
+    text: (done?.output as { text?: string })?.text ?? '',
+    citations: (done?.citations as AiCitation[]) ?? [],
+    tokensIn: done?.tokens_in ?? 0,
+    tokensOut: done?.tokens_out ?? 0,
+    provider: 'openai',
+    model: done?.model ?? '',
+  };
+}

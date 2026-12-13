@@ -5,7 +5,7 @@ import { useMatrix } from '@/features/matrix/matrix-context';
 import { useAuth } from '@/features/auth/auth-context';
 import { persistJournalEntry } from '@/features/matrix/matrix-persistence';
 import { Button } from '@/components/ui/button';
-import { Badge, ContentPending, EmptyState } from '@/components/ui/feedback';
+import { Badge, ContentPending, EmptyState, ErrorState } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
 import { useParams } from 'react-router-dom';
 
@@ -285,53 +285,94 @@ export function OraculoPage() {
   );
 }
 
-/* ---------- Planos ---------- */
+/* ---------- Planos + checkout sandbox ---------- */
+
+const SANDBOX_PLANS = [
+  {
+    id: 'free' as const, name: 'Gratuito', quota: 0,
+    items: ['Matriz completa (32 posições)', 'Roda da vida e 16 capítulos', 'Propósitos, canais e chakras', '1 conexão de compatibilidade'],
+  },
+  {
+    id: 'essencia' as const, name: 'Minha Essência', quota: 50, badge: 'Nível 2',
+    items: ['Tudo do gratuito', 'Leitura aprofundada das casas', 'Essência com IA sobre a base editorial', '50 leituras com IA/mês', '10 conexões'],
+  },
+  {
+    id: 'jornada' as const, name: 'Minha Jornada', quota: 300, badge: 'Nível 3',
+    items: ['Tudo da Essência', 'Jornada com IA + sua história', 'Perguntas ao Oráculo', '300 leituras com IA/mês', '50 conexões'],
+  },
+];
 
 export function PlanosPage() {
-  const plans = [
-    {
-      name: 'Gratuito',
-      items: ['Matriz completa (32 posições)', 'Roda da vida e 16 capítulos', 'Propósitos, canais e chakras', '1 conexão de compatibilidade'],
-      cta: 'Começar grátis', to: '/calcular',
-    },
-    {
-      name: 'Minha Essência',
-      items: ['Tudo do gratuito', 'Leitura aprofundada das casas', 'Essência com IA sobre a base editorial', 'Práticas do Templo Interior'],
-      cta: 'Em breve', to: null, badge: 'Nível 2',
-    },
-    {
-      name: 'Minha Jornada',
-      items: ['Tudo da Essência', 'Jornada com IA + sua história', 'Perguntas ilimitadas ao Oráculo', 'Leituras tradicionais completas'],
-      cta: 'Em breve', to: null, badge: 'Nível 3',
-    },
-  ];
+  const { user } = useAuth();
+  const [active, setActive] = React.useState<string | null>(null);
+  const [busy, setBusy] = React.useState<string | null>(null);
+  const [message, setMessage] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!user) return;
+    void (async () => {
+      const { supabase } = await import('@/lib/supabase');
+      const { data } = await supabase!
+        .from('subscriptions').select('plan_id')
+        .eq('status', 'active').order('created_at', { ascending: false }).limit(1);
+      setActive(data?.[0]?.plan_id ?? 'free');
+    })();
+  }, [user]);
+
+  /** Checkout sandbox: RPC sandbox_checkout (provider 'manual') — troca por sessão Stripe quando houver chaves. */
+  const checkoutSandbox = async (planId: string) => {
+    if (!user) return;
+    setBusy(planId); setMessage(null);
+    const { supabase } = await import('@/lib/supabase');
+    const { error } = await supabase!.rpc('sandbox_checkout', { p_plan_id: planId });
+    setBusy(null);
+    if (error) setMessage(`Erro: ${error.message}`);
+    else { setActive(planId); setMessage(`Plano ${planId} ativado (sandbox — sem cobrança).`); }
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <header className="text-center">
         <p className="t-eyebrow text-gold">Planos</p>
         <h1 className="t-h1 mt-2 text-ivory">Escolha a sua profundidade</h1>
         <p className="t-body mx-auto mt-3 max-w-xl text-lavender">
-          Valores ainda não confirmados — a monetização será ativada junto do
-          lançamento comercial, sem cobranças neste ambiente.
+          Ambiente de desenvolvimento — checkout em modo <strong>sandbox</strong>
+          {' '}(provider manual, sem cobrança). O checkout Stripe entra com as chaves.
         </p>
       </header>
+      {message && <p role="status" className="t-caption mx-auto rounded-lg border border-gold/25 bg-gold/5 px-4 py-2 text-gold">{message}</p>}
       <div className="grid gap-4 lg:grid-cols-3">
-        {plans.map((p) => (
-          <div key={p.name} className="flex flex-col rounded-2xl border border-line bg-plum-deep/60 p-6">
-            <div className="flex items-center justify-between">
-              <h2 className="t-card text-ivory">{p.name}</h2>
-              {p.badge && <Badge variant="gold">{p.badge}</Badge>}
+        {SANDBOX_PLANS.map((p) => {
+          const isActive = active === p.id;
+          return (
+            <div key={p.id} className={`flex flex-col rounded-2xl border p-6 ${isActive ? 'border-gold bg-gold/5' : 'border-line bg-plum-deep/60'}`}>
+              <div className="flex items-center justify-between">
+                <h2 className="t-card text-ivory">{p.name}</h2>
+                {isActive ? <Badge variant="gold">ativo</Badge> : p.badge && <Badge variant="muted">{p.badge}</Badge>}
+              </div>
+              <ul className="t-body mt-4 flex-1 list-inside list-disc space-y-2 text-lavender">
+                {p.items.map((i) => <li key={i}>{i}</li>)}
+              </ul>
+              {p.id === 'free' ? (
+                <Button className="mt-6" variant="outline" asChild={!user}>
+                  {user ? <span>Plano base</span> : <Link to="/calcular">Começar grátis</Link>}
+                </Button>
+              ) : user ? (
+                <Button
+                  className="mt-6" variant={isActive ? 'outline' : 'default'}
+                  disabled={isActive || busy === p.id}
+                  onClick={() => void checkoutSandbox(p.id)}
+                >
+                  {busy === p.id ? 'Ativando…' : isActive ? 'Plano atual' : 'Ativar (sandbox)'}
+                </Button>
+              ) : (
+                <Button className="mt-6" variant="outline" asChild>
+                  <Link to="/entrar">Entrar para assinar</Link>
+                </Button>
+              )}
             </div>
-            <ul className="t-body mt-4 flex-1 list-inside list-disc space-y-2 text-lavender">
-              {p.items.map((i) => <li key={i}>{i}</li>)}
-            </ul>
-            {p.to ? (
-              <Button className="mt-6" asChild><Link to={p.to}>{p.cta}</Link></Button>
-            ) : (
-              <Button className="mt-6" variant="outline" disabled>{p.cta}</Button>
-            )}
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
@@ -468,28 +509,74 @@ export function OnboardingPage() {
 
 /* ---------- Essência / Jornada (níveis IA) ---------- */
 
-export function EssenciaPage() {
+function AiReadingPanel({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
+  const { user } = useAuth();
   const { result } = useMatrix();
+  const [reading, setReading] = React.useState<{ text: string; citations: { ref: string; title: string }[]; provider: string } | null>(null);
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const run = async () => {
+    setBusy(true); setError(null);
+    try {
+      const { generateReading } = await import('@/features/ai/ai-service');
+      const r = await generateReading(kind);
+      setReading({ text: r.text, citations: r.citations, provider: r.provider });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Erro ao gerar.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="rounded-2xl border border-line bg-plum-deep/60 p-6">
+      {!reading && !error && (
+        <ContentPending
+          description={user
+            ? 'Pronto para gerar — a leitura cruza sua matriz salva com a biblioteca editorial publicada e cita as fichas utilizadas.'
+            : 'Entre na sua conta para gerar a leitura personalizada.'}
+        />
+      )}
+      {error && <ErrorState description={error} />}
+      {reading && (
+        <div className="prose-reading">
+          <p className="t-body whitespace-pre-wrap text-ivory">{reading.text}</p>
+          {reading.citations.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {reading.citations.map((c) => <Badge key={c.ref} variant="muted">{c.ref} · {c.title}</Badge>)}
+            </div>
+          )}
+        </div>
+      )}
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <Button onClick={run} disabled={busy || !user}>
+          {busy ? 'Gerando…' : reading ? 'Gerar novamente' : 'Gerar minha leitura'}
+        </Button>
+        {!user && <Button variant="outline" asChild><Link to="/entrar">Entrar</Link></Button>}
+        {user && !result && (
+          <Button variant="outline" asChild><Link to="/calcular">Calcular matriz</Link></Button>
+        )}
+      </div>
+      <p className="t-caption mt-3 text-lavender/70">
+        Consome cota mensal do seu plano. Consentimentos em Perfil → Privacidade.
+      </p>
+    </div>
+  );
+}
+
+export function EssenciaPage() {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <header>
         <p className="t-eyebrow text-gold">Nível 2</p>
         <h1 className="t-h1 mt-2 text-ivory">Minha Essência</h1>
         <p className="t-body mt-3 text-lavender">
-          Sínteses com IA que cruzam exclusivamente as posições da sua matriz
+          Síntese com IA que cruza exclusivamente as posições da sua matriz
           com a biblioteca editorial — com citação das fichas.
         </p>
       </header>
-      <div className="rounded-2xl border border-line bg-plum-deep/60 p-6">
-        <ContentPending
-          description="O motor de leitura com IA depende da base editorial publicada e dos adapters de provedor — contratos já definidos em packages/domain/contracts. Sem conteúdo publicado, não geramos texto inventado."
-        />
-        {result && (
-          <p className="t-caption mt-4 text-lavender">
-            Enquanto isso, explore a <Link to="/app/matriz" className="text-gold underline-offset-2 hover:underline">leitura tradicional da sua matriz</Link>.
-          </p>
-        )}
-      </div>
+      <AiReadingPanel kind="minha_essencia" />
     </div>
   );
 }
@@ -501,18 +588,14 @@ export function JornadaPage() {
         <p className="t-eyebrow text-gold">Nível 3</p>
         <h1 className="t-h1 mt-2 text-ivory">Minha Jornada</h1>
         <p className="t-body mt-3 text-lavender">
-          A leitura mais profunda — cruza sua matriz, a base editorial e a história
-          que você escolher contar. Nunca usa dados de outras pessoas.
+          A leitura mais profunda — cruza sua matriz, a base editorial e, se você
+          consentir, seus relatos do diário. Nunca usa dados de outras pessoas.
         </p>
       </header>
-      <div className="rounded-2xl border border-line bg-plum-deep/60 p-6">
-        <ContentPending
-          description="O fluxo de entrevista guiada, consentimentos granulares e a geração supervisionada da Jornada serão ativados com o backend e a base de conhecimento. O diário já está disponível para registrar sua história."
-        />
-        <Button asChild variant="outline" className="mt-4">
-          <Link to="/app/diario">Abrir o Diário</Link>
-        </Button>
-      </div>
+      <AiReadingPanel kind="minha_jornada" />
+      <Button asChild variant="outline" className="self-start">
+        <Link to="/app/diario">Abrir o Diário</Link>
+      </Button>
     </div>
   );
 }
