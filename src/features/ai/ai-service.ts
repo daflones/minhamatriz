@@ -38,49 +38,50 @@ async function findSources(question: string): Promise<AiCitation[]> {
 
 export async function askOracle(question: string): Promise<AiJobResult> {
   const provider = resolveProvider();
-  const sources = await findSources(question);
 
-  let jobId: string | null = null;
-  let userId: string | null = null;
   if (supabase) {
     const { data: { user } } = await supabase.auth.getUser();
-    userId = user?.id ?? null;
-    if (userId) {
-      const hasConsent = await checkConsent(userId, 'ai_reading');
+    if (user) {
+      const hasConsent = await checkConsent(user.id, 'ai_reading');
       if (!hasConsent) {
         return {
           text: 'Para usar o Oráculo com IA, ative o consentimento "Leituras com IA" em Perfil → Privacidade.',
           citations: [], tokensIn: 0, tokensOut: 0, provider: 'consent-gate', model: '-',
         };
       }
-      const { data: job } = await supabase.from('ai_jobs').insert({
-        user_id: userId, kind: 'oraculo' as AiJobRequest['kind'],
-        status: 'running', provider: provider.id,
+      // Fluxo server-side: enfileira e invoca ai-worker (OpenAI real com
+      // grounding na base publicada + cota por plano)
+      const { data: job, error } = await supabase.from('ai_jobs').insert({
+        user_id: user.id, kind: 'oraculo' as AiJobRequest['kind'],
+        status: 'queued', provider: 'openai',
         input: { question },
       }).select('id').single();
-      jobId = job?.id ?? null;
+      if (error) throw new Error(error.message);
+
+      const { error: fnErr } = await supabase.functions.invoke('ai-worker', {
+        body: { jobId: job.id },
+      });
+      if (fnErr) {
+        const { data: failed } = await supabase.from('ai_jobs').select('error').eq('id', job.id).single();
+        throw new Error(failed?.error === 'QUOTA_EXCEEDED'
+          ? 'Cota mensal de leituras com IA esgotada no seu plano.'
+          : failed?.error ?? fnErr.message);
+      }
+      const { data: done } = await supabase
+        .from('ai_jobs').select('output, citations, model, tokens_in, tokens_out, error')
+        .eq('id', job.id).single();
+      return {
+        text: (done?.output as { text?: string })?.text ?? '',
+        citations: (done?.citations as AiCitation[]) ?? [],
+        tokensIn: done?.tokens_in ?? 0,
+        tokensOut: done?.tokens_out ?? 0,
+        provider: 'openai',
+        model: done?.model ?? '',
+      };
     }
   }
 
-  const result = await provider.generate({ kind: 'oraculo', context: {}, question }, sources);
-
-  if (jobId && supabase) {
-    await supabase.from('ai_jobs').update({
-      status: 'succeeded', output: { text: result.text },
-      citations: result.citations,
-      tokens_in: result.tokensIn, tokens_out: result.tokensOut,
-      model: result.model, finished_at: new Date().toISOString(),
-    }).eq('id', jobId);
-    // cota mensal
-    const month = new Date().toISOString().slice(0, 7) + '-01';
-    const { data: usage } = await supabase.from('ai_usage_monthly')
-      .select('requests').eq('user_id', userId!).eq('month', month).maybeSingle();
-    await supabase.from('ai_usage_monthly').upsert({
-      user_id: userId!, month,
-      requests: (usage?.requests ?? 0) + 1,
-      tokens_in: result.tokensIn, tokens_out: result.tokensOut,
-    });
-  }
-
-  return result;
+  // Sem login: FakeProvider local + fontes públicas
+  const sources = await findSources(question);
+  return provider.generate({ kind: 'oraculo', context: {}, question }, sources);
 }
