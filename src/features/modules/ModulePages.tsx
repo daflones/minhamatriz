@@ -6,7 +6,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { persistJournalEntry } from '@/features/matrix/matrix-persistence';
 import { useArcanaRepresentation, usePublishedPractices } from '@/features/reading/content-service';
 import {
-  EssenceOrb, MemoryPortal, OraclePresence, BreathingCircle, ArchetypeHalo,
+  BreathingCircle, ArchetypeHalo,
 } from '@/components/geometria';
 import { Button } from '@/components/ui/button';
 import { Badge, ContentPending, EmptyState, ErrorState } from '@/components/ui/feedback';
@@ -288,17 +288,11 @@ export function OraculoPage() {
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <header>
         <p className="t-eyebrow text-gold">Oráculo</p>
-        <h1 className="t-h1 mt-2 text-ivory">Pergunte à base viva</h1>
+        <h1 className="t-h1 mt-2 text-ivory">Converse com seu Oráculo</h1>
         <p className="t-body mt-3 text-lavender">
-          Responde exclusivamente a partir das fichas editoriais publicadas,
-          citando as fontes — nunca de memória de modelo.
+          Um espaço para suas perguntas e descobertas, com reflexões fundamentadas nas leituras publicadas da Minha Matriz.
         </p>
       </header>
-      <OraclePresence
-        size={140}
-        state={busy ? 'thinking' : answer ? 'speaking' : question.trim() ? 'listening' : 'idle'}
-        className="self-center"
-      />
       <form onSubmit={ask} className="flex flex-col gap-3">
         <label htmlFor="oracle-q" className="sr-only">Sua pergunta</label>
         <textarea
@@ -709,11 +703,9 @@ export function EssenciaPage() {
         <p className="t-eyebrow text-gold">Nível 2</p>
         <h1 className="t-h1 mt-2 text-ivory">Minha Essência</h1>
         <p className="t-body mt-3 text-lavender">
-          Síntese com IA que cruza exclusivamente as posições da sua matriz
-          com a biblioteca editorial — com citação das fichas.
+          Tudo em você está conectado. Explore como as energias da sua matriz se relacionam e descubra novas perspectivas sobre sua essência.
         </p>
       </header>
-      <EssenceOrb size={150} variant="portal" className="self-center" />
       <AiReadingPanel kind="minha_essencia" />
     </div>
   );
@@ -726,11 +718,9 @@ export function JornadaPage() {
         <p className="t-eyebrow text-gold">Nível 3</p>
         <h1 className="t-h1 mt-2 text-ivory">Minha Jornada</h1>
         <p className="t-body mt-3 text-lavender">
-          A leitura mais profunda — cruza sua matriz, a base editorial e, se você
-          consentir, seus relatos do diário. Nunca usa dados de outras pessoas.
+          Nenhuma história é igual à sua. Integre as energias da sua matriz às experiências que escolher compartilhar, com respeito à sua privacidade.
         </p>
       </header>
-      <MemoryPortal size={150} className="self-center" />
       <AiReadingPanel kind="minha_jornada" />
       <Button asChild variant="outline" className="self-start">
         <Link to="/app/diario">Abrir o Diário</Link>
