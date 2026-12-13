@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Badge, EmptyState } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
 import catalog from '@/data/karmic-programs.json';
+import { supabase } from '@/lib/supabase';
+import { useQuery } from '@tanstack/react-query';
 
 /**
  * Memórias da Alma — a chave J–S–D resolve o programa kármico individual.
@@ -33,6 +35,41 @@ const editorialByCode = new Map<string, EditorialProgram>(
   (catalog.programs as EditorialProgram[]).map((p) => [p.code, p]),
 );
 
+/**      (   ). */
+function usePublishedProgram(codeString: string) {
+  return useQuery({
+    queryKey: ['karmic-program', codeString],
+    staleTime: 60_000,
+    queryFn: async (): Promise<EditorialProgram | null> => {
+      if (!supabase || !codeString) return null;
+      const { data, error } = await supabase
+        .from('karmic_program_content')
+        .select('title, body')
+        .eq('code_string', codeString)
+        .eq('scope', 'individual')
+        .eq('status', 'published')
+        .eq('locale', 'pt-BR')
+        .order('revision', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error || !data) return null;
+      const body = data.body as Record<string, string>;
+      return {
+        code: codeString,
+        title_pt: data.title,
+        editorial: {
+          past_life_narrative: body.past_life_narrative ?? '',
+          childhood: body.childhood ?? '',
+          relationships_and_career: body.relationships_and_career ?? '',
+          negative: body.negative ?? '',
+          positive: body.positive ?? '',
+          transmutation: body.transmutation ?? '',
+        },
+      };
+    },
+  });
+}
+
 export function MemoriasPage() {
   const { result } = useMatrix();
 
@@ -49,7 +86,8 @@ export function MemoriasPage() {
   const [j, s, d] = result.karmicKey;
   const keyString = karmicKeyString(result.karmicKey);
   const program = findIndividualProgram(result.karmicKey);
-  const editorial = editorialByCode.get(keyString);
+  const published = usePublishedProgram(keyString);
+  const editorial = published.data ?? editorialByCode.get(keyString);
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
