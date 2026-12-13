@@ -81,7 +81,7 @@ export function LandingPage() {
               <p className="t-eyebrow text-gold">Mapa demonstrativo</p>
               <h2 className="t-h2 mt-3 text-ivory">Uma data. Um universo de <em className="editorial-accent">significados.</em></h2>
               <p className="t-body mt-4 text-lavender">
-                Inspirada na numerologia e nos 22 Arcanos, a Matriz do Destino é um mapa simbólico de diferentes dimensões da sua vida. Explore este exemplo, calculado para 06/10/1987.
+                Inspirada na numerologia e nas 22 energias arquetípicas, a Matriz do Destino é um mapa simbólico de diferentes dimensões da sua vida. Explore este exemplo, calculado para 06/10/1987.
               </p>
               <ul className="mt-6 space-y-3">
                 {[

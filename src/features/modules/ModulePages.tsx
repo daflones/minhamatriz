@@ -278,7 +278,7 @@ export function OraculoPage() {
   const [answer, setAnswer] = React.useState<{ text: string; citations: { ref: string; title: string }[]; provider: string } | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [asked, setAsked] = React.useState('');
-  const suggestions = ['Como funciona a Matriz do Destino?', 'O que são os arcanos?', 'Como posso explorar minha matriz?'];
+  const suggestions = ['Como funciona a Matriz do Destino?', 'O que são as energias arquetípicas?', 'Como posso explorar minha matriz?'];
 
   const ask = async (e: React.FormEvent) => {
     e.preventDefault();
