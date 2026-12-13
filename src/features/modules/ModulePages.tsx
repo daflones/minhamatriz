@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Badge, ContentPending, EmptyState, ErrorState } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
 import { useParams } from 'react-router-dom';
+import { ArchetypeGallery } from './ArchetypeGallery';
 
 /* ---------- Arquetipos ---------- */
 
@@ -24,36 +25,7 @@ const REPRESENTATIONS: { key: 'mitologia' | 'cosmovisao' | 'indigena' | 'naturez
 ];
 
 export function ArquetiposPage() {
-  return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <p className="t-eyebrow text-gold">Conexão Arquetípica</p>
-        <h1 className="t-h1 mt-2 text-ivory">As 22 energias</h1>
-        <p className="t-body mt-3 max-w-2xl text-lavender">
-          Cada energia é uma força simbólica que se expressa na personalidade,
-          nas emoções, nos talentos e nos vínculos. Seu arquétipo pode ser
-          contemplado por quatro lentes — mitologia, cosmovisão, inspiração
-          indígena e forças da natureza.
-        </p>
-      </header>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {ARCANA.map((a) => (
-          <li key={a.id}>
-            <Link
-              to={`/app/arquetipos/${a.id}`}
-              className="group flex items-center gap-3 rounded-xl border border-line bg-plum-deep/60 p-4 transition-colors hover:border-gold/50"
-            >
-              <span className="t-matrix-number flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/40 text-lg text-ivory">{a.id}</span>
-              <div>
-                <p className="t-ui text-ivory">{a.name}</p>
-                <p className="t-caption text-lavender">{a.essence}</p>
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
+  return <ArchetypeGallery />;
 }
 
 export function ArcanoDetailPage() {

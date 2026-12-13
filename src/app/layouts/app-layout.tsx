@@ -230,7 +230,7 @@ export function AppLayout() {
           <div className="mm-atmosphere pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
             <CelestialBackground variant="minimal" intensity={0.6} speed={0.6} />
             <GalaxyBackground routeKey={location.pathname} quiet={location.pathname.startsWith("/app/matriz")} intensity={location.pathname.startsWith("/app/matriz") ? .72 : 1} />
-            <BrandAtmosphere showEmblem={!(location.pathname === "/app" || location.pathname.startsWith("/app/matriz") || location.pathname.startsWith("/app/conexoes"))} />
+            <BrandAtmosphere showEmblem={!(location.pathname === "/app" || location.pathname.startsWith("/app/matriz") || location.pathname.startsWith("/app/conexoes") || location.pathname.startsWith("/app/arquetipos"))} />
           </div>
           <div ref={contentRef} className="mx-auto w-full min-w-0 max-w-[76rem]">
             <Outlet context={{ user }} />

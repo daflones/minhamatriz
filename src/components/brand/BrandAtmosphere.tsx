@@ -22,11 +22,12 @@ export function BrandAtmosphere({ showEmblem = true }: { showEmblem?: boolean })
           </radialGradient>
         </defs>
         <ellipse cx="920" cy="80" rx="430" ry="195" fill={`url(#${glowId})`} />
-        <g className="mm-veil-drift" stroke={`url(#${veilId})`} strokeWidth=".8">
-          {Array.from({ length: 19 }, (_, i) => (
-            <path key={i} d={`M-50 ${-65 + i * 5} C 290 ${-100 + i * 7}, 460 ${170 + i * 4}, 720 ${55 + i * 5} S 1040 ${-45 + i * 6}, 1250 ${130 + i * 5}`} opacity={1 - i * .023} />
+        <g className="mm-veil-drift" stroke={`url(#${veilId})`}>
+          <path d="M-70 -40 C160 -90 300 30 490 114 S760 10 930 24 S1080 108 1280 63 C1080 164 1030 64 920 75 S650 220 470 145 S170 -30 -70 14Z" fill={`url(#${veilId})`} stroke="none" opacity=".34" />
+          <path d="M-90 -15 C165 -60 285 95 495 140 S780 35 960 68 S1090 140 1280 100 C1110 184 1010 91 930 115 S690 235 480 185 S180 9 -90 35Z" fill={`url(#${veilId})`} stroke="none" opacity=".20" />
+          {Array.from({ length: 7 }, (_, i) => (
+            <path key={i} d={`M-70 ${-40+i*8} C160 ${-90+i*12} 300 ${30+i*5} 490 ${114+i*8} S760 ${10+i*4} 930 ${24+i*7} S1080 ${108+i*7} 1280 ${63+i*9}`} fill="none" strokeWidth=".65" opacity={.46 - i*.04} />
           ))}
-          <path d="M-50 -65 C290 -100 460 170 720 55 S1040 -45 1250 130 L1250 220 C1040 63 970 163 720 145 S290 26 -50 25Z" fill={`url(#${veilId})`} opacity=".16" stroke="none" />
         </g>
       </svg>
       {showEmblem && <BrandEmblem />}
