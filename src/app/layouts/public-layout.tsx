@@ -2,6 +2,7 @@ import { Link, Outlet } from 'react-router-dom';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
 import { LogoWordmark } from '@/components/brand/LogoWordmark';
 import { Button } from '@/components/ui/button';
+import { CelestialBackground } from '@/components/geometria';
 
 export function PublicLayout() {
   return (
@@ -34,7 +35,12 @@ export function PublicLayout() {
           </nav>
         </div>
       </header>
-      <main id="conteudo" className="flex-1">
+      <main id="conteudo" className="relative isolate min-w-0 flex-1">
+        <div className="mm-atmosphere pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+          <CelestialBackground intensity={0.5} speed={0.6} />
+          <div className="mm-celestial-ribbon" />
+          <div className="mm-celestial-orbit" />
+        </div>
         <Outlet />
       </main>
       <footer className="border-t border-line/60">
