@@ -8,7 +8,7 @@ import {
 import { cn } from '@/lib/utils';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
 import { LogoWordmark } from '@/components/brand/LogoWordmark';
-import { EssenceOrb } from '@/components/geometria';
+import { EssenceOrb, CelestialBackground } from '@/components/geometria';
 import { useAuth } from '@/features/auth/auth-context';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -72,9 +72,9 @@ function NavList({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: 
                   title={item.label}
                   className={({ isActive }) =>
                     cn(
-                      't-ui flex items-center gap-3 rounded-lg px-3 py-2.5 text-lavender transition-colors',
+                      'mm-nav-item t-ui flex items-center gap-3 rounded-lg px-3 py-2.5 text-lavender transition-colors',
                       'hover:bg-plum/50 hover:text-ivory',
-                      isActive && 'bg-plum text-ivory [&_svg]:text-gold',
+                      isActive && 'mm-nav-active bg-plum text-ivory [&_svg]:text-gold',
                       collapsed && 'justify-center px-2',
                     )
                   }
@@ -127,15 +127,15 @@ export function AppLayout() {
   const { user } = useAuth();
 
   return (
-    <div className="flex min-h-screen">
+    <div className="mm-app-shell flex min-h-screen">
       <a href="#conteudo" className="skip-link">Ir para o conteúdo</a>
 
       {/* Sidebar desktop */}
       <aside
         className={cn(
-          'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-line bg-obsidian-sunken/80 p-4 backdrop-blur lg:flex',
+          'mm-sidebar sticky top-0 z-30 hidden h-screen shrink-0 flex-col overflow-y-auto border-r border-line bg-obsidian-sunken/80 p-4 backdrop-blur lg:flex',
           collapsed ? 'w-[4.5rem]' : 'w-64',
-          'transition-[width] duration-200',
+          'transition-[width] duration-300 ease-out',
         )}
       >
         <div className={cn('mb-6 flex items-center', collapsed ? 'justify-center' : 'justify-between px-2')}>
@@ -172,9 +172,9 @@ export function AppLayout() {
       </aside>
 
       {/* Coluna principal */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative isolate flex min-w-0 flex-1 flex-col">
         {/* Topbar */}
-        <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-line bg-obsidian/90 px-4 backdrop-blur lg:px-6">
+        <header className="mm-topbar sticky top-0 z-40 flex h-16 items-center justify-between border-b border-line bg-obsidian/90 px-4 backdrop-blur lg:px-6">
           <div className="flex items-center gap-3">
             <Sheet>
               <SheetTrigger asChild>
@@ -217,8 +217,14 @@ export function AppLayout() {
         </header>
 
         {/* Conteúdo */}
-        <main id="conteudo" className="flex-1 px-4 pb-24 pt-6 lg:px-8 lg:pb-10">
-          <div className="mx-auto w-full max-w-[76rem]">
+        <main id="conteudo" className="relative isolate min-w-0 flex-1 px-4 pb-24 pt-6 lg:px-8 lg:pb-10">
+          <div className="mm-atmosphere pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+            <CelestialBackground intensity={0.6} speed={0.6} />
+            <div className="mm-celestial-ribbon" />
+            <div className="mm-celestial-moon" />
+            <div className="mm-celestial-orbit" />
+          </div>
+          <div className="mx-auto w-full min-w-0 max-w-[76rem]">
             <Outlet context={{ user }} />
           </div>
         </main>
@@ -236,7 +242,7 @@ export function AppLayout() {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  'flex flex-1 flex-col items-center justify-center gap-1 text-lavender transition-colors',
+                  'mm-bottom-link flex flex-1 flex-col items-center justify-center gap-1 text-lavender transition-colors',
                   'hover:text-ivory focus-visible:bg-plum/40',
                   isActive && 'text-gold',
                 )

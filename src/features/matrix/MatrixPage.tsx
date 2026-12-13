@@ -52,9 +52,9 @@ export function MatrixPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      <header className="mm-editorial-header flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="t-eyebrow text-gold">Leitura tradicional · sem IA</p>
+          <p className="t-eyebrow text-gold">Sua leitura · 22 energias</p>
           <h1 className="t-h1 mt-2 text-ivory">Sua Matriz do Destino</h1>
           {birthDateIso && (
             <p className="t-caption mt-2 text-lavender">Nascimento: {formatDateBR(birthDateIso)}</p>
@@ -64,7 +64,7 @@ export function MatrixPage() {
       </header>
 
       <Tabs value={view} onValueChange={setView}>
-        <TabsList className="w-full justify-start overflow-x-auto">
+        <TabsList className="mm-editorial-tabs w-full justify-start overflow-x-auto">
           <TabsTrigger value="overview">Visão geral</TabsTrigger>
           <TabsTrigger value="numbers">Números</TabsTrigger>
           <TabsTrigger value="purposes">Propósitos</TabsTrigger>
@@ -74,8 +74,8 @@ export function MatrixPage() {
 
         {/* Visão geral: diagrama + detalhe */}
         <TabsContent value="overview">
-          <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-            <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-4 sm:p-6">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)]">
+            <div className="mm-map-panel rounded-2xl border p-4 sm:p-6">
               <MatrixDiagram
                 positions={result.positions}
                 wheelIntervals={result.wheelIntervals}
@@ -85,7 +85,7 @@ export function MatrixPage() {
               />
             </div>
             <div className="hidden flex-col gap-5 lg:flex">
-              <div className="rounded-2xl border border-line bg-plum-deep/60 p-5">
+              <div className="mm-editorial-panel rounded-2xl border p-5">
                 {selected ? (
                   <HouseDetailPanel code={selected} positions={result.positions} />
                 ) : (
@@ -106,7 +106,7 @@ export function MatrixPage() {
             <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-3">
               <MatrixHouseList positions={result.positions} selectedHouse={selected} onSelectHouse={onSelectHouse} />
             </div>
-            <div className="rounded-2xl border border-line bg-plum-deep/60 p-5">
+            <div className="mm-editorial-panel rounded-2xl border p-5">
               {selected ? (
                 <HouseDetailPanel code={selected} positions={result.positions} />
               ) : (
@@ -159,7 +159,7 @@ function ChannelsCard({ positions, onSelect }: { positions: import('@domain/inde
     { label: 'Linhagem feminina · material', codes: CHANNELS.femaleLineMaterial },
   ];
   return (
-    <div className="rounded-2xl border border-line bg-plum-deep/60 p-5">
+    <div className="mm-editorial-panel rounded-2xl border p-5">
       <p className="t-eyebrow mb-4 text-gold">Canais e linhagens</p>
       <div className="flex flex-col gap-3">
         {groups.map((g) => (
@@ -217,7 +217,7 @@ function PurposesPanel({ result }: { result: import('@domain/index').NatalMatrix
       {items.map((item) => {
         const arcana = arcanaById(item.value);
         return (
-          <div key={item.title} className="flex flex-col gap-3 rounded-2xl border border-line bg-plum-deep/60 p-5">
+          <div key={item.title} className="flex flex-col gap-3 mm-editorial-panel rounded-2xl border p-5">
             <p className="t-eyebrow text-lavender">{item.title}</p>
             <div className="flex items-center gap-3">
               <span className="t-matrix-number flex h-12 w-12 items-center justify-center rounded-full border-2 border-gold bg-plum text-xl text-ivory">
@@ -243,7 +243,7 @@ function ChakrasPanel({ result }: { result: import('@domain/index').NatalMatrixR
   const { chakras } = result;
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-      <div className="overflow-x-auto rounded-2xl border border-line bg-plum-deep/60 p-5">
+      <div className="overflow-x-auto mm-editorial-panel rounded-2xl border p-5">
         <p className="t-eyebrow mb-4 text-gold">Mapa de chakras</p>
         <table className="w-full min-w-[26rem] text-left">
           <caption className="sr-only">
@@ -310,7 +310,7 @@ function ChakrasPanel({ result }: { result: import('@domain/index').NatalMatrixR
 function CyclesPreview({ result }: { result: import('@domain/index').NatalMatrixResult }) {
   return (
     <div className="flex flex-col gap-5">
-      <div className="rounded-2xl border border-line bg-plum-deep/60 p-5">
+      <div className="mm-editorial-panel rounded-2xl border p-5">
         <p className="t-eyebrow mb-2 text-gold">Roda da Vida</p>
         <p className="t-body text-lavender">
           Seus 16 capítulos — cada mesa reúne cinco energias vindas da roda,
@@ -328,7 +328,7 @@ function CyclesPreview({ result }: { result: import('@domain/index').NatalMatrix
           <Link
             key={ch.chapterIndex}
             to={`/app/ciclos/${ch.chapterIndex}`}
-            className="group rounded-xl border border-line bg-obsidian-sunken/60 p-4 transition-colors hover:border-gold/50"
+            className="mm-editorial-link group rounded-xl border border-line bg-obsidian-sunken/60 p-4"
           >
             <p className="t-eyebrow text-[0.6rem] text-lavender">Capítulo {ch.chapterIndex}</p>
             <p className="t-ui mt-1 text-ivory">{ch.ageStart}–{ch.ageEnd} anos</p>

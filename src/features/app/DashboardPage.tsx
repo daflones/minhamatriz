@@ -11,7 +11,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/feedback';
 import { formatDateBR } from '@/lib/utils';
-import { EssenceOrb } from '@/components/geometria';
+import { EssenceOrb, CelestialBackground } from '@/components/geometria';
 
 /**
  * Meu Universo — hub pessoal com cartões reais que funcionam hoje
@@ -43,15 +43,15 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="relative overflow-hidden rounded-2xl border border-line bg-plum-deep/40 p-6">
-        <EssenceOrb size={180} variant="portal" speed={0.8} className="absolute -right-8 -top-8 opacity-70" />
+      <header className="mm-editorial-panel relative isolate overflow-hidden rounded-2xl border p-6 sm:p-9">
+        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true"><CelestialBackground intensity={0.7} speed={0.65} /><EssenceOrb size={280} variant="portal" speed={0.8} className="absolute -right-20 -top-12 opacity-35 sm:-right-6 sm:opacity-75" /></div>
         <p className="t-eyebrow text-gold">Meu Universo</p>
-        <h1 className="t-h1 mt-2 text-ivory">
-          {(user?.user_metadata?.display_name as string | undefined) ?? 'Bem-vinde'}
+        <h1 className="t-h1 mt-2 max-w-[75%] break-words text-ivory">
+          {(user?.user_metadata?.display_name as string | undefined) ?? 'Seu universo interior'}
         </h1>
         <p className="t-caption mt-2 text-lavender">
           {birthDateIso && `Matriz de ${formatDateBR(birthDateIso)} · `}
-          Versão metodológica {result.methodologyVersion}
+          Sua jornada de autoconhecimento
         </p>
         <Button asChild variant="outline" size="sm" className="relative mt-4">
           <Link to="/app/matriz">Abrir sua matriz</Link>
@@ -65,7 +65,7 @@ export function DashboardPage() {
       </div>
 
       {/* Próximos passos */}
-      <section className="rounded-2xl border border-line bg-plum-deep/60 p-5">
+      <section className="mm-editorial-panel rounded-2xl border p-5">
         <p className="t-eyebrow mb-4 text-gold">Próximos passos</p>
         <ul className="space-y-3">
           <StepItem to="/app/matriz" icon={<Grid3x3 className="h-4 w-4" />} label="Explorar as 32 posições da matriz" />
@@ -82,7 +82,7 @@ export function DashboardPage() {
         <ModuleCard to="/app/ciclos" icon={<CircleDot className="h-5 w-5" />} title="Ciclos da Vida" desc="Roda 0–80 e os 16 capítulos de cinco energias." available />
         <ModuleCard to="/app/arquetipos" icon={<Layers className="h-5 w-5" />} title="Conexão Arquetípica" desc="As 22 energias e suas manifestações." available />
         <ModuleCard to="/app/templo" icon={<BookOpenText className="h-5 w-5" />} title="Templo Interior" desc="Meditações, mantras e práticas simbólicas." available />
-        <ModuleCard to="/app/oraculo" icon={<Orbit className="h-5 w-5" />} title="Oráculo" desc="Perguntas à base publicada — requer plano ativo e catálogo editorial." available={false} />
+        <ModuleCard to="/app/oraculo" icon={<Orbit className="h-5 w-5" />} title="Meu Oráculo" desc="Um espaço para perguntas, descobertas e reflexões. Requer acesso ativo." available={false} />
         <ModuleCard to="/app/planos" icon={<Crown className="h-5 w-5" />} title="Planos e leituras" desc="Essência, Jornada e leituras tradicionais." available={false} />
       </section>
     </div>
@@ -91,7 +91,7 @@ export function DashboardPage() {
 
 function EssenceCard({ label, code, value, name, to }: { label: string; code: string; value: number; name: string; to: string }) {
   return (
-    <Link to={to} className="group rounded-2xl border border-gold/25 bg-gold/5 p-5 transition-colors hover:border-gold/50">
+    <Link to={to} className="mm-editorial-link group rounded-2xl border border-gold/25 bg-gold/5 p-5">
       <p className="t-eyebrow text-gold">{label} · {code}</p>
       <div className="mt-3 flex items-center gap-4">
         <span className="t-matrix-number flex h-14 w-14 items-center justify-center rounded-full border-2 border-gold text-2xl text-ivory">{value}</span>
@@ -124,7 +124,7 @@ function ModuleCard({ to, icon, title, desc, available }: { to: string; icon: Re
       to={to}
       className={`group flex flex-col gap-3 rounded-2xl border p-5 transition-colors ${
         available
-          ? 'border-line bg-plum-deep/60 hover:border-gold/50'
+          ? 'mm-editorial-panel mm-editorial-link border-line'
           : 'border-line/60 bg-obsidian-sunken/40'
       }`}
     >
