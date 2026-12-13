@@ -135,7 +135,6 @@ export function AppLayout() {
   const location = useLocation();
   const experience = useExperience(location.pathname);
   const protectedMatrix = location.pathname.startsWith('/app/matriz');
-  const quietAtmosphere = !protectedMatrix && (experience.immersive || experience.prefs.atmosphere === 'quiet');
   const contentRef = React.useRef<HTMLDivElement>(null);
   // Animate content only outside the original matrix reading/reveal routes.
   React.useEffect(() => {
@@ -148,7 +147,7 @@ export function AppLayout() {
   const { user } = useAuth();
 
   return (
-    <div className={cn("mm-app-shell flex min-h-screen", experience.immersive && "mm-immersive", quietAtmosphere && "mm-quiet-atmosphere", !protectedMatrix && experience.prefs.reading === "large" && "mm-reading-large")}>
+    <div className={cn("mm-app-shell flex min-h-screen", experience.immersive && "mm-immersive", !protectedMatrix && experience.prefs.reading === "large" && "mm-reading-large")}>
       <a href="#conteudo" className="skip-link">Ir para o conteúdo</a>
 
       {/* Sidebar desktop */}
@@ -237,9 +236,9 @@ export function AppLayout() {
         {/* Conteúdo */}
         <main id="conteudo" className="relative isolate min-w-0 flex-1 px-4 pb-24 pt-6 lg:px-8 lg:pb-10">
           <div className="mm-atmosphere pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-            {!quietAtmosphere && <CelestialBackground variant="minimal" intensity={0.6} speed={0.6} />}
-            {!quietAtmosphere && <GalaxyBackground routeKey={location.pathname} quiet={protectedMatrix} intensity={protectedMatrix ? .72 : 1} />}
-            {!quietAtmosphere && <BrandAtmosphere showEmblem={!(location.pathname === "/app" || location.pathname.startsWith("/app/matriz") || location.pathname.startsWith("/app/conexoes") || location.pathname.startsWith("/app/arquetipos"))} />}
+            <CelestialBackground variant="minimal" intensity={0.6} speed={0.6} />
+            <GalaxyBackground routeKey={location.pathname} quiet={protectedMatrix} intensity={protectedMatrix ? .72 : 1} />
+            <BrandAtmosphere showEmblem={!(location.pathname === "/app" || location.pathname.startsWith("/app/matriz") || location.pathname.startsWith("/app/conexoes") || location.pathname.startsWith("/app/arquetipos"))} />
           </div>
           <div ref={contentRef} className="mx-auto w-full min-w-0 max-w-[76rem]">
             <Outlet context={{ user }} />
