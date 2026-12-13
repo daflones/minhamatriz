@@ -107,7 +107,7 @@ export const MatrixDiagram = memo(function MatrixDiagram({
 
   return (
     <svg
-      viewBox={`-40 -40 ${SIZE + 80} ${SIZE + 80}`}
+      viewBox={`-48 -48 ${SIZE + 96} ${SIZE + 96}`}
       role="group"
       aria-label="Diagrama da Matriz do Destino com 32 posições"
       className={cn('h-auto w-full select-none', className)}
@@ -161,8 +161,8 @@ export const MatrixDiagram = memo(function MatrixDiagram({
             }
             return marks;
           })}
-          {/* Rótulos das âncoras (0,10,...,80 anos) */}
-          {Array.from({ length: 9 }, (_, k) => {
+          {/* Rótulos das âncoras — 0 e 80 dividem o mesmo ponto (roda fechada) */}
+          {Array.from({ length: 8 }, (_, k) => {
             const p = wheelPoint(k, R_ANCHOR);
             return (
               <text
@@ -176,7 +176,7 @@ export const MatrixDiagram = memo(function MatrixDiagram({
                 fontWeight={700}
                 fill="#F2EBDD"
               >
-                {k * 10} anos
+                {k === 0 ? '0–80 anos' : `${k * 10} anos`}
               </text>
             );
           })}
