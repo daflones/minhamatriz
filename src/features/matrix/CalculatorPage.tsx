@@ -98,6 +98,7 @@ export function CalculatorPage() {
                 wheelIntervals={result.wheelIntervals}
                 selectedHouse={selected}
                 onSelectHouse={onSelectHouse}
+                reveal
               />
               <p className="t-caption mt-3 text-center text-lavender">
                 Toque em uma posição para ver detalhes. A lista completa está abaixo.

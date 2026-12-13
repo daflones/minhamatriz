@@ -283,7 +283,7 @@ export function ConexaoDetailPage() {
       </section>
 
       <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-4">
-        <MatrixDiagram positions={joint.positions} wheelIntervals={computeWheelIntervals(joint.positions)} />
+        <MatrixDiagram positions={joint.positions} wheelIntervals={computeWheelIntervals(joint.positions)} reveal />
         <p className="t-caption mt-2 text-center text-lavender">
           Matriz conjunta — sobreposição dos nove pontos de ambas as matrizes.
         </p>

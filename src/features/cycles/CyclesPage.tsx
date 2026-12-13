@@ -43,6 +43,7 @@ export function CyclesPage() {
           <MatrixDiagram
             positions={result.positions}
             wheelIntervals={result.wheelIntervals}
+            reveal
           />
           <p className="t-caption mt-2 text-center text-lavender">
             Anos 0–80 do ciclo simbólico (intervalos homologados: 0–1,25 | 2,5 | 5 | 10).

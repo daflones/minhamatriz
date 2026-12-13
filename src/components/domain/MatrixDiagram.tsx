@@ -1,5 +1,5 @@
 import { memo, useMemo, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion, type Transition } from 'motion/react';
 import {
   HOUSE_DEFINITIONS,
   type HouseCode,
@@ -99,6 +99,11 @@ export const MatrixDiagram = memo(function MatrixDiagram({
   const [focused, setFocused] = useState<HouseCode | null>(null);
   const reduced = useReducedMotion();
   const anim = reveal && !reduced;
+  /** Com reveal: anima ao entrar na viewport (uma vez); sem: render final direto. */
+  const rv = (from: Record<string, number>, to: Record<string, number>, transition: Transition) =>
+    anim
+      ? { initial: from, whileInView: to, viewport: { once: true, amount: 0.3 }, transition }
+      : { initial: false as const, animate: to, transition: { duration: 0 } };
   const coords = useMemo(
     () => new Map(HOUSE_DEFINITIONS.map((h) => [h.code, pt(h.x, h.y)])),
     [],
@@ -132,9 +137,7 @@ export const MatrixDiagram = memo(function MatrixDiagram({
       {showWheel && (
         <motion.g
           aria-hidden="true"
-          initial={anim ? { opacity: 0 } : false}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.9, delay: anim ? 1.1 : 0 }}
+          {...rv({ opacity: 0 }, { opacity: 1 }, { duration: 0.9, delay: 1.1 })}
         >
           <circle cx={C} cy={C} r={R_WHEEL} fill="none" stroke="#A593B5" strokeOpacity="0.35" strokeWidth="1" />
           {Array.from({ length: 8 }, (_, i) => i).flatMap((seg) => {
@@ -202,9 +205,7 @@ export const MatrixDiagram = memo(function MatrixDiagram({
           return (
             <motion.line
               key={`${a}-${b}`} x1={pa.x} y1={pa.y} x2={pb.x} y2={pb.y}
-              initial={anim ? { pathLength: 0 } : false}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 0.55, delay: anim ? 0.15 + i * 0.06 : 0, ease: 'easeOut' }}
+              {...rv({ pathLength: 0 }, { pathLength: 1 }, { duration: 0.55, delay: 0.15 + i * 0.06, ease: 'easeOut' })}
             />
           );
         })}
@@ -213,9 +214,7 @@ export const MatrixDiagram = memo(function MatrixDiagram({
       {/* Canal amor/dinheiro */}
       <motion.path
         d={channelD} fill="none" stroke="#BCA174" strokeOpacity="0.55" strokeWidth="1.4" aria-hidden="true"
-        initial={anim ? { pathLength: 0 } : false}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.7, delay: anim ? 0.75 : 0, ease: 'easeOut' }}
+        {...rv({ pathLength: 0 }, { pathLength: 1 }, { duration: 0.7, delay: 0.75, ease: 'easeOut' })}
       />
 
       {/* Nós das 32 casas */}
@@ -252,9 +251,7 @@ export const MatrixDiagram = memo(function MatrixDiagram({
             style={{ cursor: onSelectHouse ? 'pointer' : 'default', outline: 'none' }}
           >
             <motion.g
-              initial={anim ? { opacity: 0, y: 6 } : false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: anim ? 0.5 + hi * 0.045 : 0, ease: 'easeOut' }}
+              {...rv({ opacity: 0, y: 6 }, { opacity: 1, y: 0 }, { duration: 0.45, delay: 0.5 + hi * 0.045, ease: 'easeOut' })}
             >
               {active && <circle r={r + 7} fill="none" stroke="#BCA174" strokeWidth="2" strokeDasharray="4 5" />}
               <circle

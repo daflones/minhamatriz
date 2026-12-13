@@ -110,7 +110,7 @@ export function LandingPage() {
               </Button>
             </div>
             <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-4">
-              <MatrixDiagram positions={demo.positions} wheelIntervals={demo.wheelIntervals} />
+              <MatrixDiagram positions={demo.positions} wheelIntervals={demo.wheelIntervals} reveal />
               <p className="t-caption mt-2 text-center text-lavender/70">Exemplo — não é a sua matriz.</p>
             </div>
           </div>
