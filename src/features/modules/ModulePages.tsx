@@ -219,23 +219,68 @@ export function DiarioPage() {
 /* ---------- Oráculo ---------- */
 
 export function OraculoPage() {
+  const { user } = useAuth();
+  const [question, setQuestion] = React.useState('');
+  const [answer, setAnswer] = React.useState<{ text: string; citations: { ref: string; title: string }[]; provider: string } | null>(null);
+  const [busy, setBusy] = React.useState(false);
+
+  const ask = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!question.trim()) return;
+    setBusy(true);
+    try {
+      const { askOracle } = await import('@/features/ai/ai-service');
+      const result = await askOracle(question.trim());
+      setAnswer({ text: result.text, citations: result.citations, provider: result.provider });
+    } catch (err) {
+      setAnswer({ text: err instanceof Error ? err.message : 'Erro ao consultar.', citations: [], provider: 'error' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <header>
         <p className="t-eyebrow text-gold">Oráculo</p>
         <h1 className="t-h1 mt-2 text-ivory">Pergunte à base viva</h1>
-      </header>
-      <div className="rounded-2xl border border-line bg-plum-deep/60 p-6">
-        <ContentPending
-          description="O Oráculo responderá exclusivamente a partir da biblioteca editorial publicada, com citação das fichas utilizadas — nunca de memória de modelo. O contrato de perguntas, cotas por plano e registro de auditoria já estão previstos na camada de serviços."
-        />
-      </div>
-      <aside className="rounded-xl border border-line bg-obsidian-sunken/60 p-4">
-        <p className="t-caption text-lavender">
-          Perguntas sensíveis terão redirecionamento seguro; conversas não viram
-          anúncio nem identificam terceiros sem consentimento.
+        <p className="t-body mt-3 text-lavender">
+          Responde exclusivamente a partir das fichas editoriais publicadas,
+          citando as fontes — nunca de memória de modelo.
         </p>
-      </aside>
+      </header>
+      <form onSubmit={ask} className="flex flex-col gap-3">
+        <label htmlFor="oracle-q" className="sr-only">Sua pergunta</label>
+        <textarea
+          id="oracle-q" value={question} onChange={(e) => setQuestion(e.target.value)} rows={3}
+          placeholder="Ex.: o que significa a casa E na minha matriz?"
+          className="w-full rounded-xl border border-line bg-plum-deep/60 p-4 text-ivory placeholder:text-lavender/40 focus-visible:outline-2 focus-visible:outline-gold"
+        />
+        <Button type="submit" className="self-end" disabled={busy || !question.trim()}>
+          {busy ? 'Consultando…' : 'Perguntar'}
+        </Button>
+      </form>
+      {answer && (
+        <div className="rounded-2xl border border-line bg-plum-deep/60 p-5">
+          <p className="t-body whitespace-pre-wrap text-ivory">{answer.text}</p>
+          {answer.citations.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {answer.citations.map((c) => (
+                <Badge key={c.ref} variant="muted">{c.ref} · {c.title}</Badge>
+              ))}
+            </div>
+          )}
+          <p className="t-caption mt-3 text-lavender/60">provedor: {answer.provider}</p>
+        </div>
+      )}
+      {!user && (
+        <aside className="rounded-xl border border-line bg-obsidian-sunken/60 p-4">
+          <p className="t-caption text-lavender">
+            Sem conta conectada, o Oráculo responde apenas com a base pública.
+            Cotas, histórico e leituras personalizadas exigem login.
+          </p>
+        </aside>
+      )}
     </div>
   );
 }
@@ -318,13 +363,83 @@ export function PerfilPage() {
           </>
         )}
       </div>
+      <ConsentsPanel />
+    </div>
+  );
+}
+
+/* ---------- Consentimentos granulares ---------- */
+
+const CONSENT_ITEMS = [
+  ['analytics', 'Análises de uso', 'Métricas anônimas de navegação para melhorar o produto.'],
+  ['ai_reading', 'Leituras com IA', 'Permitir que a IA cruze sua matriz com a base editorial.'],
+  ['sensitive_data', 'Dados sensíveis', 'Guardar relatos pessoais para contextualizar a Jornada.'],
+  ['journal_for_ai', 'Diário para a Jornada', 'Permitir que suas anotações do diário entrem nas leituras com IA.'],
+  ['marketing', 'Comunicações', 'Novidades e lançamentos por e-mail.'],
+] as const;
+
+function ConsentsPanel() {
+  const { user } = useAuth();
+  const [consents, setConsents] = React.useState<Record<string, boolean>>({});
+  const [saving, setSaving] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!user) return;
+    void (async () => {
+      const { supabase } = await import('@/lib/supabase');
+      if (!supabase) return;
+      const { data } = await supabase.from('consents').select('kind, granted');
+      if (data) setConsents(Object.fromEntries(data.map((c) => [c.kind, c.granted])));
+    })();
+  }, [user]);
+
+  const toggle = async (kind: string) => {
+    if (!user) return;
+    const next = { ...consents, [kind]: !consents[kind] };
+    setConsents(next);
+    setSaving(true);
+    const { supabase } = await import('@/lib/supabase');
+    await supabase?.from('consents').upsert({
+      user_id: user.id, kind, granted: next[kind],
+      granted_at: next[kind] ? new Date().toISOString() : null,
+      revoked_at: next[kind] ? null : new Date().toISOString(),
+    });
+    setSaving(false);
+  };
+
+  if (!user) {
+    return (
       <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-5">
         <p className="t-ui text-ivory">Privacidade</p>
-        <p className="t-caption mt-2 text-lavender">
-          Consentimentos granulares (análises, leituras com IA, dados sensíveis),
-          exportação e exclusão serão gerenciados aqui quando o backend estiver ativo.
-        </p>
+        <p className="t-caption mt-2 text-lavender">Consentimentos granulares ficam disponíveis com a conta conectada.</p>
       </div>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-5">
+      <div className="flex items-center justify-between">
+        <p className="t-ui text-ivory">Privacidade e consentimentos</p>
+        {saving && <span className="t-caption text-lavender">salvando…</span>}
+      </div>
+      <ul className="mt-3 space-y-3">
+        {CONSENT_ITEMS.map(([kind, label, desc]) => (
+          <li key={kind} className="flex items-start justify-between gap-3">
+            <div>
+              <p className="t-ui text-[0.85rem] text-ivory">{label}</p>
+              <p className="t-caption text-lavender">{desc}</p>
+            </div>
+            <button
+              type="button" role="switch" aria-checked={!!consents[kind]} aria-label={label}
+              onClick={() => void toggle(kind)}
+              className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${consents[kind] ? 'bg-gold' : 'bg-plum'}`}
+            >
+              <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-ivory transition-all ${consents[kind] ? 'left-5.5' : 'left-0.5'}`} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="t-caption mt-4 text-lavender/70">Tudo desativado por padrão. Você pode revogar a qualquer momento.</p>
     </div>
   );
 }
