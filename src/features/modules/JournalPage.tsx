@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, CalendarDays, ChevronLeft, ChevronRight, Download, PenLine, Search, ShieldCheck, Star, Trash2 } from 'lucide-react';
 import { useAuth } from '@/features/auth/auth-context';
@@ -48,16 +48,24 @@ function AccountJournal({userId}: {userId:string}) {
   const [revision,setRevision]=useState(0);
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
+  const [legacyPresent]=useState(()=>{try{return localStorage.getItem('mm:diario')!==null;}catch{return false;}});
   useEffect(()=>{
     let live=true;
     setLoading(true);setError('');
     void (async()=>{
       try {
-        const {data,error:failure}=await supabase!.from('journal_entries').select(FIELDS).eq('user_id',userId)
-          .order('created_at',{ascending:false}).order('id',{ascending:false}).range(0,limit);
+        const loaded:Entry[]=[];
+        for(let offset=0;offset<=limit;offset+=PAGE){
+          const take=Math.min(PAGE,limit+1-offset);
+          const {data,error:failure}=await supabase!.from('journal_entries').select(FIELDS).eq('user_id',userId)
+            .order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+take-1);
+          if(!live)return;
+          if(failure)throw failure;
+          loaded.push(...((data??[]) as Entry[]));
+          if((data?.length??0)<take)break;
+        }
         if(!live)return;
-        if(failure)throw failure;
-        setHasMore((data?.length??0)>limit);setEntries((data??[]).slice(0,limit) as Entry[]);
+        setHasMore(loaded.length>limit);setEntries(loaded.slice(0,limit));
       }catch{if(live)setError('Não foi possível carregar suas páginas. Tente novamente.');}
       finally{if(live)setLoading(false);}
     })();
@@ -69,7 +77,7 @@ function AccountJournal({userId}: {userId:string}) {
     setFavorites(next);
     try{localStorage.setItem(favoriteKey,JSON.stringify(next));}catch{setNotice('Favorito disponível nesta sessão.');}
   }
-  async function save(event:React.FormEvent){
+  async function save(event:FormEvent){
     event.preventDefault();if(busy||loading||!text.trim())return;
     setBusy(true);setError('');setNotice('');
     try{
@@ -106,6 +114,7 @@ function AccountJournal({userId}: {userId:string}) {
   const calendarDays=Array.from({length:new Date(month.getFullYear(),month.getMonth()+1,0).getDate()},(_,i)=>new Date(month.getFullYear(),month.getMonth(),i+1));
   return <div className="mm-journal mx-auto flex w-full max-w-4xl flex-col gap-6">
     <header><p className="t-eyebrow text-gold">Diário da Jornada</p><h1 className="t-h1 mt-2 text-ivory">As páginas da sua história.</h1><p className="t-body mt-3 text-lavender">Um espaço para escrever no seu ritmo. Suas páginas ficam vinculadas à sua conta.</p></header>
+    {legacyPresent&&<p className="t-caption rounded-xl border border-line p-3 text-lavender">Há um registro local da versão anterior neste navegador. Ele não foi importado nem apagado, pois sua titularidade não pode ser confirmada automaticamente.</p>}
     <form onSubmit={save} className="mm-journal-paper flex flex-col gap-4 rounded-2xl border p-5 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3"><p className="t-eyebrow flex items-center gap-2 text-gold"><PenLine className="h-4 w-4"/>{editing?'Editar página':'Nova página'}</p><time className="t-caption text-lavender">{new Date(editing?entries.find(e=>e.id===editing)?.created_at??Date.now():Date.now()).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})}</time></div>
       <label htmlFor="journal-body" className="sr-only">Texto da página</label>
