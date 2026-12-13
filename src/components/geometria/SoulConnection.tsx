@@ -90,3 +90,47 @@ export function SoulConnection({
     </div>
   );
 }
+
+/** Versão de cabeçalho: duas geometrias com órbitas independentes, sem duplicar o mapa. */
+export function SoulConnectionHero({ className }: { className?: string }) {
+  const { ref, animate } = useGeomMotion('auto');
+  const id = useId();
+  return (
+    <div ref={ref} className={cn('mm-connection-emblem', className)} aria-hidden="true">
+      <svg viewBox="0 0 320 240" className="h-full w-full" fill="none" focusable="false">
+        <defs>
+          <radialGradient id={id + '-halo'}>
+            <stop stopColor={GV.gold} stopOpacity=".36" />
+            <stop offset=".4" stopColor={GV.lavender} stopOpacity=".12" />
+            <stop offset="1" stopColor={GV.amethyst} stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="160" cy="120" r="110" fill={`url(#${id}-halo)`} />
+        <motion.g initial={false} animate={{ x: animate ? [-4, 4, -4] : 0 }} transition={animate ? { duration: 7, repeat: Infinity, ease: 'easeInOut' } : {duration: 0}}>
+          <g transform="translate(130 120)">
+            <circle r="78" stroke={GV.gold} strokeOpacity=".77" strokeWidth="1.2" />
+            <motion.g initial={false} animate={{ rotate: animate ? 360 : 0 }} transition={animate ? { duration: 21, repeat: Infinity, ease: 'linear' } : {duration:0}} style={{ transformOrigin:'0px 0px', transformBox:'view-box' }}>
+              <circle r="65" stroke={GV.gold} strokeOpacity=".4" strokeDasharray="1 6" />
+              <rect x="-39" y="-39" width="78" height="78" transform="rotate(45)" stroke={GV.gold} strokeOpacity=".7" />
+              <circle cx="0" cy="-78" r="2.4" fill={GV.gold} />
+            </motion.g>
+            <circle r="3.5" fill={GV.gold} />
+          </g>
+        </motion.g>
+        <motion.g initial={false} animate={{ x: animate ? [4, -4, 4] : 0 }} transition={animate ? { duration: 7, repeat: Infinity, ease: 'easeInOut' } : {duration:0}}>
+          <g transform="translate(190 120)">
+            <circle r="78" stroke={GV.lavender} strokeOpacity=".82" strokeWidth="1.2" />
+            <motion.g initial={false} animate={{ rotate: animate ? -360 : 0 }} transition={animate ? { duration: 27, repeat: Infinity, ease:'linear' } : {duration:0}} style={{ transformOrigin:'0px 0px', transformBox:'view-box' }}>
+              <circle r="65" stroke={GV.lavender} strokeOpacity=".4" strokeDasharray="1 6" />
+              <rect x="-39" y="-39" width="78" height="78" transform="rotate(45)" stroke={GV.lavender} strokeOpacity=".7" />
+              <circle cx="0" cy="78" r="2.4" fill={GV.lavender} />
+            </motion.g>
+            <circle r="3.5" fill={GV.lavender} />
+          </g>
+        </motion.g>
+        <motion.ellipse cx="160" cy="120" rx="27" ry="66" fill={`url(#${id}-halo)`} initial={false} animate={{ opacity: animate ? [.45, 1, .45] : .8 }} transition={animate ? { duration: 5, repeat: Infinity, ease:'easeInOut' } : {duration:0}} />
+        <motion.path d="M160 103 Q162 118 177 120 Q162 122 160 137 Q158 122 143 120 Q158 118 160 103Z" fill={GV.ivory} initial={false} animate={{ opacity: animate ? [.55, 1, .55] : 1 }} transition={animate ? { duration:5, repeat:Infinity, ease:'easeInOut' } : {duration:0}} />
+      </svg>
+    </div>
+  );
+}

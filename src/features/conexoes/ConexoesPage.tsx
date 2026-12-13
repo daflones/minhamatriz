@@ -14,7 +14,7 @@ import { MatrixDiagram } from '@/components/domain/MatrixDiagram';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
-import { SoulConnection } from '@/components/geometria';
+import { SoulConnectionHero } from '@/components/geometria/SoulConnection';
 
 interface SavedConnection {
   id: string;
@@ -224,15 +224,16 @@ export function ConexaoDetailPage() {
       <Button variant="ghost" size="sm" className="self-start" onClick={() => navigate('/app/conexoes')}>
         <ArrowLeft className="h-4 w-4" /> Conexões
       </Button>
-      <header>
-        <p className="t-eyebrow text-gold">{ROLE_LABELS[conn.role]}</p>
-        <h1 className="t-h1 mt-2 text-ivory">Você × {conn.name}</h1>
-        <p className="t-caption mt-2 text-lavender">
-          Matriz conjunta — nove pontos sobrepostos mais a bagagem compartilhada.
-        </p>
+      <header className="mm-connection-header">
+        <div className="min-w-0">
+          <p className="t-eyebrow text-gold">{ROLE_LABELS[conn.role]}</p>
+          <h1 className="t-h1 mt-2 break-words text-ivory">Você × {conn.name}</h1>
+          <p className="t-caption mt-2 text-lavender">
+            Matriz conjunta — nove pontos sobrepostos mais a bagagem compartilhada.
+          </p>
+        </div>
+        <SoulConnectionHero />
       </header>
-
-      <SoulConnection size={220} state="united" className="self-center" />
 
       {/* Nove pontos */}
       <section className="rounded-2xl border border-line bg-plum-deep/60 p-5">
@@ -332,7 +333,7 @@ function NossaLeituraPanel({ connectionId }: { connectionId: string }) {
   return (
     <section className="rounded-2xl border border-line bg-plum-deep/60 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="t-eyebrow text-gold">Leitura do vínculo com IA</p>
+        <p className="t-eyebrow text-gold">Leitura do vínculo</p>
         <div className="flex gap-2" role="tablist" aria-label="Tipo de leitura">
           {([['nossa_essencia', 'Nossa Essência'], ['nossa_jornada', 'Nossa Jornada']] as const).map(([k, l]) => (
             <button
@@ -356,8 +357,7 @@ function NossaLeituraPanel({ connectionId }: { connectionId: string }) {
         <p className="t-body mt-3 whitespace-pre-wrap text-ivory">{reading.text}</p>
       ) : (
         <p className="t-caption mt-3 text-lavender">
-          Leitura com IA da matriz conjunta — fundamentada nas fichas publicadas
-          e com citação das fontes. Consome cota mensal do seu plano.
+          Explore os significados da matriz conjunta a partir das leituras publicadas. Consome cota mensal do seu plano.
         </p>
       )}
       {error && <p className="t-caption mt-2 text-destructive">{error}</p>}

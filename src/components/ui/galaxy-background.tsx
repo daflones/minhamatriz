@@ -47,7 +47,7 @@ export function GalaxyBackground({ intensity = .65, routeKey = '', quiet = false
       const normal = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
       const y = band ? Math.max(0, Math.min(height, height * (.22 + .52 * x / width + normal * .55))) : random(0, height);
       const pick = Math.random();
-      return { x, y, vx: 0, vy: 0, radius: random(.22, .82), alpha: random(.14, .56),
+      return { x, y, vx: 0, vy: 0, radius: random(.30, .95), alpha: random(.32, .78),
         phase: random(0, Math.PI * 2), color: COLORS[pick < .54 ? 0 : pick < .80 ? 1 : pick < .94 ? 2 : 3]!,
         drift: random(-.045, .045) };
     }
@@ -61,7 +61,7 @@ export function GalaxyBackground({ intensity = .65, routeKey = '', quiet = false
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.min(width < 640 ? 330 : 850, Math.max(100, Math.round(width * height / 1600)));
+      const count = Math.min(width < 640 ? 480 : 1500, Math.max(220, Math.round(width * height / 850)));
       stars.forEach(s => { s.x *= width / oldW; s.y *= height / oldH; });
       if (stars.length > count) stars.length = count;
       while (stars.length < count) stars.push(seed());
@@ -73,8 +73,8 @@ export function GalaxyBackground({ intensity = .65, routeKey = '', quiet = false
       const strength = Math.max(0, Math.min(1, config.current.intensity));
       const isQuiet = config.current.quiet;
       const magnet = !reduced.matches && fine.matches && pointer.active;
-      const reach = isQuiet ? 95 : 155;
-      const reaction = isQuiet ? .32 : 1;
+      const reach = isQuiet ? 105 : 185;
+      const reaction = isQuiet ? .38 : 1;
       pulse.current *= Math.pow(.965, dt);
       for (const s of stars) {
         let glow = 0;
@@ -85,7 +85,7 @@ export function GalaxyBackground({ intensity = .65, routeKey = '', quiet = false
             const f = (1 - distance / reach) ** 2 * reaction;
             s.vx += (dx / distance * .028 + dy / distance * .065) * f * dt;
             s.vy += (dy / distance * .028 - dx / distance * .065) * f * dt;
-            glow = f * .22;
+            glow = f * .32;
           }
         }
         if (dt > 0) {
@@ -98,7 +98,7 @@ export function GalaxyBackground({ intensity = .65, routeKey = '', quiet = false
           if (s.y > height + 2) s.y = -2;
         }
         const shimmer = reduced.matches ? .85 : .83 + .17 * Math.sin(elapsed * .0011 + s.phase);
-        const a = Math.min(.8, (s.alpha * shimmer + glow + pulse.current * .08) * strength);
+        const a = Math.min(.92, (s.alpha * shimmer + glow + pulse.current * .13) * strength);
         ctx.fillStyle = 'rgba(' + s.color + ',' + a + ')';
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);

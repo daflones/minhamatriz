@@ -229,8 +229,8 @@ export function AppLayout() {
         <main id="conteudo" className="relative isolate min-w-0 flex-1 px-4 pb-24 pt-6 lg:px-8 lg:pb-10">
           <div className="mm-atmosphere pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
             <CelestialBackground variant="minimal" intensity={0.6} speed={0.6} />
-            <GalaxyBackground routeKey={location.pathname} quiet={location.pathname.startsWith("/app/matriz")} intensity={location.pathname.startsWith("/app/matriz") ? .42 : .72} />
-            <BrandAtmosphere />
+            <GalaxyBackground routeKey={location.pathname} quiet={location.pathname.startsWith("/app/matriz")} intensity={location.pathname.startsWith("/app/matriz") ? .72 : 1} />
+            <BrandAtmosphere showEmblem={!(location.pathname === "/app" || location.pathname.startsWith("/app/matriz") || location.pathname.startsWith("/app/conexoes"))} />
           </div>
           <div ref={contentRef} className="mx-auto w-full min-w-0 max-w-[76rem]">
             <Outlet context={{ user }} />

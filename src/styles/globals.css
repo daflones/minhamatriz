@@ -257,3 +257,25 @@ img, svg, video {
 .mm-landing-strip { background:linear-gradient(90deg,transparent,#49354f42,transparent); border-block:1px solid #a593b52a; }
 .mm-landing-divider { height:1px; background:linear-gradient(90deg,transparent,#bca17444,transparent); }
 .mm-landing section[id] { scroll-margin-top:5rem; }
+
+/* Refinamento por tela: uma geometria protagonista, com espaço próprio. */
+.mm-app-shell .mm-brand-veils { opacity:.54; mask-image:linear-gradient(90deg,transparent 0%,#0009 32%,#000 76%); }
+.mm-dashboard-hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(9rem,15rem); align-items:center; gap:1.5rem; }
+.mm-dashboard-emblem { display:grid; place-items:center; min-width:0; }
+.mm-brand-emblem-contained { position:relative; inset:auto; width:min(100%,13rem); aspect-ratio:1; opacity:.95; }
+.mm-brand-emblem-contained .mm-brand-symbol { filter:drop-shadow(0 0 9px #bca17455); }
+.mm-connection-header { display:grid; grid-template-columns:minmax(0,1fr) minmax(13rem,19rem); align-items:center; gap:1.25rem; }
+.mm-connection-emblem { width:100%; max-width:19rem; aspect-ratio:4/3; justify-self:end; pointer-events:none; }
+.mm-app-shell .mm-atmosphere {
+  background:radial-gradient(ellipse 65% 24rem at 78% 0%,#49354f75,transparent 90%),
+    radial-gradient(ellipse 30rem 22rem at 12% 35%,#49354f4d,transparent 85%),
+    radial-gradient(ellipse 32rem 28rem at 85% 70%,#49354f32,transparent 90%);
+}
+@media(max-width:640px) {
+  .mm-dashboard-hero { grid-template-columns:minmax(0,1fr); gap:.6rem; }
+  .mm-dashboard-emblem { justify-self:end; width:8rem; }
+  .mm-brand-emblem-contained { inset:auto; width:100%; opacity:.8; }
+  .mm-connection-header { grid-template-columns:minmax(0,1fr); gap:.5rem; }
+  .mm-connection-emblem { width:min(65%,13rem); justify-self:end; }
+  .mm-app-shell .mm-brand-veils { opacity:.35; }
+}
