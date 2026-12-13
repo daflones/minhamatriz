@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { EssenceOrb, CelestialBackground, MemoryPortal, CycleOrbit, SoulConnection, OraclePresence } from '@/components/geometria';
+import { EssenceOrb, MemoryPortal, CycleOrbit, OraclePresence } from '@/components/geometria';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { useMemo } from 'react';
 import {
@@ -10,6 +10,7 @@ import { MatrixDiagram } from '@/components/domain/MatrixDiagram';
 import { Button } from '@/components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/primitives';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
+import { InstitutionalArtwork } from './InstitutionalArtwork';
 
 /** Data do mapa demonstrativo — identificada como exemplo, não dado real. */
 const DEMO_BIRTH = '1987-10-06';
@@ -64,29 +65,7 @@ export function LandingPage() {
           </div>
         </Reveal>
         <Reveal delay={0.15}>
-          <div className="relative isolate mx-auto flex aspect-[4/5] w-full max-w-[30rem] flex-col items-center justify-center overflow-hidden rounded-t-[48%] rounded-b-[1.5rem] border border-gold/25 bg-[radial-gradient(ellipse_at_50%_35%,#49354f_0%,#221b2e_48%,#120e19_100%)] shadow-[0_24px_80px_#120e1966]" aria-hidden="true">
-            <CelestialBackground intensity={0.7} speed={0.7} />
-            <div className="pointer-events-none absolute inset-4 rounded-t-[48%] rounded-b-xl border border-gold/20" />
-            <div className="pointer-events-none absolute inset-7 rounded-t-[48%] rounded-b-lg border border-gold/10" />
-            <svg viewBox="0 0 320 400" className="pointer-events-none absolute inset-0 h-full w-full opacity-60" fill="none">
-              <g stroke="currentColor" className="text-gold" strokeWidth=".7">
-                <circle cx="160" cy="177" r="109" opacity=".45"/>
-                <circle cx="160" cy="177" r="126" strokeDasharray="1 7" opacity=".65"/>
-                <path d="M160 35V319M18 177H302M60 77 260 277M260 77 60 277" opacity=".15"/>
-                <path d="M35 350Q160 290 285 350M50 366Q160 316 270 366" opacity=".4"/>
-                <path d="M160 25v20m-10-10h20M40 175v12m-6-6h12M280 175v12m-6-6h12" opacity=".9"/>
-                {Array.from({length: 12}, (_, i) => <circle key={i} cx={160 + 126 * Math.cos(i * Math.PI / 6)} cy={177 + 126 * Math.sin(i * Math.PI / 6)} r={i % 3 === 0 ? 2 : 1} fill="currentColor"/>)}
-              </g>
-            </svg>
-            <div className="relative -mt-10 flex w-[76%] items-center justify-center">
-              <div className="w-full max-w-[340px] [&>div]:!h-auto [&>div]:!w-full [&>div]:aspect-square"><EssenceOrb size={340} variant="portal" intensity={0.95} speed={0.85} /></div>
-              <LogoSymbol className="absolute h-16 w-16 text-gold drop-shadow-[0_0_18px_#bca17455] sm:h-24 sm:w-24" />
-            </div>
-            <div className="absolute inset-x-5 bottom-9 text-center">
-              <p className="t-eyebrow text-gold">O universo em você</p>
-              <p className="mt-2 font-editorial text-xl italic text-ivory sm:text-2xl">Descobrir. Compreender. Integrar.</p>
-            </div>
-          </div>
+          <div className="mx-auto w-full max-w-[30rem]"><InstitutionalArtwork kind="portal" /></div>
         </Reveal>
       </Section>
 
@@ -182,7 +161,7 @@ export function LandingPage() {
       <Section id="experiencias">
         <div className="grid gap-10 lg:grid-cols-2">
           <Reveal>
-            <div className="mb-4 flex justify-center rounded-2xl border border-gold/15 bg-plum-deep/20" aria-hidden="true"><MemoryPortal size={168} variant="depth" /></div>
+            <div className="mb-6"><InstitutionalArtwork kind="memory" /></div>
             <p className="t-eyebrow text-gold">Memórias da Alma</p>
             <h2 className="t-h2 mt-3 text-ivory">Histórias que <em className="editorial-accent">atravessam o tempo.</em></h2>
             <p className="t-body mt-4 text-lavender">
@@ -210,7 +189,7 @@ export function LandingPage() {
       <Section>
         <div className="grid gap-10 lg:grid-cols-2">
           <Reveal>
-            <div className="mb-4 flex min-h-[10.5rem] items-center justify-center overflow-hidden rounded-2xl border border-gold/15 bg-plum-deep/20" aria-hidden="true"><SoulConnection size={220} state="united" /></div>
+            <div className="mb-6"><InstitutionalArtwork kind="encounter" /></div>
             <p className="t-eyebrow text-gold">Conexão de Almas</p>
             <h2 className="t-h2 mt-3 text-ivory">Entre bilhões de pessoas, <em className="editorial-accent">nossos caminhos se cruzaram.</em></h2>
             <p className="t-body mt-4 text-lavender">
