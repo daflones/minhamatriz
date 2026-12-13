@@ -415,3 +415,6 @@ img, svg, video {
  .mm-topbar > div:last-child > button { width:2.1rem; height:2.35rem; padding:.4rem; }
 }
 @media(prefers-reduced-motion:reduce) { .mm-welcome-symbol svg,.mm-welcome-symbol::before,.mm-welcome-copy { animation:none!important; } }
+
+.mm-share-art { display:block; width:auto; max-width:100%; max-height:47vh; margin:1rem auto 0; border-radius:.6rem; }
+@media(max-width:420px){ .mm-universe section > button { max-width:100%; white-space:normal; height:auto; min-height:2.75rem; } }
