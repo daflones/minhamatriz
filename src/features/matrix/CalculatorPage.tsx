@@ -2,7 +2,8 @@ import * as React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import { arcanaById, arcanaRoman, type HouseCode } from '@domain/index';
+import { arcanaById, arcanaRoman, computeNatalMatrix, parseBirthDate, type HouseCode } from '@domain/index';
+import { persistMatrix } from './matrix-persistence';
 import { useMatrix } from './matrix-context';
 import { useAuth } from '@/features/auth/auth-context';
 import { DateField } from '@/components/domain/DateField';
@@ -35,6 +36,8 @@ export function CalculatorPage() {
       trackEvent('matrix.calculated');
       setSelected('E');
       if (window.innerWidth < 1024) setSheetOpen(true);
+      // persist versioned snapshot if a session is active (no-op for guests)
+      void persistMatrix(iso, computeNatalMatrix(parseBirthDate(iso)));
     }
   };
 

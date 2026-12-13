@@ -6,6 +6,9 @@ import {
   jointResult, findJointProgram, karmicKeyString, computeWheelIntervals, type RelationType, RELATION_TYPES,
 } from '@domain/index';
 import { useMatrix } from '@/features/matrix/matrix-context';
+import { persistConnection } from '@/features/matrix/matrix-persistence';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/features/auth/auth-context';
 import { DateField } from '@/components/domain/DateField';
 import { MatrixDiagram } from '@/components/domain/MatrixDiagram';
 import { Button } from '@/components/ui/button';
@@ -35,9 +38,30 @@ function saveConnections(list: SavedConnection[]) {
 
 export function ConexoesPage() {
   const { result } = useMatrix();
+  const { user } = useAuth();
   const [connections, setConnections] = React.useState<SavedConnection[]>(() => loadConnections());
   const [creating, setCreating] = React.useState(false);
   const navigate = useNavigate();
+
+  // Sync from DB when authed (localStorage is the offline fallback).
+  React.useEffect(() => {
+    if (!user || !supabase) return;
+    void supabase
+      .from('connections')
+      .select('id, display_name, other_birth_date, relation_type, created_at')
+      .order('created_at', { ascending: false })
+      .then(({ data }) => {
+        if (data && data.length) {
+          setConnections(data.map((r) => ({
+            id: r.id as string,
+            name: r.display_name as string,
+            birthDateIso: r.other_birth_date as string,
+            role: r.relation_type as RelationType,
+            createdAt: r.created_at as string,
+          })));
+        }
+      });
+  }, [user]);
 
   if (!result) {
     return (
@@ -97,6 +121,7 @@ export function ConexoesPage() {
 }
 
 function NewConnectionForm({ onCreate, onCancel }: { onCreate: (c: SavedConnection) => void; onCancel: () => void }) {
+  const { birthDateIso: myBirthIso } = useMatrix();
   const [name, setName] = React.useState('');
   const [iso, setIso] = React.useState('');
   const [role, setRole] = React.useState<RelationType>('romantic');
@@ -111,13 +136,23 @@ function NewConnectionForm({ onCreate, onCancel }: { onCreate: (c: SavedConnecti
       return;
     }
     if (!name.trim()) { setError('Informe o nome da pessoa.'); return; }
-    onCreate({
-      id: crypto.randomUUID(),
-      name: name.trim(),
-      birthDateIso: iso,
-      role,
-      createdAt: new Date().toISOString(),
-    });
+    const localId = crypto.randomUUID();
+    const trimmed = name.trim();
+    // Persist to DB when authed; fall back to local id offline.
+    void (async () => {
+      try {
+        if (!myBirthIso) throw new Error('no own matrix');
+        const theirs = computeNatalMatrix(parseBirthDate(iso));
+        const mine2 = computeNatalMatrix(parseBirthDate(myBirthIso));
+        const joint = jointResult(computePrimary(mine2.birthDate), computePrimary(theirs.birthDate));
+        const dbId = await persistConnection(trimmed, iso, role, joint);
+        if (dbId) {
+          onCreate({ id: dbId, name: trimmed, birthDateIso: iso, role, createdAt: new Date().toISOString() });
+          return;
+        }
+      } catch { /* offline mode */ }
+      onCreate({ id: localId, name: trimmed, birthDateIso: iso, role, createdAt: new Date().toISOString() });
+    })();
   };
 
   return (

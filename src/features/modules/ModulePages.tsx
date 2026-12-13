@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ARCANA, arcanaRoman } from '@domain/index';
 import { useMatrix } from '@/features/matrix/matrix-context';
 import { useAuth } from '@/features/auth/auth-context';
+import { persistJournalEntry } from '@/features/matrix/matrix-persistence';
 import { Button } from '@/components/ui/button';
 import { Badge, ContentPending, EmptyState } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
@@ -145,17 +146,37 @@ interface JournalEntry { id: string; text: string; createdAt: string }
 const JOURNAL_KEY = 'mm:diario';
 
 export function DiarioPage() {
+  const { user } = useAuth();
   const [entries, setEntries] = React.useState<JournalEntry[]>(() => {
     try { return JSON.parse(localStorage.getItem(JOURNAL_KEY) ?? '[]'); } catch { return []; }
   });
   const [text, setText] = React.useState('');
 
+  // Load from journal_entries when authed; localStorage is the offline fallback.
+  React.useEffect(() => {
+    if (!user) return;
+    void (async () => {
+      const { supabase } = await import('@/lib/supabase');
+      if (!supabase) return;
+      const { data } = await supabase
+        .from('journal_entries')
+        .select('id, body, created_at')
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (data && data.length) {
+        setEntries(data.map((r) => ({ id: r.id as string, text: r.body as string, createdAt: r.created_at as string })));
+      }
+    })();
+  }, [user]);
+
   const add = (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    const next = [{ id: crypto.randomUUID(), text: text.trim(), createdAt: new Date().toISOString() }, ...entries];
+    const body = text.trim();
+    const next = [{ id: crypto.randomUUID(), text: body, createdAt: new Date().toISOString() }, ...entries];
     setEntries(next);
     localStorage.setItem(JOURNAL_KEY, JSON.stringify(next));
+    void persistJournalEntry(body);
     setText('');
   };
 

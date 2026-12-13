@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { persistMatrix } from '@/features/matrix/matrix-persistence';
 import {
   Sparkles, Grid3x3, CircleDot, Layers, HeartHandshake, BookOpenText,
   ScrollText, Orbit, PenLine, Crown, Lock, ArrowRight,
@@ -18,6 +20,11 @@ import { formatDateBR } from '@/lib/utils';
 export function DashboardPage() {
   const { result, birthDateIso } = useMatrix();
   const { user } = useAuth();
+
+  // Save the surviving (post-auth) matrix snapshot to the account.
+  useEffect(() => {
+    if (user && result && birthDateIso) void persistMatrix(birthDateIso, result);
+  }, [user, result, birthDateIso]);
 
   if (!result) {
     return (
