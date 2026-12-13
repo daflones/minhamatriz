@@ -10,7 +10,7 @@ export interface ArchetypeHaloProps extends GeomProps {
 
 /**
  * ArchetypeHalo — auréola de iluminação e geometria decorativa
- * para ficar atrás das representações artísticas dos arcanos.
+ * para ficar atrás das representações artísticas das energias.
  * Uso: dentro de um container relative, atrás do conteúdo (z-0).
  */
 export function ArchetypeHalo({
@@ -24,7 +24,7 @@ export function ArchetypeHalo({
   const R = s * 0.9;
 
   return (
-    <div ref={ref} className={cn('pointer-events-none shrink-0', className)} style={{ width: size, height: size }} role="img" aria-label="Auréola do arcano">
+    <div ref={ref} className={cn('pointer-events-none shrink-0', className)} style={{ width: size, height: size }} role="img" aria-label="Auréola da energia">
       <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full overflow-visible" aria-hidden="true">
         <defs>
           <radialGradient id={`${gid}-h`}>

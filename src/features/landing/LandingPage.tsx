@@ -175,7 +175,7 @@ export function LandingPage() {
           </Reveal>
           <Reveal>
             <p className="t-eyebrow text-gold">Roda da Vida</p>
-            <h2 className="t-h2 mt-3 text-ivory">Dezesseis capítulos de <em className="editorial-accent">cinco cartas.</em></h2>
+            <h2 className="t-h2 mt-3 text-ivory">Dezesseis capítulos de <em className="editorial-accent">cinco energias.</em></h2>
             <p className="t-body mt-4 text-lavender">
               A cada cinco anos, uma mesa de energias orienta reflexões sobre passado,
               presente e preparação para o futuro — sem previsão de eventos.
@@ -206,7 +206,8 @@ export function LandingPage() {
             <h2 className="t-h2 mt-3 text-ivory">Práticas para <em className="editorial-accent">integrar.</em></h2>
             <p className="t-body mt-4 text-lavender">
               Meditações, mantras, afirmações e a Conexão Arquetípica com os 22
-              perfis dos arcanos — quatro representações por arcano, 1750 e 2026.
+              perfis universais das energias — quatro manifestações artísticas
+              por energia, 1750 e 2026.
             </p>
           </Reveal>
         </div>

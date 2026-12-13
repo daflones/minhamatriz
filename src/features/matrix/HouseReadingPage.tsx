@@ -75,7 +75,14 @@ function HouseReadingBody({
         <h1 className="t-h1 text-ivory">
           {arcanaRoman(arcanaId)} — {arcanaName}
         </h1>
+        <p className="t-caption text-gold">{arcanaById(arcanaId).essence}</p>
         <p className="t-lead text-lavender">{house.meaning}</p>
+        <Button variant="ghost" size="sm" className="self-start text-gold" asChild>
+          <Link to={`/app/arquetipos/${arcanaId}`}>
+            Conectar-se com esta energia
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </Button>
       </header>
       <Separator />
 
@@ -99,7 +106,7 @@ function HouseReadingBody({
           description={
             `A ficha “${house.label} × ${arcanaName}” está em preparação pela equipe editorial. ` +
             'Quando publicada, esta página mostrará significado central, dimensões espiritual e ' +
-            'psicológica, manifestações em positivo e negativo, padrões, aprendizado e perguntas.'
+            'psicológica, expressões luminosa e em sombra, padrões, aprendizado e perguntas.'
           }
         />
       )}

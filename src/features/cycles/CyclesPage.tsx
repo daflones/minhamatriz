@@ -78,7 +78,7 @@ export function CyclesPage() {
               <p className="t-ui text-ivory">Nota metodológica</p>
               <p className="t-caption mt-2 text-lavender">
                 Energias se repetem por desenho do cálculo — a mesa é um conjunto de
-                influências, não cartas distintas garantidas.
+                influências, não energias distintas garantidas.
               </p>
             </div>
           </div>
@@ -175,11 +175,12 @@ export function ChapterPage() {
                 <span className="t-matrix-number flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/50 text-lg text-ivory">{v}</span>
                 <div className="min-w-0 flex-1">
                   <p className="t-ui text-ivory">{arcanaRoman(v)} — {arcana.name}</p>
+                  <p className="t-caption text-gold">{arcana.essence}</p>
                   <p className="t-caption text-lavender">
                     {seasons[i]} · marco ~{anchorAges[i]} anos {years[i] ? `(~${years[i]})` : ''}
                   </p>
                 </div>
-                <Badge variant="muted">{i === 4 ? 'Ponte' : `E${i + 1}`}</Badge>
+                <Badge variant="muted">{i === 4 ? 'Ponte' : `Energia ${i + 1}`}</Badge>
               </div>
               {ficha && (
                 <div className="mt-3 border-t border-line pt-3">

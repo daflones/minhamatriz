@@ -99,7 +99,7 @@ export function GeometriaDemoPage() {
         <Labeled label="personalizado 3-6"><BreathingCircle size={170} phases={[{ label: 'Inspire', seconds: 3, kind: 'in' }, { label: 'Solte', seconds: 6, kind: 'out' }]} /></Labeled>
       </Section>
 
-      <Section title="ArchetypeHalo" desc="Auréola decorativa atrás das representações dos arcanos.">
+      <Section title="ArchetypeHalo" desc="Auréola decorativa atrás das representações das energias.">
         <Labeled label="12 raios"><ArchetypeHalo size={200} /></Labeled>
         <Labeled label="22 raios"><ArchetypeHalo size={200} rays={22} /></Labeled>
       </Section>

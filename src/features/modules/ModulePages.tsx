@@ -5,6 +5,7 @@ import { useMatrix } from '@/features/matrix/matrix-context';
 import { useAuth } from '@/features/auth/auth-context';
 import { persistJournalEntry } from '@/features/matrix/matrix-persistence';
 import { useArcanaRepresentation, usePublishedPractices } from '@/features/reading/content-service';
+import { EnergyManifestations } from './EnergyManifestations';
 import {
   EssenceOrb, MemoryPortal, OraclePresence, BreathingCircle, ArchetypeHalo,
 } from '@/components/geometria';
@@ -26,12 +27,13 @@ export function ArquetiposPage() {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <p className="t-eyebrow text-gold">Arquetipos</p>
-        <h1 className="t-h1 mt-2 text-ivory">Os 22 Arcanos</h1>
+        <p className="t-eyebrow text-gold">Conexão Arquetípica</p>
+        <h1 className="t-h1 mt-2 text-ivory">As 22 energias</h1>
         <p className="t-body mt-3 max-w-2xl text-lavender">
-          Cada arcano é um prisma vivo — quatro formas de contemplá-lo: mitologia,
-          cosmovisão, inspiração indígena e forças da natureza. As representações
-          de 1750 inspiram; as de 2026 recriam.
+          Cada energia é uma força simbólica que se expressa na personalidade,
+          nas emoções, nos talentos e nos vínculos. Seu arquétipo pode ser
+          contemplado por quatro lentes — mitologia, cosmovisão, inspiração
+          indígena e forças da natureza.
         </p>
       </header>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -41,10 +43,10 @@ export function ArquetiposPage() {
               to={`/app/arquetipos/${a.id}`}
               className="group flex items-center gap-3 rounded-xl border border-line bg-plum-deep/60 p-4 transition-colors hover:border-gold/50"
             >
-              <span className="t-matrix-number flex h-11 w-11 items-center justify-center rounded-full border border-gold/40 text-lg text-ivory">{a.id}</span>
+              <span className="t-matrix-number flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/40 text-lg text-ivory">{a.id}</span>
               <div>
                 <p className="t-ui text-ivory">{a.name}</p>
-                <p className="t-caption text-lavender">{arcanaRoman(a.id)}</p>
+                <p className="t-caption text-lavender">{a.essence}</p>
               </div>
             </Link>
           </li>
@@ -60,7 +62,7 @@ export function ArcanoDetailPage() {
   const arcana = ARCANA.find((a) => a.id === Number(id));
   const [rep, setRep] = React.useState<string>('mitologia');
 
-  if (!arcana) return <EmptyState title="Arcano inexistente" />;
+  if (!arcana) return <EmptyState title="Energia inexistente" />;
 
   const myHouses = result
     ? Object.entries(result.positions).filter(([, v]) => v === arcana.id).map(([k]) => k)
@@ -72,6 +74,7 @@ export function ArcanoDetailPage() {
         <ArchetypeHalo size={220} intensity={0.8} className="absolute left-1/2 top-0 -translate-x-1/2 -z-10 opacity-80" />
         <p className="t-matrix-number text-6xl text-gold">{arcana.id}</p>
         <h1 className="t-h1 mt-2 text-ivory">{arcanaRoman(arcana.id)} — {arcana.name}</h1>
+        <p className="t-lead mt-2 text-gold">{arcana.essence}</p>
       </header>
 
       {myHouses.length > 0 && (
@@ -80,24 +83,51 @@ export function ArcanoDetailPage() {
         </p>
       )}
 
-      <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Representações">
-        {REPRESENTATIONS.map((r) => (
-          <button
-            key={r.key}
-            role="tab"
-            aria-selected={rep === r.key}
-            onClick={() => setRep(r.key)}
-            className={`rounded-full border px-4 py-1.5 text-[0.78rem] transition-colors ${
-              rep === r.key ? 'border-gold bg-gold/15 text-gold' : 'border-line text-lavender hover:border-line-strong'
-            }`}
-          >
-            {r.label}
-          </button>
-        ))}
-      </div>
+      <section className="flex flex-col gap-4">
+        <p className="t-eyebrow text-center text-lavender">Simbolismo arquetípico</p>
+        <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Lentes de contemplação">
+          {REPRESENTATIONS.map((r) => (
+            <button
+              key={r.key}
+              role="tab"
+              aria-selected={rep === r.key}
+              onClick={() => setRep(r.key)}
+              className={`rounded-full border px-4 py-1.5 text-[0.78rem] transition-colors ${
+                rep === r.key ? 'border-gold bg-gold/15 text-gold' : 'border-line text-lavender hover:border-line-strong'
+              }`}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
 
-      <ArcanaRepPanel arcanaId={arcana.id} representation={rep} repLabel={REPRESENTATIONS.find((r) => r.key === rep)?.label ?? rep} arcanaName={arcana.name} />
+        <ArcanaRepPanel arcanaId={arcana.id} representation={rep} repLabel={REPRESENTATIONS.find((r) => r.key === rep)?.label ?? rep} arcanaName={arcana.name} />
+      </section>
+
+      <EnergyManifestations energyId={arcana.id} energyName={arcana.name} />
+
+      <EnergyPractices arcanaId={arcana.id} />
     </article>
+  );
+}
+
+function EnergyPractices({ arcanaId }: { arcanaId: number }) {
+  const published = usePublishedPractices();
+  const items = (published.data ?? []).filter((p) => p.arcanaId === arcanaId);
+  if (!items.length) return null;
+  return (
+    <section className="flex flex-col gap-4">
+      <Separator />
+      <h2 className="t-card text-center text-ivory">Práticas de integração</h2>
+      <ul className="flex flex-col gap-3">
+        {items.map((p) => (
+          <li key={p.id} className="rounded-xl border border-line bg-plum-deep/60 p-4">
+            <p className="t-ui text-ivory">{p.title}</p>
+            <p className="t-caption mt-2 whitespace-pre-wrap text-lavender">{p.bodyText}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -112,7 +142,7 @@ function ArcanaRepPanel({ arcanaId, representation, repLabel, arcanaName }: { ar
         </div>
       ) : (
         <ContentPending
-          description={`A representação “${repLabel}” de ${arcanaName} está em ilustração e redação editorial. Cada arcano terá quatro versões — e a coleção completa de cartas chega em 2026.`}
+          description={`A representação “${repLabel}” de ${arcanaName} está em redação editorial. Esta lente oferece uma forma de contemplar a energia — as manifestações artísticas da coleção chegam em 2026.`}
         />
       )}
     </div>
@@ -123,9 +153,9 @@ function ArcanaRepPanel({ arcanaId, representation, repLabel, arcanaName }: { ar
 
 const PRACTICE_KINDS: { kind: string; label: string; desc: string }[] = [
   { kind: 'meditacao', label: 'Meditações', desc: 'Práticas guiadas de presença para contemplar posições da matriz.' },
-  { kind: 'mantra', label: 'Mantras', desc: 'Sons e repetições vinculados aos arcanos.' },
+  { kind: 'mantra', label: 'Mantras', desc: 'Sons e repetições vinculados às energias.' },
   { kind: 'afirmacao', label: 'Afirmações', desc: 'Declarações de integração para trabalhar padrões.' },
-  { kind: 'conexao_arquetipica', label: 'Conexão Arquetípica', desc: 'Prática de contato com a representação do arcano.' },
+  { kind: 'conexao_arquetipica', label: 'Conexão Arquetípica', desc: 'Prática de contato com o arquétipo da energia.' },
   { kind: 'ritual', label: 'Rituais', desc: 'Gestos simbólicos de passagem e intenção.' },
   { kind: 'respiracao', label: 'Respirações', desc: 'Práticas somáticas de ancoragem.' },
 ];

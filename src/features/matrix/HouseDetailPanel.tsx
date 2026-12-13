@@ -13,7 +13,7 @@ import { useHouseInterpretation } from '@/features/reading/content-service';
 import { cn } from '@/lib/utils';
 
 /**
- * Painel de detalhe da casa selecionada — mostra posição, arcano,
+ * Painel de detalhe da casa selecionada — mostra posição, energia,
  * função da casa e estado editorial (leitura publicada ou pendente).
  * Nunca gera texto: a leitura vem da base editorial revisada.
  */
@@ -48,7 +48,18 @@ export function HouseDetailPanel({
         </span>
       </div>
 
+      <p className="t-caption text-gold">{arcana.essence}</p>
       <p className="t-body text-lavender">{house.meaning}</p>
+
+      <Button
+        variant="ghost"
+        size="sm"
+        className="self-start text-gold"
+        onClick={() => navigate(`/app/arquetipos/${arcanaId}`)}
+      >
+        Conectar-se com esta energia
+        <ArrowRight className="h-4 w-4" />
+      </Button>
 
       {isLoading ? (
         <div className="space-y-2" aria-busy="true">

@@ -22,11 +22,11 @@ const STATUS_VARIANT: Record<EditorialStatus, 'muted' | 'gold'> = {
   draft: 'muted', review: 'muted', published: 'gold', archived: 'muted',
 };
 
-/** CMS editorial — grade de cobertura casa×arcano + editor de fichas. */
+/** CMS editorial — grade de cobertura casa×energia + editor de fichas. */
 export function AdminPage() {
   const { user, loading } = useAuth();
   const role = useMyRole();
-  const [tab, setTab] = React.useState<'coverage' | 'karmic' | 'arcana' | 'cycles' | 'practices'>('coverage');
+  const [tab, setTab] = React.useState<'coverage' | 'karmic' | 'arcana' | 'cycles' | 'practices' | 'manifestations'>('coverage');
 
   if (!isSupabaseConfigured) {
     return <Notice title="Painel editorial" text="Backend não configurado — defina as variáveis do Supabase para usar o CMS." />;
@@ -47,7 +47,7 @@ export function AdminPage() {
           <h1 className="t-h1 mt-2 text-ivory">Biblioteca editorial</h1>
         </div>
         <div className="flex gap-2" role="tablist" aria-label="Seções do CMS">
-          {([['coverage', 'Fichas casa × arcano'], ['karmic', 'Programas kármicos'], ['arcana', 'Arcanos'], ['cycles', 'Ciclos'], ['practices', 'Práticas']] as const).map(([k, l]) => (
+          {([['coverage', 'Fichas casa × energia'], ['karmic', 'Programas kármicos'], ['arcana', 'Energias'], ['manifestations', 'Manifestações'], ['cycles', 'Ciclos'], ['practices', 'Práticas']] as const).map(([k, l]) => (
             <button
               key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
               className={`rounded-full border px-4 py-1.5 text-[0.78rem] transition-colors ${tab === k ? 'border-gold bg-gold/15 text-gold' : 'border-line text-lavender hover:border-line-strong'}`}
@@ -58,7 +58,8 @@ export function AdminPage() {
       {tab === 'coverage' && <CoveragePanel />}
       {tab === 'karmic' && <KarmicPanel />}
       {tab === 'arcana' && <GenericPanel table="arcana_representations" subtitle={(r) => `${arcanaRoman(r.arcana_id as number)} · ${r.representation} · ${r.collection_year}`} />}
-      {tab === 'cycles' && <GenericPanel table="cycle_interpretations" subtitle={(r) => `cap. ${r.chapter_index} · carta ${r.card_index} · ${arcanaRoman(r.arcana_id as number)}`} />}
+      {tab === 'manifestations' && <GenericPanel table="energy_manifestations" subtitle={(r) => `energia ${r.energy_id} · ${String(r.manifestation).replace(/_/g, ' ')}`} />}
+      {tab === 'cycles' && <GenericPanel table="cycle_interpretations" subtitle={(r) => `cap. ${r.chapter_index} · pos. ${r.card_index} · ${arcanaRoman(r.arcana_id as number)}`} />}
       {tab === 'practices' && <GenericPanel table="practices" subtitle={(r) => `${r.kind}${r.arcana_id ? ` · ${arcanaRoman(r.arcana_id as number)}` : ''}`} />}
     </div>
   );
@@ -157,8 +158,8 @@ function FichaEditor({ house, arcana, ficha, onClose }: {
   const [sections, setSections] = React.useState(
     ficha?.body?.sections ?? [
       { heading: 'Significado central', text: '' },
-      { heading: 'Em positivo', text: '' },
-      { heading: 'Em negativo', text: '' },
+      { heading: 'Expressão luminosa', text: '' },
+      { heading: 'Expressão em sombra', text: '' },
       { heading: 'Aprendizado e transmutação', text: '' },
     ],
   );
@@ -263,22 +264,29 @@ function KarmicPanel() {
   );
 }
 
-/* -------- Tabelas genéricas: arcanos, ciclos, práticas -------- */
+/* -------- Tabelas genéricas: energias, ciclos, práticas -------- */
 
-const FIELD_DEFS: Record<GenericTable, { key: string; label: string; kind: 'number' | 'select'; options?: string[]; required?: boolean }[]> = {
+const FIELD_DEFS: Record<GenericTable, { key: string; label: string; kind: 'number' | 'select' | 'text'; options?: string[]; required?: boolean }[]> = {
   arcana_representations: [
-    { key: 'arcana_id', label: 'Arcano (1–22)', kind: 'number', required: true },
+    { key: 'arcana_id', label: 'Energia (1–22)', kind: 'number', required: true },
     { key: 'representation', label: 'Representação', kind: 'select', options: ['mitologia', 'cosmovisao', 'indigena', 'natureza'], required: true },
     { key: 'collection_year', label: 'Ano da coleção', kind: 'number', required: true },
   ],
   cycle_interpretations: [
     { key: 'chapter_index', label: 'Capítulo (1–16)', kind: 'number', required: true },
-    { key: 'card_index', label: 'Carta (1–5)', kind: 'number', required: true },
-    { key: 'arcana_id', label: 'Arcano (1–22)', kind: 'number', required: true },
+    { key: 'card_index', label: 'Posição (1–5)', kind: 'number', required: true },
+    { key: 'arcana_id', label: 'Energia (1–22)', kind: 'number', required: true },
   ],
   practices: [
     { key: 'kind', label: 'Tipo', kind: 'select', options: ['meditacao', 'mantra', 'afirmacao', 'conexao_arquetipica', 'ritual', 'respiracao'], required: true },
-    { key: 'arcana_id', label: 'Arcano (opcional)', kind: 'number' },
+    { key: 'arcana_id', label: 'Energia (opcional)', kind: 'number' },
+  ],
+  energy_manifestations: [
+    { key: 'energy_id', label: 'Energia (1–22)', kind: 'number', required: true },
+    { key: 'manifestation', label: 'Manifestação', kind: 'select', options: ['feminina_classica', 'feminina_contemporanea', 'masculina_classica', 'masculina_contemporanea'], required: true },
+    { key: 'caption', label: 'Legenda', kind: 'text' },
+    { key: 'image_path', label: 'Caminho da imagem', kind: 'text' },
+    { key: 'diptych_path', label: 'Caminho do díptico', kind: 'text' },
   ],
 };
 
@@ -302,7 +310,7 @@ function GenericPanel({ table, subtitle }: { table: GenericTable; subtitle: (r: 
         {list.data!.map((r) => (
           <li key={r.id} className="flex items-center gap-4 p-4">
             <div className="min-w-0 flex-1">
-              <p className="t-ui text-ivory">{r.title}</p>
+              <p className="t-ui text-ivory">{r.title || 'Sem título'}</p>
               <p className="t-caption text-lavender">{subtitle(r)}</p>
             </div>
             <Badge variant={STATUS_VARIANT[r.status]}>{STATUS_LABEL[r.status]}</Badge>
@@ -371,6 +379,9 @@ function GenericEditor({ table, row, onClose }: { table: GenericTable; row: Gene
                     <option value="">—</option>
                     {f.options!.map((o) => <option key={o} value={o}>{o}</option>)}
                   </select>
+                ) : f.kind === 'text' ? (
+                  <input value={fields[f.key]} onChange={(e) => setFields({ ...fields, [f.key]: e.target.value })}
+                    className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold" />
                 ) : (
                   <input type="number" value={fields[f.key]} onChange={(e) => setFields({ ...fields, [f.key]: e.target.value })}
                     className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold" />

@@ -79,8 +79,8 @@ export function DashboardPage() {
       {/* Módulos */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <ModuleCard to="/app/matriz" icon={<Grid3x3 className="h-5 w-5" />} title="Minha Matriz" desc="As 32 posições, propósitos, canais e chakras." available />
-        <ModuleCard to="/app/ciclos" icon={<CircleDot className="h-5 w-5" />} title="Ciclos da Vida" desc="Roda 0–80 e os 16 capítulos de cinco cartas." available />
-        <ModuleCard to="/app/arquetipos" icon={<Layers className="h-5 w-5" />} title="Arquetipos" desc="Os 22 arcanos e suas representações." available />
+        <ModuleCard to="/app/ciclos" icon={<CircleDot className="h-5 w-5" />} title="Ciclos da Vida" desc="Roda 0–80 e os 16 capítulos de cinco energias." available />
+        <ModuleCard to="/app/arquetipos" icon={<Layers className="h-5 w-5" />} title="Conexão Arquetípica" desc="As 22 energias e suas manifestações." available />
         <ModuleCard to="/app/templo" icon={<BookOpenText className="h-5 w-5" />} title="Templo Interior" desc="Meditações, mantras e práticas simbólicas." available />
         <ModuleCard to="/app/oraculo" icon={<Orbit className="h-5 w-5" />} title="Oráculo" desc="Perguntas à base publicada — requer plano ativo e catálogo editorial." available={false} />
         <ModuleCard to="/app/planos" icon={<Crown className="h-5 w-5" />} title="Planos e leituras" desc="Essência, Jornada e leituras tradicionais." available={false} />

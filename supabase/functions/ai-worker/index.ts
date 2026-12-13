@@ -80,7 +80,7 @@ async function matrixContext(mtx: {
 }, label: string) {
   const pos = mtx.positions ?? {};
   const keys = ['E', 'A', 'B', 'D', 'J', 'S', 'SEX', 'K', 'AMOR', 'DINHEIRO'];
-  const lines = keys.filter((k) => pos[k]).map((k) => `Casa ${k}: arcano ${pos[k]}`);
+  const lines = keys.filter((k) => pos[k]).map((k) => `Casa ${k}: energia ${pos[k]}`);
   const prompt = `Posições da ${label}:\n${lines.join('\n')}\n` +
     `Chave kármica: ${(mtx.karmicKey ?? []).join('-')}\n` +
     `Propósitos: pessoal ${mtx.purposes?.personal}, social ${mtx.purposes?.social}, universal ${mtx.purposes?.universal}`;

@@ -237,7 +237,7 @@ export const MatrixDiagram = memo(function MatrixDiagram({
             transform={`translate(${p.x} ${p.y})`}
             role="button"
             tabIndex={0}
-            aria-label={`Casa ${house.label}: arcano ${arcanaRoman(value)}, ${arcanaById(value).name}`}
+            aria-label={`Casa ${house.label}: energia ${arcanaRoman(value)}, ${arcanaById(value).name}`}
             aria-pressed={selectedHouse === house.code}
             onClick={() => onSelectHouse?.(house.code)}
             onKeyDown={(e) => {

@@ -135,9 +135,9 @@ export function useSetKarmicStatus() {
   });
 }
 
-/* ---------- Tabelas editoriais genéricas (arcanos, ciclos, práticas) ---------- */
+/* ---------- Tabelas editoriais genéricas (energias, ciclos, práticas) ---------- */
 
-export type GenericTable = 'arcana_representations' | 'cycle_interpretations' | 'practices';
+export type GenericTable = 'arcana_representations' | 'cycle_interpretations' | 'practices' | 'energy_manifestations';
 
 export interface GenericRow {
   id: string;

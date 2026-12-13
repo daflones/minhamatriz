@@ -31,8 +31,8 @@ const DEV_FIXTURES: HouseReading[] = import.meta.env.DEV
         bodyMarkdown: 'Texto técnico para validação do leitor. Não é interpretação editorial.',
         sections: [
           { heading: 'Significado central', text: '[TESTE] Conteúdo de verificação.' },
-          { heading: 'Em positivo', text: '[TESTE] Conteúdo de verificação.' },
-          { heading: 'Em negativo', text: '[TESTE] Conteúdo de verificação.' },
+          { heading: 'Expressão luminosa', text: '[TESTE] Conteúdo de verificação.' },
+          { heading: 'Expressão em sombra', text: '[TESTE] Conteúdo de verificação.' },
           { heading: 'Aprendizado e transmutação', text: '[TESTE] Conteúdo de verificação.' },
           { heading: 'Perguntas de reflexão', text: '[TESTE] Conteúdo de verificação.' },
         ],
@@ -120,6 +120,54 @@ export function useArcanaRepresentation(arcanaId: number, representation: string
   });
 }
 
+/* ---------- Manifestações artísticas das 22 energias ---------- */
+
+export interface EnergyManifestation {
+  manifestation: 'feminina_classica' | 'feminina_contemporanea' | 'masculina_classica' | 'masculina_contemporanea';
+  title: string | null;
+  caption: string | null;
+  imagePath: string | null;
+  diptychPath: string | null;
+}
+
+export function useEnergyManifestations(energyId: number) {
+  return useQuery({
+    queryKey: ['content', 'energy-manifestations', energyId],
+    queryFn: async (): Promise<EnergyManifestation[]> => {
+      if (!supabase) return [];
+      const { data, error } = await supabase
+        .from('energy_manifestations')
+        .select('manifestation, title, caption, image_path, diptych_path')
+        .eq('energy_id', energyId)
+        .eq('status', 'published');
+      if (error) throw new Error(error.message);
+      return (data ?? []).map((r) => ({
+        manifestation: r.manifestation,
+        title: r.title ?? null,
+        caption: r.caption ?? null,
+        imagePath: r.image_path ?? null,
+        diptychPath: r.diptych_path ?? null,
+      }));
+    },
+    staleTime: 60_000,
+  });
+}
+
+/** URL assinada (1h) para mídia do bucket editorial — assets privados, sessão autenticada. */
+export function useEditorialMediaUrl(path: string | null | undefined) {
+  return useQuery({
+    queryKey: ['content', 'media-url', path],
+    enabled: Boolean(path && supabase),
+    queryFn: async (): Promise<string | null> => {
+      if (!supabase || !path) return null;
+      const { data, error } = await supabase.storage.from('editorial').createSignedUrl(path, 3600);
+      if (error) return null;
+      return data.signedUrl;
+    },
+    staleTime: 55 * 60_000,
+  });
+}
+
 /* ---------- Práticas do Templo Interior ---------- */
 
 export interface PublishedPractice {
@@ -156,7 +204,7 @@ export function usePublishedPractices() {
   });
 }
 
-/* ---------- Fichas dos ciclos (16 capítulos × 5 cartas) ---------- */
+/* ---------- Fichas dos ciclos (16 capítulos × 5 energias) ---------- */
 
 export interface CycleReading {
   title: string;
