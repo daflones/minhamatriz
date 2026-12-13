@@ -1,4 +1,6 @@
 import * as React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   Sparkles, Home, Grid3x3, Route, Hourglass, RefreshCcw,
@@ -57,6 +59,8 @@ const BOTTOM_NAV: NavItem[] = [
 ];
 
 function NavList({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
+  const indicatorId = React.useId();
+  const reduced = useReducedMotion();
   return (
     <nav className="flex flex-col gap-6" aria-label="Navegação principal">
       {NAV_GROUPS.map((group) => (
@@ -76,13 +80,12 @@ function NavList({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: 
                     cn(
                       'mm-nav-item t-ui flex items-center gap-3 rounded-lg px-3 py-2.5 text-lavender transition-colors',
                       'hover:bg-plum/50 hover:text-ivory',
-                      isActive && 'mm-nav-active bg-plum text-ivory [&_svg]:text-gold',
+                      isActive && 'mm-nav-active mm-nav-sliding text-ivory [&_svg]:text-gold',
                       collapsed && 'justify-center px-2',
                     )
                   }
                 >
-                  <item.icon className="h-5 w-5 shrink-0" />
-                  {!collapsed && <span className="truncate">{item.label}</span>}
+                  {({ isActive }) => <>{isActive && <motion.span aria-hidden="true" className="mm-nav-indicator" layoutId={indicatorId} transition={reduced ? {duration:0} : {type:"spring", stiffness:380, damping:38}} />}<item.icon className="relative z-10 h-5 w-5 shrink-0" />{!collapsed && <span className="relative z-10 truncate">{item.label}</span>}</>}
                 </NavLink>
               </li>
             ))}
@@ -126,6 +129,7 @@ function UserMenu({ collapsed }: { collapsed?: boolean }) {
 
 export function AppLayout() {
   const [collapsed, setCollapsed] = React.useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const location = useLocation();
   const contentRef = React.useRef<HTMLDivElement>(null);
   // Animate content only outside the original matrix reading/reveal routes.
@@ -185,7 +189,7 @@ export function AppLayout() {
         {/* Topbar */}
         <header className="mm-topbar sticky top-0 z-40 flex h-16 items-center justify-between border-b border-line bg-obsidian/90 px-4 backdrop-blur lg:px-6">
           <div className="flex items-center gap-3">
-            <Sheet>
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
                 <button
                   type="button"
@@ -203,7 +207,7 @@ export function AppLayout() {
                   </SheetTitle>
                 </SheetHeader>
                 <div className="mt-6">
-                  <NavList />
+                  <NavList onNavigate={() => setMobileMenuOpen(false)} />
                 </div>
               </SheetContent>
             </Sheet>
@@ -212,9 +216,7 @@ export function AppLayout() {
             </NavLink>
           </div>
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" aria-label="Notificações" disabled title="Notificações (opt-in)">
-              <Bell className="h-5 w-5" />
-            </Button>
+            <Dialog><DialogTrigger asChild><Button variant="ghost" size="icon" aria-label="Notificações"><Bell className="h-5 w-5" /></Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>Notificações</DialogTitle><DialogDescription>Seu espaço de novidades.</DialogDescription></DialogHeader><div className="mm-notification-empty"><Bell className="mx-auto h-7 w-7 text-gold" /><p className="t-card mt-3 text-ivory">Notificações em preparação</p><p className="t-caption mt-2 text-lavender">Este recurso ainda não está ativo.</p></div></DialogContent></Dialog>
             <NavLink
               to="/app/perfil"
               aria-label="Perfil"
