@@ -56,6 +56,36 @@ async function findSources(q: string): Promise<Source[]> {
   return sources.slice(0, 6);
 }
 
+/** Monta prompt + fontes publicadas a partir de um snapshot de matriz (pessoal ou conjunta). */
+async function matrixContext(mtx: {
+  positions?: Record<string, number>;
+  karmicKey?: number[];
+  purposes?: { personal?: number; social?: number; universal?: number };
+}, label: string) {
+  const pos = mtx.positions ?? {};
+  const keys = ['E', 'A', 'B', 'D', 'J', 'S', 'SEX', 'K', 'AMOR', 'DINHEIRO'];
+  const lines = keys.filter((k) => pos[k]).map((k) => `Casa ${k}: arcano ${pos[k]}`);
+  const prompt = `Posições da ${label}:\n${lines.join('\n')}\n` +
+    `Chave kármica: ${(mtx.karmicKey ?? []).join('-')}\n` +
+    `Propósitos: pessoal ${mtx.purposes?.personal}, social ${mtx.purposes?.social}, universal ${mtx.purposes?.universal}`;
+  const sources: Source[] = [];
+  const fichas = await rest(
+    `/house_interpretations?status=eq.published&locale=eq.pt-BR&select=house_code,arcana_id,title,summary,body` +
+    `&or=(${keys.filter((k) => pos[k]).map((k) => `and(house_code.eq.${k},arcana_id.eq.${pos[k]})`).join(',')})`,
+  );
+  for (const f of fichas ?? []) {
+    sources.push({ source: 'house_interpretations', ref: `${f.house_code}×${f.arcana_id}`, title: f.title,
+      excerpt: [f.summary, ...(f.body?.sections ?? []).map((s: { text: string }) => s.text)].filter(Boolean).join('\n').slice(0, 1200) });
+  }
+  const kk = (mtx.karmicKey ?? []).join('-');
+  if (kk) {
+    const kp = (await rest(`/karmic_program_content?code_string=eq.${kk}&status=eq.published&select=code_string,title,body&limit=1`))?.[0];
+    if (kp) sources.push({ source: 'karmic_program_content', ref: kp.code_string, title: kp.title,
+      excerpt: [kp.body?.past_life_narrative, kp.body?.transmutation].filter(Boolean).join('\n').slice(0, 1200) });
+  }
+  return { prompt, sources };
+}
+
 const SYSTEM_PROMPT = `Você é o motor de leitura da plataforma Minha Matriz (autoconhecimento pela Matriz do Destino).
 REGRAS INEGOCIÁVEIS:
 - Responda EXCLUSIVAMENTE com base nas FONTES fornecidas. Se elas não bastarem, diga que a resposta completa ainda não está disponível e aponte a ficha relacionada — nunca invente conteúdo.
@@ -158,28 +188,9 @@ Deno.serve(async (req) => {
         });
         return Response.json({ error: 'NO_MATRIX' }, { status: 400 });
       }
-      const pos = mtx.positions as Record<string, number>;
-      const keys = ['E', 'A', 'B', 'D', 'J', 'S', 'SEX', 'K', 'AMOR', 'DINHEIRO'];
-      const lines = keys.filter((k) => pos[k]).map((k) => `Casa ${k}: arcano ${pos[k]}`);
-      prompt = `Posições da matriz do usuário:\n${lines.join('\n')}\n` +
-        `Chave kármica: ${(mtx.karmicKey ?? []).join('-')}\n` +
-        `Propósitos: pessoal ${mtx.purposes?.personal}, social ${mtx.purposes?.social}, universal ${mtx.purposes?.universal}`;
-      // fichas publicadas das casas-chave
-      const fichas = await rest(
-        `/house_interpretations?status=eq.published&locale=eq.pt-BR&select=house_code,arcana_id,title,summary,body` +
-        `&or=(${keys.map((k) => `and(house_code.eq.${k},arcana_id.eq.${pos[k]})`).join(',')})`,
-      );
-      for (const f of fichas ?? []) {
-        sources.push({ source: 'house_interpretations', ref: `${f.house_code}×${f.arcana_id}`, title: f.title,
-          excerpt: [f.summary, ...(f.body?.sections ?? []).map((s: { text: string }) => s.text)].filter(Boolean).join('\n').slice(0, 1200) });
-      }
-      // programa kármico do usuário
-      const kk = (mtx.karmicKey ?? []).join('-');
-      if (kk) {
-        const kp = (await rest(`/karmic_program_content?code_string=eq.${kk}&status=eq.published&select=code_string,title,body&limit=1`))?.[0];
-        if (kp) sources.push({ source: 'karmic_program_content', ref: kp.code_string, title: kp.title,
-          excerpt: [kp.body?.past_life_narrative, kp.body?.transmutation].filter(Boolean).join('\n').slice(0, 1200) });
-      }
+      const ctx = await matrixContext(mtx, 'matriz do usuário');
+      prompt = ctx.prompt;
+      sources.push(...ctx.sources);
       // Jornada: inclui relatos do diário somente com consentimento explícito
       if (job.kind === 'minha_jornada') {
         const jc = await rest(`/consents?user_id=eq.${job.user_id}&kind=eq.journal_for_ai&select=granted`);
@@ -188,7 +199,29 @@ Deno.serve(async (req) => {
           const relatos = (entries ?? []).map((e: { body: string }) => e.body).join('\n---\n').slice(0, 2000);
           if (relatos) prompt += `\n\nRelatos pessoais (consentidos):\n${relatos}`;
         }
+        // entrevista guiada (respostas enviadas explicitamente pelo usuário)
+        const interview = job.input?.interview as { q?: string; a?: string }[] | undefined;
+        if (Array.isArray(interview) && interview.length > 0) {
+          const qa = interview.filter((i) => i?.a?.trim())
+            .map((i) => `P: ${i.q}\nR: ${i.a}`).join('\n').slice(0, 2000);
+          if (qa) prompt += `\n\nEntrevista guiada (respostas do usuário):\n${qa}`;
+        }
       }
+    } else if (job.kind === 'nossa_essencia' || job.kind === 'nossa_jornada') {
+      const connId = String(job.input?.connection_id ?? '');
+      const conn = (await rest(`/connections?id=eq.${connId}&user_id=eq.${job.user_id}&select=display_name,relation_type,joint_snapshot&limit=1`))?.[0];
+      if (!conn) {
+        await rest(`/ai_jobs?id=eq.${jobId}`, {
+          method: 'PATCH', body: JSON.stringify({ status: 'failed', error: 'NO_CONNECTION' }),
+        });
+        return Response.json({ error: 'NO_CONNECTION' }, { status: 400 });
+      }
+      const ctx = await matrixContext(conn.joint_snapshot, `matriz conjunta do vínculo "${conn.display_name}" (${conn.relation_type})`);
+      prompt = ctx.prompt;
+      sources.push(...ctx.sources);
+      // contexto compartilhado opcional enviado pelo usuário
+      const shared = String(job.input?.shared_context ?? '').slice(0, 2000);
+      if (shared) prompt += `\n\nContexto compartilhado pelo usuário:\n${shared}`;
     } else {
       const found = await findSources(prompt);
       sources.push(...found);

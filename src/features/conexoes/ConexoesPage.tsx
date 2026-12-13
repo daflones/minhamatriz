@@ -286,6 +286,9 @@ export function ConexaoDetailPage() {
         </p>
       </div>
 
+      {/* Leitura conjunta com IA */}
+      <NossaEssenciaPanel connectionId={conn.id} />
+
       <aside className="flex items-start gap-3 rounded-xl border border-gold/25 bg-gold/5 p-4" role="note">
         <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
         <p className="t-caption text-lavender">
@@ -295,5 +298,49 @@ export function ConexaoDetailPage() {
         </p>
       </aside>
     </article>
+  );
+}
+
+function NossaEssenciaPanel({ connectionId }: { connectionId: string }) {
+  const { user } = useAuth();
+  const [reading, setReading] = React.useState<{ text: string; citations: { ref: string; title: string }[] } | null>(null);
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const run = async () => {
+    setBusy(true); setError(null);
+    try {
+      const { generateReading } = await import('@/features/ai/ai-service');
+      const r = await generateReading('nossa_essencia', { connection_id: connectionId });
+      setReading({ text: r.text, citations: r.citations });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Erro ao gerar.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!user) return null;
+  return (
+    <section className="rounded-2xl border border-line bg-plum-deep/60 p-5">
+      <p className="t-eyebrow mb-2 text-gold">Nossa Essência</p>
+      {reading ? (
+        <p className="t-body whitespace-pre-wrap text-ivory">{reading.text}</p>
+      ) : (
+        <p className="t-caption text-lavender">
+          Leitura com IA da matriz conjunta — fundamentada nas fichas publicadas
+          e com citação das fontes. Consome cota mensal do seu plano.
+        </p>
+      )}
+      {error && <p className="t-caption mt-2 text-destructive">{error}</p>}
+      <Button className="mt-4" variant="outline" size="sm" onClick={run} disabled={busy}>
+        {busy ? 'Gerando…' : reading ? 'Gerar novamente' : 'Gerar leitura do vínculo'}
+      </Button>
+      {reading && reading.citations.length > 0 && (
+        <p className="t-caption mt-3 text-lavender/70">
+          Fontes: {reading.citations.map((c) => c.ref).join(' · ')}
+        </p>
+      )}
+    </section>
   );
 }

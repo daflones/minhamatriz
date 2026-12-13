@@ -134,3 +134,62 @@ export function useSetKarmicStatus() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['cms'] }),
   });
 }
+
+/* ---------- Tabelas editoriais genéricas (arcanos, ciclos, práticas) ---------- */
+
+export type GenericTable = 'arcana_representations' | 'cycle_interpretations' | 'practices';
+
+export interface GenericRow {
+  id: string;
+  status: EditorialStatus;
+  title: string;
+  body: Record<string, unknown>;
+  published_at: string | null;
+  created_at: string;
+  [key: string]: unknown;
+}
+
+export function useEditorialRows(table: GenericTable) {
+  return useQuery({
+    queryKey: ['cms', table],
+    queryFn: async (): Promise<GenericRow[]> => {
+      if (!supabase) return [];
+      const { data, error } = await supabase.from(table).select('*').order('created_at');
+      if (error) throw new Error(error.message);
+      return data as GenericRow[];
+    },
+  });
+}
+
+export function useSetRowStatus(table: GenericTable) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: EditorialStatus }) => {
+      if (!supabase) throw new Error('Backend não configurado.');
+      const { error } = await supabase.from(table)
+        .update({ status, published_at: status === 'published' ? new Date().toISOString() : null })
+        .eq('id', id);
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['cms'] }),
+  });
+}
+
+export function useSaveRow(table: GenericTable) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (row: Record<string, unknown> & { id?: string }) => {
+      if (!supabase) throw new Error('Backend não configurado.');
+      const { id, ...payload } = row;
+      if (id) {
+        const { error } = await supabase.from(table).update(payload).eq('id', id);
+        if (error) throw new Error(error.message);
+        return id;
+      }
+      const { data, error } = await supabase.from(table).insert(payload).select('id').single();
+      if (error) throw new Error(error.message);
+      return data.id as string;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['cms'] }),
+  });
+}

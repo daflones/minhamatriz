@@ -86,8 +86,16 @@ export async function askOracle(question: string): Promise<AiJobResult> {
   return provider.generate({ kind: 'oraculo', context: {}, question }, sources);
 }
 
-/** Leituras geradas (Essência/Jornada) — mesma fila e regras do Oráculo. */
-export async function generateReading(kind: 'minha_essencia' | 'minha_jornada'): Promise<AiJobResult> {
+export type ReadingKind = 'minha_essencia' | 'minha_jornada' | 'nossa_essencia' | 'nossa_jornada';
+
+export interface ReadingInput {
+  connection_id?: string;
+  shared_context?: string;
+  interview?: { q: string; a: string }[];
+}
+
+/** Leituras geradas (Essência/Jornada, pessoais ou de vínculo) — mesma fila e regras do Oráculo. */
+export async function generateReading(kind: ReadingKind, input: ReadingInput = {}): Promise<AiJobResult> {
   if (!supabase) throw new Error('Backend não configurado.');
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
@@ -98,7 +106,7 @@ export async function generateReading(kind: 'minha_essencia' | 'minha_jornada'):
     return { text: 'Ative "Leituras com IA" em Perfil → Privacidade para gerar sua leitura.', citations: [], tokensIn: 0, tokensOut: 0, provider: 'consent-gate', model: '-' };
   }
   const { data: job, error } = await supabase.from('ai_jobs').insert({
-    user_id: user.id, kind, status: 'queued', provider: 'openai', input: {},
+    user_id: user.id, kind, status: 'queued', provider: 'openai', input,
   }).select('id').single();
   if (error) throw new Error(error.message);
   const { error: fnErr } = await supabase.functions.invoke('ai-worker', { body: { jobId: job.id } });
@@ -107,6 +115,7 @@ export async function generateReading(kind: 'minha_essencia' | 'minha_jornada'):
     throw new Error(
       failed?.error === 'QUOTA_EXCEEDED' ? 'Cota mensal esgotada — veja os planos.'
       : failed?.error === 'NO_MATRIX' ? 'Calcule e salve sua matriz primeiro.'
+      : failed?.error === 'NO_CONNECTION' ? 'Conexão não encontrada — salve o vínculo primeiro.'
       : failed?.error ?? fnErr.message,
     );
   }

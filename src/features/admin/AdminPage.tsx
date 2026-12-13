@@ -6,7 +6,8 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 import {
   useMyRole, useHouseFichas, useSaveFicha, useSetFichaStatus,
   useKarmicContent, useSetKarmicStatus,
-  type HouseFicha, type EditorialStatus,
+  useEditorialRows, useSetRowStatus, useSaveRow,
+  type HouseFicha, type EditorialStatus, type GenericTable, type GenericRow,
 } from './editorial-service';
 import { Button } from '@/components/ui/button';
 import { Badge, ErrorState, Skeleton } from '@/components/ui/feedback';
@@ -25,7 +26,7 @@ const STATUS_VARIANT: Record<EditorialStatus, 'muted' | 'gold'> = {
 export function AdminPage() {
   const { user, loading } = useAuth();
   const role = useMyRole();
-  const [tab, setTab] = React.useState<'coverage' | 'karmic'>('coverage');
+  const [tab, setTab] = React.useState<'coverage' | 'karmic' | 'arcana' | 'cycles' | 'practices'>('coverage');
 
   if (!isSupabaseConfigured) {
     return <Notice title="Painel editorial" text="Backend não configurado — defina as variáveis do Supabase para usar o CMS." />;
@@ -46,7 +47,7 @@ export function AdminPage() {
           <h1 className="t-h1 mt-2 text-ivory">Biblioteca editorial</h1>
         </div>
         <div className="flex gap-2" role="tablist" aria-label="Seções do CMS">
-          {([['coverage', 'Fichas casa × arcano'], ['karmic', 'Programas kármicos']] as const).map(([k, l]) => (
+          {([['coverage', 'Fichas casa × arcano'], ['karmic', 'Programas kármicos'], ['arcana', 'Arcanos'], ['cycles', 'Ciclos'], ['practices', 'Práticas']] as const).map(([k, l]) => (
             <button
               key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
               className={`rounded-full border px-4 py-1.5 text-[0.78rem] transition-colors ${tab === k ? 'border-gold bg-gold/15 text-gold' : 'border-line text-lavender hover:border-line-strong'}`}
@@ -54,7 +55,11 @@ export function AdminPage() {
           ))}
         </div>
       </header>
-      {tab === 'coverage' ? <CoveragePanel /> : <KarmicPanel />}
+      {tab === 'coverage' && <CoveragePanel />}
+      {tab === 'karmic' && <KarmicPanel />}
+      {tab === 'arcana' && <GenericPanel table="arcana_representations" subtitle={(r) => `${arcanaRoman(r.arcana_id as number)} · ${r.representation} · ${r.collection_year}`} />}
+      {tab === 'cycles' && <GenericPanel table="cycle_interpretations" subtitle={(r) => `cap. ${r.chapter_index} · carta ${r.card_index} · ${arcanaRoman(r.arcana_id as number)}`} />}
+      {tab === 'practices' && <GenericPanel table="practices" subtitle={(r) => `${r.kind}${r.arcana_id ? ` · ${arcanaRoman(r.arcana_id as number)}` : ''}`} />}
     </div>
   );
 }
@@ -255,5 +260,144 @@ function KarmicPanel() {
         </li>
       ))}
     </ul>
+  );
+}
+
+/* -------- Tabelas genéricas: arcanos, ciclos, práticas -------- */
+
+const FIELD_DEFS: Record<GenericTable, { key: string; label: string; kind: 'number' | 'select'; options?: string[]; required?: boolean }[]> = {
+  arcana_representations: [
+    { key: 'arcana_id', label: 'Arcano (1–22)', kind: 'number', required: true },
+    { key: 'representation', label: 'Representação', kind: 'select', options: ['mitologia', 'cosmovisao', 'indigena', 'natureza'], required: true },
+    { key: 'collection_year', label: 'Ano da coleção', kind: 'number', required: true },
+  ],
+  cycle_interpretations: [
+    { key: 'chapter_index', label: 'Capítulo (1–16)', kind: 'number', required: true },
+    { key: 'card_index', label: 'Carta (1–5)', kind: 'number', required: true },
+    { key: 'arcana_id', label: 'Arcano (1–22)', kind: 'number', required: true },
+  ],
+  practices: [
+    { key: 'kind', label: 'Tipo', kind: 'select', options: ['meditacao', 'mantra', 'afirmacao', 'conexao_arquetipica', 'ritual', 'respiracao'], required: true },
+    { key: 'arcana_id', label: 'Arcano (opcional)', kind: 'number' },
+  ],
+};
+
+function GenericPanel({ table, subtitle }: { table: GenericTable; subtitle: (r: GenericRow) => string }) {
+  const list = useEditorialRows(table);
+  const setStatus = useSetRowStatus(table);
+  const [editing, setEditing] = React.useState<GenericRow | 'new' | null>(null);
+
+  if (list.isLoading) return <Skeleton className="h-64" />;
+  if (list.isError) return <ErrorState onRetry={() => list.refetch()} />;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Button className="self-start" variant="outline" size="sm" onClick={() => setEditing('new')}>
+        <Plus className="h-4 w-4" /> Nova ficha
+      </Button>
+      {list.data!.length === 0 && (
+        <p className="t-caption text-lavender">Nenhuma ficha nesta coleção — o conteúdo chegará pelo importador editorial.</p>
+      )}
+      <ul className="divide-y divide-line rounded-2xl border border-line bg-plum-deep/40">
+        {list.data!.map((r) => (
+          <li key={r.id} className="flex items-center gap-4 p-4">
+            <div className="min-w-0 flex-1">
+              <p className="t-ui text-ivory">{r.title}</p>
+              <p className="t-caption text-lavender">{subtitle(r)}</p>
+            </div>
+            <Badge variant={STATUS_VARIANT[r.status]}>{STATUS_LABEL[r.status]}</Badge>
+            <Button size="sm" variant="ghost" onClick={() => setEditing(r)}>Editar</Button>
+            {r.status === 'published' ? (
+              <Button size="sm" variant="outline" onClick={() => setStatus.mutateAsync({ id: r.id, status: 'draft' }).then(() => toast.success('Despublicado.'))}>
+                Despublicar
+              </Button>
+            ) : (
+              <Button size="sm" onClick={() => setStatus.mutateAsync({ id: r.id, status: 'published' }).then(() => toast.success('Publicado.'))}>
+                Publicar
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {editing && <GenericEditor table={table} row={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
+    </div>
+  );
+}
+
+function GenericEditor({ table, row, onClose }: { table: GenericTable; row: GenericRow | null; onClose: () => void }) {
+  const save = useSaveRow(table);
+  const setStatus = useSetRowStatus(table);
+  const [title, setTitle] = React.useState(row?.title ?? '');
+  const [bodyText, setBodyText] = React.useState(() => JSON.stringify(row?.body ?? { text: '' }, null, 2));
+  const [fields, setFields] = React.useState<Record<string, string>>(() =>
+    Object.fromEntries(FIELD_DEFS[table].map((f) => [f.key, String(row?.[f.key] ?? '')])),
+  );
+
+  const submit = async (status: EditorialStatus) => {
+    let body: Record<string, unknown>;
+    try { body = JSON.parse(bodyText); } catch { toast.error('JSON do corpo inválido.'); return; }
+    const payload: Record<string, unknown> = { title, body, locale: 'pt-BR', status };
+    for (const f of FIELD_DEFS[table]) {
+      const v = fields[f.key]?.trim();
+      if (!v) {
+        if (f.required) { toast.error(`Campo obrigatório: ${f.label}`); return; }
+        continue;
+      }
+      payload[f.key] = f.kind === 'number' ? Number(v) : v;
+    }
+    try {
+      const id = await save.mutateAsync({ id: row?.id, ...payload });
+      if (status === 'published') await setStatus.mutateAsync({ id, status });
+      toast.success(`Ficha ${STATUS_LABEL[status]} salva.`);
+      onClose();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Erro ao salvar.');
+    }
+  };
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
+        <DialogHeader><DialogTitle>{row ? 'Editar ficha' : 'Nova ficha'}</DialogTitle></DialogHeader>
+        {row && <Badge variant={STATUS_VARIANT[row.status]} className="self-start">{STATUS_LABEL[row.status]}</Badge>}
+        <div className="mt-3 flex flex-col gap-4">
+          <div className="grid gap-3 sm:grid-cols-3">
+            {FIELD_DEFS[table].map((f) => (
+              <label key={f.key} className="flex flex-col gap-1.5">
+                <span className="t-caption text-lavender">{f.label}</span>
+                {f.kind === 'select' ? (
+                  <select value={fields[f.key]} onChange={(e) => setFields({ ...fields, [f.key]: e.target.value })}
+                    className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold">
+                    <option value="">—</option>
+                    {f.options!.map((o) => <option key={o} value={o}>{o}</option>)}
+                  </select>
+                ) : (
+                  <input type="number" value={fields[f.key]} onChange={(e) => setFields({ ...fields, [f.key]: e.target.value })}
+                    className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold" />
+                )}
+              </label>
+            ))}
+          </div>
+          <label className="flex flex-col gap-1.5">
+            <span className="t-caption text-lavender">Título</span>
+            <input value={title} onChange={(e) => setTitle(e.target.value)}
+              className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold" />
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className="t-caption text-lavender">Corpo (JSON — ex.: {"{\"text\": \"…\"}"} ou {"{\"sections\": [...]}"})</span>
+            <textarea value={bodyText} onChange={(e) => setBodyText(e.target.value)} rows={8}
+              className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 font-mono text-[0.8rem] text-ivory focus-visible:outline-2 focus-visible:outline-gold" />
+          </label>
+          <Separator />
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => submit('draft')} disabled={save.isPending} variant="secondary">Salvar rascunho</Button>
+            <Button onClick={() => submit('review')} disabled={save.isPending} variant="outline">Enviar p/ revisão</Button>
+            <Button onClick={() => submit('published')} disabled={save.isPending}>
+              <Plus className="h-4 w-4" /> Publicar
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -509,18 +509,29 @@ export function OnboardingPage() {
 
 /* ---------- Essência / Jornada (níveis IA) ---------- */
 
+const INTERVIEW_QUESTIONS = [
+  'Que fase da vida você sente que está atravessando agora?',
+  'O que você gostaria de compreender melhor sobre si mesma(o)?',
+  'Há algum padrão que se repete nas suas relações ou escolhas?',
+];
+
 function AiReadingPanel({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
   const { user } = useAuth();
   const { result } = useMatrix();
   const [reading, setReading] = React.useState<{ text: string; citations: { ref: string; title: string }[]; provider: string } | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [showInterview, setShowInterview] = React.useState(false);
+  const [answers, setAnswers] = React.useState<string[]>(INTERVIEW_QUESTIONS.map(() => ''));
 
   const run = async () => {
     setBusy(true); setError(null);
     try {
       const { generateReading } = await import('@/features/ai/ai-service');
-      const r = await generateReading(kind);
+      const interview = kind === 'minha_jornada'
+        ? INTERVIEW_QUESTIONS.map((q, i) => ({ q, a: answers[i] })).filter((i) => i.a.trim())
+        : undefined;
+      const r = await generateReading(kind, interview?.length ? { interview } : {});
       setReading({ text: r.text, citations: r.citations, provider: r.provider });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Erro ao gerar.');
@@ -545,6 +556,36 @@ function AiReadingPanel({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) 
           {reading.citations.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2">
               {reading.citations.map((c) => <Badge key={c.ref} variant="muted">{c.ref} · {c.title}</Badge>)}
+            </div>
+          )}
+        </div>
+      )}
+      {kind === 'minha_jornada' && user && (
+        <div className="mt-5">
+          <button
+            type="button"
+            onClick={() => setShowInterview((v) => !v)}
+            className="t-caption text-gold underline-offset-2 hover:underline"
+          >
+            {showInterview ? 'Ocultar entrevista guiada' : 'Responder entrevista guiada (opcional, aprofunda a leitura)'}
+          </button>
+          {showInterview && (
+            <div className="mt-3 flex flex-col gap-3">
+              {INTERVIEW_QUESTIONS.map((q, i) => (
+                <div key={q} className="flex flex-col gap-1.5">
+                  <label htmlFor={`iv-${i}`} className="t-caption text-lavender">{q}</label>
+                  <textarea
+                    id={`iv-${i}`}
+                    value={answers[i]}
+                    onChange={(e) => setAnswers((a) => a.map((v, j) => (j === i ? e.target.value : v)))}
+                    rows={2}
+                    className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold"
+                  />
+                </div>
+              ))}
+              <p className="t-caption text-lavender/70">
+                Suas respostas entram apenas nesta leitura — não ficam salvas nem treinam modelos.
+              </p>
             </div>
           )}
         </div>
