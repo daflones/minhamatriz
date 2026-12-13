@@ -12,8 +12,9 @@ import { DashboardPage } from '@/features/app/DashboardPage';
 import { LoginPage, RegisterPage, ForgotPasswordPage, AuthCallbackPage } from '@/features/auth/AuthPages';
 import {
   ArquetiposPage, ArcanoDetailPage, TemploPage, DiarioPage, OraculoPage,
-  PlanosPage, PerfilPage, OnboardingPage, AdminPage, EssenciaPage, JornadaPage,
+  PlanosPage, PerfilPage, OnboardingPage, EssenciaPage, JornadaPage,
 } from '@/features/modules/ModulePages';
+import { AdminPage } from '@/features/admin/AdminPage';
 import { NotFoundPage } from '@/features/modules/NotFoundPage';
 
 export const router = createBrowserRouter([

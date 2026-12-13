@@ -330,37 +330,6 @@ export function OnboardingPage() {
   );
 }
 
-/* ---------- Admin shell ---------- */
-
-export function AdminPage() {
-  const sections = [
-    ['Biblioteca editorial', 'Fichas por casa × arcano, programas kármicos, ciclos — importação dry-run/idempotente e cobertura.'],
-    ['Planos e entitlements', 'Catálogo de planos, cotas de IA, checkout sandbox.'],
-    ['Integrações', 'Resend, Sentry, PostHog — configurações com estado honesto.'],
-    ['Observabilidade', 'Eventos, jobs de IA, auditoria de tokens.'],
-  ];
-  return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <p className="t-eyebrow text-gold">Administração</p>
-        <h1 className="t-h1 mt-2 text-ivory">Painel editorial e operacional</h1>
-      </header>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {sections.map(([t, d]) => (
-          <div key={t} className="rounded-xl border border-line bg-plum-deep/60 p-5">
-            <h3 className="t-card text-ivory">{t}</h3>
-            <p className="t-caption mt-2 text-lavender">{d}</p>
-            <Badge variant="muted" className="mt-3">Requer backend</Badge>
-          </div>
-        ))}
-      </div>
-      <p className="t-caption text-lavender/70">
-        O acesso administrativo é protegido por RLS no Supabase; o shell já define a arquitetura.
-      </p>
-    </div>
-  );
-}
-
 /* ---------- Essência / Jornada (níveis IA) ---------- */
 
 export function EssenciaPage() {

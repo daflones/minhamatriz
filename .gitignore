@@ -43,3 +43,4 @@ test-results/
 
 # Spec package (material normativo de entrada, não é fonte do projeto)
 Minha-Matriz-Devin-Final-v1.2/
+supabase/.dev-*
