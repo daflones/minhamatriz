@@ -1,11 +1,13 @@
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
 import { BrandAtmosphere } from '@/components/brand/BrandAtmosphere';
 import { LogoWordmark } from '@/components/brand/LogoWordmark';
 import { Button } from '@/components/ui/button';
 import { CelestialBackground } from '@/components/geometria';
+import { GalaxyBackground } from '@/components/ui/galaxy-background';
 
 export function PublicLayout() {
+  const { pathname } = useLocation();
   return (
     <div className="mm-public-shell flex min-h-screen flex-col">
       <a href="#conteudo" className="skip-link">Ir para o conteúdo</a>
@@ -38,7 +40,8 @@ export function PublicLayout() {
       </header>
       <main id="conteudo" className="relative isolate min-w-0 flex-1">
         <div className="mm-atmosphere pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-          <CelestialBackground intensity={0.5} speed={0.6} />
+          <CelestialBackground variant="minimal" intensity={0.5} speed={0.6} />
+          <GalaxyBackground routeKey={pathname} quiet={pathname === "/calcular"} intensity={pathname === "/" ? .9 : .48} />
           <BrandAtmosphere />
         </div>
         <Outlet />

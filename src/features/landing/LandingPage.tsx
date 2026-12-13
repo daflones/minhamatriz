@@ -40,7 +40,7 @@ export function LandingPage() {
   const demo = useMemo(() => computeNatalMatrix(parseBirthDate(DEMO_BIRTH)), []);
 
   return (
-    <div className="overflow-hidden">
+    <div className="mm-landing overflow-hidden">
       {/* 1 — Hero */}
       <Section className="grid min-w-0 items-center gap-8 lg:min-h-[min(44rem,85vh)] lg:grid-cols-[1fr_1fr] lg:gap-16">
         <Reveal>
@@ -49,7 +49,7 @@ export function LandingPage() {
             Existe mais <em className="editorial-accent">em você.</em>
           </h1>
           <p className="t-lead mt-6 max-w-xl text-lavender">
-            Sua data de nascimento é o início de uma jornada interior. Explore o simbolismo dos seus talentos, propósitos, conexões e ciclos. Descubra novas maneiras de olhar para si.
+            Sua data de nascimento é o início de uma jornada interior. Conheça o simbolismo de suas energias, talentos, propósitos, conexões e ciclos.
           </p>
           <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap">
             <Button size="lg" asChild>
@@ -90,15 +90,19 @@ export function LandingPage() {
         </Reveal>
       </Section>
 
+      <div className="mm-landing-strip flex flex-wrap items-center justify-center gap-x-10 gap-y-3 px-4 py-5 text-center">
+        {["Descobrir", "Compreender", "Integrar"].map((word) => <span key={word} className="t-eyebrow text-gold"><span aria-hidden="true" className="mr-2">✧</span>{word}</span>)}
+      </div>
+
       {/* 2 — Diagrama demonstrativo interativo */}
-      <Section>
+      <Section id="matriz">
         <Reveal>
           <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
             <div>
               <p className="t-eyebrow text-gold">Mapa demonstrativo</p>
-              <h2 className="t-h2 mt-3 text-ivory">Um mapa vivo da <em className="editorial-accent">sua essência.</em></h2>
+              <h2 className="t-h2 mt-3 text-ivory">Uma data. Um universo de <em className="editorial-accent">significados.</em></h2>
               <p className="t-body mt-4 text-lavender">
-                Cada número ocupa um lugar e carrega um significado. Sua matriz reúne 32 posições que convidam a explorar diferentes dimensões da vida. Conheça o exemplo abaixo, calculado para 06/10/1987.
+                Inspirada na numerologia e nos 22 Arcanos, a Matriz do Destino é um mapa simbólico de diferentes dimensões da sua vida. Explore este exemplo, calculado para 06/10/1987.
               </p>
               <ul className="mt-6 space-y-3">
                 {[
@@ -118,7 +122,7 @@ export function LandingPage() {
                 <Link to="/calcular">Calcular a minha<ChevronRight className="h-4 w-4" /></Link>
               </Button>
             </div>
-            <div className="rounded-2xl border border-gold/20 bg-[radial-gradient(ellipse_at_top,#49354f44,transparent_70%)] p-3 sm:p-6">
+            <div className="mm-map-panel rounded-2xl border p-3 sm:p-6">
               <MatrixDiagram positions={demo.positions} wheelIntervals={demo.wheelIntervals} reveal />
               <p className="t-caption mt-2 text-center text-lavender/70">Exemplo — não é a sua matriz.</p>
             </div>
@@ -130,8 +134,8 @@ export function LandingPage() {
       <Section id="como-funciona">
         <Reveal>
           <p className="t-eyebrow text-gold">O que você descobre</p>
-          <h2 className="t-h2 mt-3 text-ivory">Um universo de <em className="editorial-accent">descobertas.</em></h2>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <h2 className="t-h2 mt-3 text-ivory">O universo que <em className="editorial-accent">habita em você.</em></h2>
+          <div className="mt-10 grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
               ['Essência e personalidade', 'Explore sua forma de ser, de se expressar e de se perceber.'],
               ['Talentos e vocação', 'Dons naturais, habilidades e potenciais profissionais.'],
@@ -140,7 +144,8 @@ export function LandingPage() {
               ['Ancestralidade', 'Tarefas, presentes e padrões das linhagens.'],
               ['Ciclos da vida', '16 capítulos de cinco energias, dos 0 aos 80 anos.'],
             ].map(([t, d], i) => (
-              <div key={t} className="relative overflow-hidden rounded-2xl border border-gold/15 bg-[linear-gradient(145deg,#49354f55,#191521)] p-6 transition-colors hover:border-gold/40">
+              <div key={t} className={`mm-galaxy-panel relative flex flex-col justify-end overflow-hidden rounded-2xl p-6 ${i === 0 ? "min-h-[18rem] lg:row-span-2" : "min-h-[10rem]"}`}>
+                {i === 0 && <div className="mb-5 flex justify-center" aria-hidden="true"><EssenceOrb size={144} speed={0.65} /></div>}
                 <span className="t-eyebrow mb-5 block text-gold">0{i+1} <span className="ml-2 text-lavender">✧</span></span>
                 <h3 className="t-card text-ivory">{t}</h3>
                 <p className="t-body mt-2 text-lavender">{d}</p>
@@ -154,14 +159,14 @@ export function LandingPage() {
       <Section>
         <Reveal>
           <p className="t-eyebrow text-gold">Três níveis de leitura</p>
-          <h2 className="t-h2 mt-3 text-ivory">Do mapa à <em className="editorial-accent">sua história.</em></h2>
+          <h2 className="t-h2 mt-3 text-ivory">O mapa é apenas <em className="editorial-accent">o começo.</em></h2>
           <div className="mt-10 grid gap-4 lg:grid-cols-3">
             {[
               ['Minha Matriz Completa', 'Explore o significado de suas energias, talentos, propósitos, canais e ciclos em uma leitura completa.', '01 · Descobrir'],
               ['Minha Essência', 'Tudo em você está conectado. Explore como suas energias se relacionam e os significados que surgem dessa integração.', '02 · Compreender'],
               ['Minha Jornada', 'Nenhuma história é igual à sua. Conecte as energias da sua matriz às experiências que você escolher compartilhar.', '03 · Integrar'],
             ].map(([t, d, tag]) => (
-              <div key={t} className="relative flex flex-col overflow-hidden rounded-t-[4rem] rounded-b-2xl border border-gold/20 bg-[linear-gradient(155deg,#49354f66,#191521)] p-7 pt-10">
+              <div key={t} className="mm-galaxy-panel relative flex flex-col items-center overflow-hidden rounded-t-[6rem] rounded-b-2xl p-7 pt-12 text-center">
                 <div className="mb-5 flex justify-center" aria-hidden="true">{tag.startsWith("01") ? <EssenceOrb size={108} variant="mini" /> : tag.startsWith("02") ? <EssenceOrb size={108} /> : <MemoryPortal size={108} variant="depth" />}</div>
                 <p className="t-eyebrow text-[0.65rem] text-gold">{tag}</p>
                 <h3 className="t-card mt-2 text-ivory">{t}</h3>
@@ -172,13 +177,14 @@ export function LandingPage() {
         </Reveal>
       </Section>
 
+      <div className="mm-landing-divider mx-auto max-w-[76rem]" aria-hidden="true" />
       {/* 5+6 — Memórias + Roda */}
-      <Section>
+      <Section id="experiencias">
         <div className="grid gap-10 lg:grid-cols-2">
           <Reveal>
             <div className="mb-4 flex justify-center rounded-2xl border border-gold/15 bg-plum-deep/20" aria-hidden="true"><MemoryPortal size={168} variant="depth" /></div>
             <p className="t-eyebrow text-gold">Memórias da Alma</p>
-            <h2 className="t-h2 mt-3 text-ivory">A bagagem que <em className="editorial-accent">você carrega.</em></h2>
+            <h2 className="t-h2 mt-3 text-ivory">Histórias que <em className="editorial-accent">atravessam o tempo.</em></h2>
             <p className="t-body mt-4 text-lavender">
               Três energias compõem a chave kármica da sua matriz. Explore narrativas arquetípicas sobre memórias, aprendizados e possibilidades de integração.
             </p>
@@ -186,7 +192,7 @@ export function LandingPage() {
           <Reveal>
             <div className="mb-4 flex justify-center rounded-2xl border border-gold/15 bg-plum-deep/20" aria-hidden="true"><CycleOrbit size={168} /></div>
             <p className="t-eyebrow text-gold">Roda da Vida</p>
-            <h2 className="t-h2 mt-3 text-ivory">Dezesseis capítulos de <em className="editorial-accent">cinco energias.</em></h2>
+            <h2 className="t-h2 mt-3 text-ivory">Cada ciclo, <em className="editorial-accent">uma descoberta.</em></h2>
             <p className="t-body mt-4 text-lavender">
               A cada cinco anos, uma mesa de energias orienta reflexões sobre passado,
               presente e preparação para o futuro — sem previsão de eventos.
@@ -206,29 +212,32 @@ export function LandingPage() {
           <Reveal>
             <div className="mb-4 flex min-h-[10.5rem] items-center justify-center overflow-hidden rounded-2xl border border-gold/15 bg-plum-deep/20" aria-hidden="true"><SoulConnection size={220} state="united" /></div>
             <p className="t-eyebrow text-gold">Conexão de Almas</p>
-            <h2 className="t-h2 mt-3 text-ivory">O que <em className="editorial-accent">une vocês.</em></h2>
+            <h2 className="t-h2 mt-3 text-ivory">Entre bilhões de pessoas, <em className="editorial-accent">nossos caminhos se cruzaram.</em></h2>
             <p className="t-body mt-4 text-lavender">
-              Duas histórias, uma energia compartilhada. Explore o simbolismo dos encontros amorosos, familiares e de amizade. Conexão de Almas é uma leitura adicional por vínculo, prevista exclusivamente para quem adquire uma leitura individual paga.
+              Duas histórias, uma energia compartilhada. Explore o simbolismo dos encontros amorosos, familiares e de amizade. Conexão de Almas é uma leitura adicional por vínculo, exclusiva para quem adquire uma leitura individual paga.
             </p>
           </Reveal>
           <Reveal>
             <div className="mb-4 flex justify-center rounded-2xl border border-gold/15 bg-plum-deep/20" aria-hidden="true"><OraclePresence size={168} /></div>
-            <p className="t-eyebrow text-gold">Templo Interior e Oráculo</p>
-            <h2 className="t-h2 mt-3 text-ivory">Práticas para <em className="editorial-accent">integrar.</em></h2>
+            <p className="t-eyebrow text-gold">Seu Oráculo</p>
+            <h2 className="t-h2 mt-3 text-ivory">Um espaço para <em className="editorial-accent">suas perguntas.</em></h2>
             <p className="t-body mt-4 text-lavender">
-              Um espaço para integrar suas descobertas. A proposta reúne meditações,
-              mantras, afirmações, os 22 perfis universais das energias — quatro
-              manifestações artísticas por energia, 1750 e 2026 — e seu Oráculo
-              para acompanhar reflexões ao longo da jornada.
+              Explore novos significados na sua Matriz, reflita sobre suas experiências e encontre novas perspectivas para sua jornada.
             </p>
           </Reveal>
         </div>
       </Section>
 
+      <Section>
+        <div className="grid gap-8 lg:grid-cols-2">
+          <Reveal><div className="mm-galaxy-panel h-full rounded-2xl p-7"><div className="mb-5 flex justify-center" aria-hidden="true"><EssenceOrb size={140} speed={0.55} /></div><p className="t-eyebrow text-gold">Conexão Arquetípica</p><h2 className="t-h2 mt-3 text-ivory">As 22 faces <em className="editorial-accent">da alma.</em></h2><p className="t-body mt-4 text-lavender">Uma biblioteca de 22 perfis universais das energias — quatro manifestações artísticas por energia, 1750 e 2026 — para explorar expressões de luz, sombra e potencial.</p></div></Reveal>
+          <Reveal><div className="mm-galaxy-panel h-full rounded-2xl p-7"><div className="mb-5 flex justify-center" aria-hidden="true"><MemoryPortal size={140} variant="depth" speed={0.55} /></div><p className="t-eyebrow text-gold">Templo Interior</p><h2 className="t-h2 mt-3 text-ivory">O caminho <em className="editorial-accent">de volta a si.</em></h2><p className="t-body mt-4 text-lavender">Um espaço de presença e integração, com práticas contemplativas, meditações, mantras e afirmações.</p></div></Reveal>
+        </div>
+      </Section>
       {/* 9 — Planos */}
       <Section id="planos">
         <Reveal>
-          <div className="rounded-2xl border border-line bg-plum-deep/60 p-8 text-center">
+          <div className="mm-galaxy-panel rounded-2xl p-8 text-center">
             <p className="t-eyebrow text-gold">Planos</p>
             <h2 className="t-h2 mt-3 text-ivory">Comece <em className="editorial-accent">gratuitamente.</em></h2>
             <p className="t-body mx-auto mt-4 max-w-2xl text-lavender">

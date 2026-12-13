@@ -10,6 +10,7 @@ import { LogoSymbol } from '@/components/brand/LogoSymbol';
 import { BrandAtmosphere } from '@/components/brand/BrandAtmosphere';
 import { LogoWordmark } from '@/components/brand/LogoWordmark';
 import { CelestialBackground } from '@/components/geometria';
+import { GalaxyBackground } from '@/components/ui/galaxy-background';
 import { useAuth } from '@/features/auth/auth-context';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -227,7 +228,8 @@ export function AppLayout() {
         {/* Conteúdo */}
         <main id="conteudo" className="relative isolate min-w-0 flex-1 px-4 pb-24 pt-6 lg:px-8 lg:pb-10">
           <div className="mm-atmosphere pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-            <CelestialBackground intensity={0.6} speed={0.6} />
+            <CelestialBackground variant="minimal" intensity={0.6} speed={0.6} />
+            <GalaxyBackground routeKey={location.pathname} quiet={location.pathname.startsWith("/app/matriz")} intensity={location.pathname.startsWith("/app/matriz") ? .42 : .72} />
             <BrandAtmosphere />
           </div>
           <div ref={contentRef} className="mx-auto w-full min-w-0 max-w-[76rem]">
