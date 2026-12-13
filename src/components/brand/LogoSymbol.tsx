@@ -49,7 +49,9 @@ export function LogoLockup({ className, compact = false }: { className?: string;
       {!compact && (
         <span className="flex flex-col justify-center leading-none">
           <LogoWordmark className="h-[1.3rem] text-ivory" />
-          <span className="t-eyebrow mt-1.5 text-[0.55rem] text-lavender">O universo em você</span>
+          <span className="mt-1.5 text-[0.55rem] font-medium uppercase tracking-[0.38em] text-gold">
+            O universo em você
+          </span>
         </span>
       )}
     </span>

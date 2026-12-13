@@ -13,7 +13,7 @@ export function PublicLayout() {
             <LogoSymbol className="h-9 w-9 text-gold" />
             <span className="hidden flex-col justify-center leading-none sm:flex">
               <LogoWordmark className="h-[1.15rem] text-ivory" />
-              <span className="mt-1.5 text-[0.55rem] font-medium uppercase tracking-[0.15em] text-lavender">
+              <span className="mt-1.5 text-[0.55rem] font-medium uppercase tracking-[0.38em] text-gold">
                 O universo em você
               </span>
             </span>
