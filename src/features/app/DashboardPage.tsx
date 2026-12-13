@@ -11,7 +11,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/feedback';
 import { formatDateBR } from '@/lib/utils';
-import { EssenceOrb, CelestialBackground } from '@/components/geometria';
+import { BrandEmblem } from '@/components/brand/BrandAtmosphere';
 
 /**
  * Meu Universo — hub pessoal com cartões reais que funcionam hoje
@@ -43,10 +43,10 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="mm-editorial-panel relative isolate overflow-hidden rounded-2xl border p-6 sm:p-9">
-        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true"><CelestialBackground intensity={0.7} speed={0.65} /><EssenceOrb size={280} variant="portal" speed={0.8} className="absolute -right-20 -top-12 opacity-35 sm:-right-6 sm:opacity-75" /></div>
+      <header className="mm-editorial-panel mm-dashboard-hero relative isolate overflow-hidden rounded-2xl border p-6 sm:p-9">
+        <div className="min-w-0">
         <p className="t-eyebrow text-gold">Meu Universo</p>
-        <h1 className="t-h1 mt-2 max-w-[75%] break-words text-ivory">
+        <h1 className="t-h1 mt-2 break-words text-ivory">
           {(user?.user_metadata?.display_name as string | undefined) ?? 'Seu universo interior'}
         </h1>
         <p className="t-caption mt-2 text-lavender">
@@ -56,6 +56,8 @@ export function DashboardPage() {
         <Button asChild variant="outline" size="sm" className="relative mt-4">
           <Link to="/app/matriz">Abrir sua matriz</Link>
         </Button>
+        </div>
+        <div className="mm-dashboard-emblem"><BrandEmblem contained /></div>
       </header>
 
       {/* Cartões de essência/personalidade com próprios dados */}
