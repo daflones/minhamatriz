@@ -19,8 +19,15 @@
 - `npx vite build` — ok, com code-splitting de vendors
 - `python validar_metodologia.py` — 73.414 datas, 602 pares, 604 datas 1–9999, 26+35 caudas
 
+## Backend Supabase (provisionado)
+- Projeto `rpljvhrzuvlmynuyjsyj` — migration `0001_init.sql` aplicada via Management API (sem CLI/Docker no ambiente).
+- 14 tabelas criadas, RLS ativo em todas; verificado: `plans` leitura pública OK, `matrices` escrita anônima bloqueada (401).
+- 3 planos seed (`free`/`essencia`/`jornada`); 26 programas kármicos importados como `draft` via `supabase/import-editorial.mjs --apply` (idempotente por chave natural).
+- Credenciais em `.env` (frontend) e `supabase/.env.local` (service, nunca no bundle) — ambas gitignored.
+- Pendente no projeto: habilitar provedor Google no Auth (console), configurar SMTP/e-mail templates e Storage buckets para mídia editorial.
+
 ## Limitações do ambiente
-- **Sem Supabase CLI/Docker**: Auth, DB, Storage e Edge Functions não rodam localmente. Migrações em `supabase/migrations/` prontas para `supabase db push`. O app roda em modo local (cálculo + conexões/diário em storage local).
+- **Sem Supabase CLI/Docker**: Edge Functions e Storage não rodam localmente; aplicamos SQL via Management API.
 - **Browser preview**: automação de screenshots indisponível; UI verificada por smoke tests com Testing Library.
 
 ## Pendências metodológicas (adendo §9)
