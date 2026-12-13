@@ -1,5 +1,5 @@
 // ai-worker — Edge Function (Deno, sem dependências externas)
-// Processa jobs da fila ai_jobs: consentimento → fontes publicadas →
+// Processa jobs da fila ai_jobs: cota do plano → fontes publicadas →
 // OpenAI (se configurada) com prompt restrito à base → job + cota.
 // Regras do mestre: IA nunca calcula matriz; nunca inventa conteúdo
 // editorial; cita as fichas utilizadas; fake só em dev.
@@ -152,14 +152,6 @@ Deno.serve(async (req) => {
     const jobs = await rest(`/ai_jobs?id=eq.${jobId}&select=id,user_id,kind,status,input`);
     const job = jobs?.[0];
     if (!job) return Response.json({ error: 'job not found' }, { status: 404 });
-
-    const consents = await rest(`/consents?user_id=eq.${job.user_id}&kind=eq.ai_reading&select=granted`);
-    if (consents?.[0]?.granted !== true) {
-      await rest(`/ai_jobs?id=eq.${jobId}`, {
-        method: 'PATCH', body: JSON.stringify({ status: 'failed', error: 'CONSENT_REQUIRED' }),
-      });
-      return Response.json({ error: 'CONSENT_REQUIRED' }, { status: 403 });
-    }
 
     // Cota do plano
     const sub = await rest(`/subscriptions?user_id=eq.${job.user_id}&status=eq.active&select=plan_id&limit=1`);

@@ -306,7 +306,6 @@ export function OraculoPage() {
               ))}
             </div>
           )}
-          <p className="t-caption mt-3 text-lavender/60">provedor: {answer.provider}</p>
         </div>
       )}
       {!user && (
@@ -497,7 +496,6 @@ function QuotaPanel() {
 
 const CONSENT_ITEMS = [
   ['analytics', 'Análises de uso', 'Métricas anônimas de navegação para melhorar o produto.'],
-  ['ai_reading', 'Leituras com IA', 'Permitir que a IA cruze sua matriz com a base editorial.'],
   ['sensitive_data', 'Dados sensíveis', 'Guardar relatos pessoais para contextualizar a Jornada.'],
   ['journal_for_ai', 'Diário para a Jornada', 'Permitir que suas anotações do diário entrem nas leituras com IA.'],
   ['marketing', 'Comunicações', 'Novidades e lançamentos por e-mail.'],
@@ -684,7 +682,7 @@ function AiReadingPanel({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) 
         )}
       </div>
       <p className="t-caption mt-3 text-lavender/70">
-        Consome cota mensal do seu plano. Consentimentos em Perfil → Privacidade.
+        Consome cota mensal do seu plano.
       </p>
     </div>
   );

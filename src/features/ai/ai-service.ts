@@ -2,17 +2,10 @@ import { supabase } from '@/lib/supabase';
 import { resolveProvider, type AiJobResult, type AiCitation, type AiJobRequest } from './providers';
 
 /**
- * Serviço de jobs de IA — Oráculo (MVP com FakeProvider).
- * Fluxo real: valida consentimento → consulta base publicada → gera
- * → grava job + cota. Nunca usa dados sensíveis sem 'ai_reading'.
+ * Serviço de jobs de IA — Oráculo e leituras geradas.
+ * Fluxo: consulta base publicada → enfileira job → ai-worker → grava job + cota.
+ * O consentimento 'journal_for_ai' (verificado no worker) protege o diário na Jornada.
  */
-
-async function checkConsent(userId: string, kind: string): Promise<boolean> {
-  if (!supabase) return false;
-  const { data } = await supabase
-    .from('consents').select('granted').eq('user_id', userId).eq('kind', kind).maybeSingle();
-  return data?.granted === true;
-}
 
 async function findSources(question: string): Promise<AiCitation[]> {
   if (!supabase) return [];
@@ -42,13 +35,6 @@ export async function askOracle(question: string): Promise<AiJobResult> {
   if (supabase) {
     const { data: { user } } = await supabase.auth.getUser();
     if (user) {
-      const hasConsent = await checkConsent(user.id, 'ai_reading');
-      if (!hasConsent) {
-        return {
-          text: 'Para usar o Oráculo com IA, ative o consentimento "Leituras com IA" em Perfil → Privacidade.',
-          citations: [], tokensIn: 0, tokensOut: 0, provider: 'consent-gate', model: '-',
-        };
-      }
       // Fluxo server-side: enfileira e invoca ai-worker (OpenAI real com
       // grounding na base publicada + cota por plano)
       const { data: job, error } = await supabase.from('ai_jobs').insert({
@@ -100,10 +86,6 @@ export async function generateReading(kind: ReadingKind, input: ReadingInput = {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
     return { text: 'Entre na sua conta para gerar a leitura personalizada.', citations: [], tokensIn: 0, tokensOut: 0, provider: 'auth-gate', model: '-' };
-  }
-  const hasConsent = await checkConsent(user.id, 'ai_reading');
-  if (!hasConsent) {
-    return { text: 'Ative "Leituras com IA" em Perfil → Privacidade para gerar sua leitura.', citations: [], tokensIn: 0, tokensOut: 0, provider: 'consent-gate', model: '-' };
   }
   const { data: job, error } = await supabase.from('ai_jobs').insert({
     user_id: user.id, kind, status: 'queued', provider: 'openai', input,
