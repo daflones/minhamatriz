@@ -42,19 +42,19 @@ export function DashboardPage() {
   const personality = arcanaById(result.positions.A);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mm-universe flex flex-col gap-6">
       <header className="mm-editorial-panel mm-dashboard-hero relative isolate overflow-hidden rounded-2xl border p-6 sm:p-9">
         <div className="min-w-0">
         <p className="t-eyebrow text-gold">Meu Universo</p>
         <h1 className="t-h1 mt-2 break-words text-ivory">
-          {(user?.user_metadata?.display_name as string | undefined) ?? 'Seu universo interior'}
+          {(user?.user_metadata?.display_name as string | undefined) ?? 'Existe mais em você.'}
         </h1>
         <p className="t-caption mt-2 text-lavender">
           {birthDateIso && `Matriz de ${formatDateBR(birthDateIso)} · `}
-          Sua jornada de autoconhecimento
+          Descobrir · Compreender · Integrar
         </p>
         <Button asChild variant="outline" size="sm" className="relative mt-4">
-          <Link to="/app/matriz">Abrir sua matriz</Link>
+          <Link to="/app/matriz">Continuar minha jornada <ArrowRight className="h-4 w-4" /></Link>
         </Button>
         </div>
         <div className="mm-dashboard-emblem"><BrandEmblem contained /></div>
@@ -66,10 +66,15 @@ export function DashboardPage() {
         <EssenceCard label="Sua personalidade" code="A" value={result.positions.A} name={personality.name} to="/app/matriz/casa/A" />
       </div>
 
+      <section className="mm-universe-invitation mm-editorial-panel rounded-2xl border p-6 sm:p-8">
+        <div className="min-w-0"><p className="t-eyebrow text-gold">Um momento para si</p><h2 className="t-h2 mt-3 text-ivory">O que você deseja compreender hoje?</h2><p className="t-body mt-3 text-lavender">Seu Oráculo é um espaço para perguntas e reflexões.</p></div>
+        <Button asChild variant="outline"><Link to="/app/oraculo">Conversar com meu Oráculo <ArrowRight /></Link></Button>
+      </section>
+
       {/* Próximos passos */}
       <section className="mm-editorial-panel rounded-2xl border p-5">
         <p className="t-eyebrow mb-4 text-gold">Próximos passos</p>
-        <ul className="space-y-3">
+        <ul className="grid gap-2 sm:grid-cols-2">
           <StepItem to="/app/matriz" icon={<Grid3x3 className="h-4 w-4" />} label="Explorar as 32 posições da matriz" />
           <StepItem to="/app/memorias" icon={<ScrollText className="h-4 w-4" />} label={`Descobrir sua bagagem kármica (${result.karmicKey.join('–')})`} />
           <StepItem to="/app/ciclos" icon={<CircleDot className="h-4 w-4" />} label="Abrir a Roda da Vida" />
@@ -96,7 +101,7 @@ function EssenceCard({ label, code, value, name, to }: { label: string; code: st
     <Link to={to} className="mm-editorial-link group rounded-2xl border border-gold/25 bg-gold/5 p-5">
       <p className="t-eyebrow text-gold">{label} · {code}</p>
       <div className="mt-3 flex items-center gap-4">
-        <span className="t-matrix-number flex h-14 w-14 items-center justify-center rounded-full border-2 border-gold text-2xl text-ivory">{value}</span>
+        <span className="t-matrix-number flex shrink-0 h-14 w-14 items-center justify-center rounded-full border-2 border-gold text-2xl text-ivory">{value}</span>
         <div>
           <p className="t-h3 text-ivory">{arcanaRoman(value)} — {name}</p>
           <p className="t-caption mt-1 text-lavender transition-colors group-hover:text-ivory">
@@ -111,10 +116,10 @@ function EssenceCard({ label, code, value, name, to }: { label: string; code: st
 function StepItem({ to, icon, label }: { to: string; icon: React.ReactNode; label: string }) {
   return (
     <li>
-      <Link to={to} className="t-ui flex items-center gap-3 rounded-lg px-3 py-2 text-ivory transition-colors hover:bg-plum/50">
+      <Link to={to} className="mm-universe-step t-ui flex items-center gap-3 rounded-xl px-3 py-3 text-ivory transition-colors hover:bg-plum/50">
         <span className="text-gold">{icon}</span>
         {label}
-        <ArrowRight className="ml-auto h-4 w-4 text-lavender/50" />
+        <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-lavender/50" />
       </Link>
     </li>
   );
