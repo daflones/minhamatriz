@@ -65,7 +65,7 @@ export function LoginPage() {
 
 export function RegisterPage() {
   const { signUp, signInWithGoogle, user } = useAuth();
-  const { result } = useMatrix();
+  const { result, profile } = useMatrix();
   const navigate = useNavigate();
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
@@ -86,7 +86,7 @@ export function RegisterPage() {
     if (password.length < 8) { setError('Use pelo menos 8 caracteres.'); return; }
     setBusy(true);
     setError(null);
-    const { error } = await signUp(email, password);
+    const { error } = await signUp(email, password, profile?.fullName);
     setBusy(false);
     if (error) setError(error); else setConfirmationSent(true);
   };

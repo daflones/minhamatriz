@@ -6,6 +6,14 @@ import type { NatalMatrixResult } from '@domain/index';
  *  — snapshot  methodology_version).
  *  :    UX.
  */
+/** Perfil declarado na calculadora — nome completo + gênero (não altera cálculos). */
+export async function persistProfileInfo(fullName: string, gender: string): Promise<void> {
+  if (!supabase) return;
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+  await supabase.from('profiles').update({ display_name: fullName, gender }).eq('id', user.id);
+}
+
 export async function persistMatrix(birthDateIso: string, result: NatalMatrixResult): Promise<void> {
   if (!supabase) return;
   const { data: { user } } = await supabase.auth.getUser();

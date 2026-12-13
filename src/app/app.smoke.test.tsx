@@ -49,9 +49,12 @@ describe('smoke — rotas renderizam sem erro', () => {
     renderRoute('/calcular');
     const input = document.getElementById('birth-date') as HTMLInputElement;
     fireEvent.change(input, { target: { value: '06101987' } });
+    fireEvent.change(document.getElementById('full-name') as HTMLInputElement, { target: { value: 'Pessoa Teste' } });
+    fireEvent.change(document.getElementById('gender') as HTMLSelectElement, { target: { value: 'feminino' } });
     fireEvent.click(screen.getByRole('button', { name: /revelar minha matriz/i }));
     await waitFor(() => {
       expect(screen.getByText(/Sua essência/i)).toBeInTheDocument();
+      expect(screen.getByText(/Matriz de Pessoa/i)).toBeInTheDocument();
     });
   });
 

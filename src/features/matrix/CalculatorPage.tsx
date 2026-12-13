@@ -3,41 +3,60 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { arcanaById, arcanaRoman, computeNatalMatrix, parseBirthDate, type HouseCode } from '@domain/index';
-import { persistMatrix } from './matrix-persistence';
-import { useMatrix } from './matrix-context';
+import { persistMatrix, persistProfileInfo } from './matrix-persistence';
+import { useMatrix, type GenderOption } from './matrix-context';
 import { useAuth } from '@/features/auth/auth-context';
 import { DateField } from '@/components/domain/DateField';
 import { MatrixDiagram, MatrixHouseList } from '@/components/domain/MatrixDiagram';
 import { HouseDetailPanel } from './HouseDetailPanel';
 import { Button } from '@/components/ui/button';
+import { Input, Label } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { trackEvent } from '@/lib/telemetry';
 import { formatDateBR } from '@/lib/utils';
 
+const GENDERS: { value: GenderOption; label: string }[] = [
+  { value: 'feminino', label: 'Feminino' },
+  { value: 'masculino', label: 'Masculino' },
+  { value: 'outro', label: 'Outro' },
+  { value: 'prefiro_nao_informar', label: 'Prefiro não informar' },
+];
+
 /**
- * Calculadora gratuita: data → matriz completa + roda com números visíveis.
+ * Calculadora gratuita: nome + data + gênero → matriz completa + roda
+ * com números visíveis. Gênero e nome não alteram cálculos — servem para
+ * personalizar a experiência e atravessar o cadastro.
  * A matriz inteira é exibida sem corte (não escondemos números p/ forçar compra).
  * Prévias sugeridas pelo mestre: essência E, personalidade A, bagagem kármica.
  */
 export function CalculatorPage() {
-  const { result, birthDateIso, calculate } = useMatrix();
+  const { result, birthDateIso, profile, calculate, setProfile } = useMatrix();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [iso, setIso] = React.useState(birthDateIso ?? '');
+  const [fullName, setFullName] = React.useState(
+    profile?.fullName ?? (user?.user_metadata?.display_name as string | undefined) ?? '',
+  );
+  const [gender, setGender] = React.useState<GenderOption | ''>(profile?.gender ?? '');
   const [error, setError] = React.useState<string | null>(null);
   const [selected, setSelected] = React.useState<HouseCode | null>(null);
   const [sheetOpen, setSheetOpen] = React.useState(false);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    const name = fullName.trim();
+    if (!name) { setError('Informe seu nome completo.'); return; }
+    if (!gender) { setError('Escolha como você se identifica.'); return; }
     const res = calculate(iso);
     setError(res.error);
     if (!res.error) {
+      setProfile({ fullName: name, gender });
       trackEvent('matrix.calculated');
       setSelected('E');
       if (window.innerWidth < 1024) setSheetOpen(true);
       // persist versioned snapshot if a session is active (no-op for guests)
       void persistMatrix(iso, computeNatalMatrix(parseBirthDate(iso)));
+      void persistProfileInfo(name, gender);
     }
   };
 
@@ -55,24 +74,60 @@ export function CalculatorPage() {
           Descubra sua <em className="editorial-accent">matriz do destino</em>
         </h1>
         <p className="t-lead mt-4 text-lavender">
-          Informe sua data de nascimento e visualize as 32 posições, a roda da vida
-          e os três propósitos — cálculo determinístico, sem IA.
+          Informe seu nome, data de nascimento e gênero para visualizar as
+          32 posições, a roda da vida e os três propósitos — cálculo
+          determinístico, sem IA.
         </p>
-        <form onSubmit={submit} className="mt-8 flex flex-col items-center gap-4" noValidate>
-          <DateField
-            id="birth-date"
-            value={iso}
-            onChange={setIso}
-            error={error ?? undefined}
-            required
-          />
-          <Button type="submit" size="lg" disabled={!iso}>
+        <form onSubmit={submit} className="mx-auto mt-8 flex w-full max-w-md flex-col items-stretch gap-4 text-left" noValidate>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="full-name">
+              Nome completo
+              <span className="ml-1 text-gold" aria-hidden="true">*</span>
+            </Label>
+            <Input
+              id="full-name"
+              autoComplete="name"
+              placeholder="Como você se apresenta"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <DateField
+              id="birth-date"
+              value={iso}
+              onChange={setIso}
+              required
+            />
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="gender">
+                Gênero
+                <span className="ml-1 text-gold" aria-hidden="true">*</span>
+              </Label>
+              <select
+                id="gender"
+                value={gender}
+                onChange={(e) => setGender(e.target.value as GenderOption)}
+                className="flex h-11 w-full rounded-lg border border-line-strong bg-obsidian-sunken px-4 py-2 t-body text-ivory transition-colors focus-visible:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+              >
+                <option value="" disabled>Selecione</option>
+                {GENDERS.map((g) => (
+                  <option key={g.value} value={g.value}>{g.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          {error && (
+            <p role="alert" className="t-caption text-destructive-foreground">{error}</p>
+          )}
+          <Button type="submit" size="lg" disabled={!iso || !fullName.trim() || !gender} className="self-center">
             Revelar minha matriz
             <Sparkles className="h-4 w-4" />
           </Button>
         </form>
         <p className="t-caption mt-3 text-lavender/70">
-          A data não é enviada a serviços de análise nem fica em URLs públicas.
+          Gênero não altera os cálculos — ajuda a personalizar sua experiência.
+          Seus dados não vão a serviços de análise nem ficam em URLs públicas.
         </p>
       </section>
 
@@ -88,7 +143,9 @@ export function CalculatorPage() {
           >
             <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-4 sm:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="t-card text-ivory">Sua matriz</h2>
+                <h2 className="t-card text-ivory">
+                  {profile?.fullName ? `Matriz de ${profile.fullName.trim().split(/\s+/)[0]}` : 'Sua matriz'}
+                </h2>
                 {birthDateIso && (
                   <p className="t-caption text-lavender">Nascimento: {formatDateBR(birthDateIso)}</p>
                 )}
