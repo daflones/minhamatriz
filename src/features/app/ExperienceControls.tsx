@@ -30,6 +30,7 @@ export function useExperience(pathname: string) {
   const play = React.useCallback((kind: string = 'navigation') => {
     const ctx = audio.current;
     if (!ctx || ctx.state !== 'running' || document.hidden) return false;
+    if(volumeRef.current===0)return true;
     const patterns: Record<string, {notes:number[]; gap:number; duration:number}> = {
       welcome:{notes:[392,523.25,659.25],gap:.19,duration:1.15},
       navigation:{notes:[523.25,659.25],gap:.07,duration:.35},
@@ -71,7 +72,7 @@ export function useExperience(pathname: string) {
       finally { if(timeout!==undefined)clearTimeout(timeout); }
       if(ctx.state!=='running')throw new Error('blocked');
       setPrefs(p=>({...p,sound:true}));
-      setSoundStatus(volumeRef.current===0?'Som ativado — volume em zero.':'Som ativado. Teste reproduzido.');
+      setSoundStatus(volumeRef.current===0?'Som ativado — volume em zero.':'Áudio liberado. Teste enviado aos alto-falantes.');
       play('welcome');
     }catch{setPrefs(p=>({...p,sound:false}));setSoundStatus('Não foi possível ativar o áudio. Verifique o navegador e tente novamente.');}
     finally{setSoundBusy(false);}
