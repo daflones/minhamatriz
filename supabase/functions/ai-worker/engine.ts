@@ -203,9 +203,9 @@ export function createReadingEngine(d: EngineDeps) {
     return { matrixLines, posMap: pos, extras, fichaByKey, practiceIds };
   }
 
-  async function llmCall(system: string, user: string, maxTokens: number, jsonMode = false) {
+  async function llmCall(system: string, user: string, maxTokens: number, jsonMode = false, mdl?: string) {
     const body: Record<string, unknown> = {
-      model, temperature: 0.5, max_tokens: maxTokens,
+      model: mdl ?? model, temperature: 0.5, max_tokens: maxTokens,
       messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
     };
     if (jsonMode) body.response_format = { type: 'json_object' };
@@ -213,6 +213,7 @@ export function createReadingEngine(d: EngineDeps) {
       method: 'POST',
       headers: { Authorization: `Bearer ${llm.key}`, 'Content-Type': 'application/json', ...llm.headers },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(150_000),
     });
     if (!r.ok) throw new Error(`llm ${r.status}: ${(await r.text()).slice(0, 300)}`);
     const data = await r.json();
@@ -295,6 +296,8 @@ export function createReadingEngine(d: EngineDeps) {
 
     let ctx: ReadingCtx | null = null;
     const getCtx = async () => (ctx ??= await buildCtx(reading));
+    const rModel = typeof (reading.input as { model?: unknown })?.model === 'string'
+      ? (reading.input as { model: string }).model : model;
 
     try {
       while (Date.now() - t0 < READING_BUDGET_MS) {
@@ -310,7 +313,7 @@ export function createReadingEngine(d: EngineDeps) {
           await rest(`/readings?id=eq.${readingId}`, {
             method: 'PATCH',
             body: JSON.stringify({
-              status: 'planning', matrix_id: mtx?.id, model,
+              status: 'planning', matrix_id: mtx?.id, model: rModel,
               methodology_version: mtx?.snapshot?.methodologyVersion ?? null,
               context_snapshot: { positions: c.posMap },
             }),
@@ -329,7 +332,7 @@ export function createReadingEngine(d: EngineDeps) {
             `"cross_domain_connections": [{"theme": "<tema>", "positions": ["<casa>"], "note": "<como cada posição contribui>"}],` +
             `"chapter_plans": [{"chapter": <1-16>, "focus": "<foco individualizado desta matriz>", "key_positions": ["<casa>"]}],` +
             `"coverage_gaps": ["<fonte metodológica ausente>"]}`,
-            3500, true);
+            3500, true, rModel);
           const analysis = parseJson(g.text) ?? { coverage_gaps: ['análise global não estruturada'] };
           await rest(`/readings?id=eq.${readingId}`, {
             method: 'PATCH',
@@ -350,7 +353,7 @@ export function createReadingEngine(d: EngineDeps) {
             const g = await llmCall(ESSENCE_SYSTEM,
               chapterPrompt(spec, c, analysis, prev.map((p: { title: string }) => p.title)) +
               (problems.length ? `\n\nTENTATIVA ANTERIOR REJEITADA — corrija: ${problems.join('; ')}` : ''),
-              6000, true);
+              6000, true, rModel);
             reading.tokens_in += g.tokensIn; reading.tokens_out += g.tokensOut;
             const parsed = parseJson(g.text);
             if (!parsed) { problems = ['JSON inválido']; continue; }
@@ -376,7 +379,7 @@ export function createReadingEngine(d: EngineDeps) {
             `Cap.${c.chapter_number} "${c.title}" — ${wordCount(JSON.stringify(c.content))} palavras — seções: ${(c.content?.sections ?? []).map((s) => s.heading).join(' / ')} — perguntas: ${(c.content?.reflection_questions ?? []).length}`
           ).join('\n');
           const c = await getCtx();
-          const g = await llmCall(AUDIT_PROMPT, `${c.matrixLines}\n\nRESUMO DA LEITURA (16 capítulos):\n${digest}`, 2000, true);
+          const g = await llmCall(AUDIT_PROMPT, `${c.matrixLines}\n\nRESUMO DA LEITURA (16 capítulos):\n${digest}`, 2000, true, rModel);
           reading.tokens_in += g.tokensIn; reading.tokens_out += g.tokensOut;
           const audit = parseJson(g.text) ?? { verdict: 'ok' };
           await rest(`/reading_chapters?reading_id=eq.${readingId}&status=eq.generated`, { method: 'PATCH', body: JSON.stringify({ status: 'audited' }) });
