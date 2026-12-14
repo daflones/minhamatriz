@@ -1,8 +1,13 @@
+import * as React from 'react';
 import { ARCANA, arcanaRoman } from '@domain/index';
 import { useQuery } from '@tanstack/react-query';
+import { ImagePlus, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
 import { Badge, EmptyState, Skeleton } from '@/components/ui/feedback';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
+import { useUploadCardArt } from './admin-service';
+import { cn } from '@/lib/utils';
 
 interface CardRow {
   energy_id: number;
@@ -38,16 +43,74 @@ function CardThumb({ path, alt }: { path: string | null; alt: string }) {
   });
   if (!path) {
     return (
-      <div className="flex aspect-[2/3] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-plum-deep/40 p-3 text-center" role="img" aria-label={`${alt} — slot vazio`}>
+      <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-3 text-center" role="img" aria-label={`${alt} — slot vazio`}>
         <LogoSymbol className="h-6 w-6 text-lavender/30" />
         <span className="t-caption text-lavender/40">Sem arte</span>
       </div>
     );
   }
+  return url
+    ? <img src={url} alt={alt} className="h-full w-full object-contain" loading="lazy" />
+    : <Skeleton className="h-full w-full" />;
+}
+
+/** Slot de carta com upload — clique para escolher ou arraste a imagem. */
+function CardSlot({ energyId, manifestation, title, record }: {
+  energyId: number;
+  manifestation: 'feminina' | 'masculina';
+  title: string;
+  record?: CardRow;
+}) {
+  const upload = useUploadCardArt();
+  const [drag, setDrag] = React.useState(false);
+  const inputId = `card-${energyId}-${manifestation}`;
+  const busy = upload.isPending;
+
+  const handle = async (file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { toast.error('Envie um arquivo de imagem.'); return; }
+    try {
+      await upload.mutateAsync({ energyId, manifestation, title, file, previousPath: record?.image_path });
+      toast.success(`${title} — ${manifestation} publicada.`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Falha no upload.');
+    }
+  };
+
   return (
-    <div className="aspect-[2/3] overflow-hidden rounded-xl border border-gold/25 bg-plum-deep/60">
-      {url ? <img src={url} alt={alt} className="h-full w-full object-contain" loading="lazy" /> : <Skeleton className="h-full w-full" />}
-    </div>
+    <figure>
+      <label
+        htmlFor={inputId}
+        onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+        onDragLeave={() => setDrag(false)}
+        onDrop={(e) => { e.preventDefault(); setDrag(false); void handle(e.dataTransfer.files[0]); }}
+        className={cn(
+          'relative block aspect-[2/3] cursor-pointer overflow-hidden rounded-xl border transition-colors',
+          record?.image_path ? 'border-gold/25 bg-plum-deep/60' : 'border-dashed border-line bg-plum-deep/40',
+          drag && 'border-gold bg-gold/10',
+          busy && 'pointer-events-none opacity-70',
+        )}
+        title={`Enviar arte ${manifestation} — ${title}`}
+      >
+        <CardThumb path={record?.image_path ?? null} alt={`${title} — ${manifestation}`} />
+        <span className={cn(
+          'absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-obsidian/70 px-2 py-1.5 text-[0.62rem] text-lavender backdrop-blur-sm transition-opacity',
+          record?.image_path ? 'opacity-0 hover:opacity-100' : 'opacity-100',
+        )}>
+          {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <ImagePlus className="h-3 w-3" />}
+          {busy ? 'Enviando…' : record?.image_path ? 'Substituir arte' : 'Enviar arte'}
+        </span>
+        <input
+          id={inputId} type="file" accept="image/*" className="sr-only"
+          disabled={busy}
+          onChange={(e) => { void handle(e.target.files?.[0]); e.target.value = ''; }}
+        />
+      </label>
+      <figcaption className="mt-1.5 flex items-center justify-between gap-1">
+        <span className="t-caption capitalize text-lavender">{manifestation}</span>
+        {record && <Badge variant={record.status === 'published' ? 'gold' : 'muted'}>{record.status}</Badge>}
+      </figcaption>
+    </figure>
   );
 }
 
@@ -83,22 +146,22 @@ export function AdminCardsPage() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               {([['feminina', feminina], ['masculina', masculina]] as const).map(([kind, rec]) => (
-                <figure key={kind}>
-                  <CardThumb path={rec?.image_path ?? null} alt={`${arcana.name} — ${kind}`} />
-                  <figcaption className="mt-1.5 flex items-center justify-between gap-1">
-                    <span className="t-caption capitalize text-lavender">{kind}</span>
-                    {rec && <Badge variant={rec.status === 'published' ? 'gold' : 'muted'}>{rec.status}</Badge>}
-                  </figcaption>
-                </figure>
+                <CardSlot
+                  key={kind}
+                  energyId={arcana.id}
+                  manifestation={kind}
+                  title={arcana.name}
+                  record={rec}
+                />
               ))}
             </div>
           </div>
         ))}
       </div>
-      {!rows.length && <EmptyState title="Nenhuma manifestação registrada" description="Cadastre via CMS ou insira os registros na tabela energy_manifestations." />}
+      {!rows.length && <EmptyState title="Nenhuma manifestação registrada" description="Clique num slot ou arraste uma arte para publicar." />}
       <p className="t-caption text-lavender/60">
-        Upload de arquivos: Supabase Storage → bucket <code>editorial</code>, caminho sugerido <code>energias/NN/feminina|masculina.ext</code>.
-        Depois registre o caminho em Base de conhecimento → Manifestações.
+        Envie imagens direto pelos slots (clique ou arraste) — o arquivo sobe para o bucket
+        <code> editorial</code> em <code>energias/NN/feminina|masculina.ext</code> e o registro nasce publicado.
       </p>
     </div>
   );

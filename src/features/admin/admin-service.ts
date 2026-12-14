@@ -287,3 +287,58 @@ export function useRevokeSubscription() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
   });
 }
+
+/* ---------- Acervo: upload de arte das 44 cartas ---------- */
+
+const CARD_EXT: Record<string, string> = {
+  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp',
+  'image/avif': 'avif', 'image/gif': 'gif',
+};
+const CARD_MAX_BYTES = 15 * 1024 * 1024;
+
+export function cardArtPath(energyId: number, manifestation: string, ext: string) {
+  return `energias/${String(energyId).padStart(2, '0')}/${manifestation}.${ext}`;
+}
+
+/**
+ * Upload de arte do acervo — sobe o arquivo no bucket `editorial` e
+ * registra/atualiza a manifestação (unique energy_id × manifestation).
+ * Status nasce 'published': o acervo é gerido por quem já tem papel editorial.
+ */
+export function useUploadCardArt() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ energyId, manifestation, title, file, previousPath }: {
+      energyId: number; manifestation: 'feminina' | 'masculina'; title: string;
+      file: File; previousPath?: string | null;
+    }) => {
+      if (!supabase) throw new Error('Supabase não configurado');
+      const ext = CARD_EXT[file.type] ?? file.name.split('.').pop()?.toLowerCase() ?? 'jpg';
+      if (file.size > CARD_MAX_BYTES) throw new Error('Arquivo maior que 15 MB');
+      const path = cardArtPath(energyId, manifestation, ext);
+
+      const { error: upErr } = await supabase.storage
+        .from('editorial')
+        .upload(path, file, { upsert: true, contentType: file.type });
+      if (upErr) throw new Error(upErr.message);
+
+      const { error: rowErr } = await supabase
+        .from('energy_manifestations')
+        .upsert({
+          energy_id: energyId,
+          manifestation,
+          title,
+          image_path: path,
+          status: 'published',
+          published_at: new Date().toISOString(),
+        }, { onConflict: 'energy_id,manifestation' });
+      if (rowErr) throw new Error(rowErr.message);
+
+      if (previousPath && previousPath !== path) {
+        await supabase.storage.from('editorial').remove([previousPath]);
+      }
+      return path;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
+  });
+}
