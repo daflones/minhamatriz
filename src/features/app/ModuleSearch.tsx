@@ -8,7 +8,7 @@ const MODULES = [
   ['/app','Meu Universo','Início'], ['/app/matriz','Minha Matriz','Mapa e posições'],
   ['/app/essencia','Minha Essência','Leituras'], ['/app/jornada','Minha Jornada','Leituras'],
   ['/app/memorias','Memórias da Alma','Bagagem simbólica'], ['/app/ciclos','Roda da Vida','Ciclos'],
-  ['/app/conexoes','Conexões','Vínculos'], ['/app/arquetipos','Conexão Arquetípica','Coleção dos arcanos'],
+  ['/app/conexoes','Conexões','Vínculos'], ['/app/arquetipos','Conexão Arquetípica','Coleção das 22 energias'],
   ['/app/templo','Templo Interior','Meditações, mantras e práticas'], ['/app/diario','Meu Diário','Escrita pessoal'],
   ['/app/oraculo','Seu Oráculo','Perguntas e reflexões'], ['/app/perfil','Perfil','Conta e privacidade'],
 ] as const;

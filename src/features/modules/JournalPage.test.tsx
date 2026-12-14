@@ -10,7 +10,7 @@ vi.mock('@/lib/supabase',()=>({supabase:{from:()=>({select:()=>({eq:(_field:stri
   mock.calls.push(id);
   const order=()=>({order:()=>({range:async()=>({data:mock.fail?null:[{id:'entry-'+id,body:'Página da conta '+id,mood:null,created_at:'2026-12-01T12:00:00Z',updated_at:'2026-12-01T12:00:00Z'}],error:mock.fail?new Error('offline'):null})})});
   return {order};
-}})})}}}));
+}})})}}));
 const tree=()=> <MemoryRouter><JournalPage/></MemoryRouter>;
 describe('Diário por conta',()=>{
   beforeEach(()=>{mock.userId='a';mock.fail=false;mock.calls.length=0;localStorage.clear();});
