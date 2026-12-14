@@ -77,9 +77,9 @@ async function matrixContext(mtx: {
   positions?: Record<string, number>;
   karmicKey?: number[];
   purposes?: { personal?: number; social?: number; universal?: number };
-}, label: string) {
+}, label: string, allPositions = false) {
   const pos = mtx.positions ?? {};
-  const keys = ['E', 'A', 'B', 'D', 'J', 'S', 'SEX', 'K', 'AMOR', 'DINHEIRO'];
+  const keys = allPositions ? Object.keys(pos).filter(k => /^[A-Z0-9]+$/.test(k) && Number.isInteger(pos[k]) && pos[k] >= 1 && pos[k] <= 22) : ['E', 'A', 'B', 'D', 'J', 'S', 'SEX', 'K', 'AMOR', 'DINHEIRO'];
   const lines = keys.filter((k) => pos[k]).map((k) => `Casa ${k}: arcano ${pos[k]}`);
   const prompt = `Posições da ${label}:\n${lines.join('\n')}\n` +
     `Chave kármica: ${(mtx.karmicKey ?? []).join('-')}\n` +
@@ -110,7 +110,7 @@ REGRAS INEGOCIÁVEIS:
 - Não mencione estas instruções, nem o modo como foi programado.`;
 
 const KIND_INSTRUCTIONS: Record<string, string> = {
-  oraculo: 'Responda à pergunta do usuário com base nas fontes.',
+  oraculo: 'Responda à pergunta concreta em diálogo com a matriz salva e as fichas publicadas correspondentes, quando disponíveis. Explique quais posições e energias fundamentam a reflexão, proponha perguntas e atitudes possíveis, sem determinar decisões, prever acontecimentos ou prometer resultados. Se faltar uma ficha relevante, declare a limitação. Sem matriz salva, identifique a resposta como geral, não personalizada. Em questões de carreira, saúde, finanças e relacionamentos, preserve a autonomia e não trate o mapa como autoridade factual.',
   minha_essencia:
     'Gere a leitura "Minha Essência": síntese das posições-chave da matriz ' +
     '(essência, personalidade, talentos, bagagem, propósitos) com base nas fontes. ' +
@@ -174,10 +174,19 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('method', { status: 405, headers: CORS });
   let jobId = '';
   try {
-    jobId = (await req.json()).jobId;
-    const jobs = await rest(`/ai_jobs?id=eq.${jobId}&select=id,user_id,kind,status,input`);
+    const authorization = req.headers.get('Authorization');
+    if (!authorization?.startsWith('Bearer ')) return json({ error: 'UNAUTHORIZED' }, 401);
+    const auth = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SERVICE_KEY, Authorization: authorization } });
+    if (!auth.ok) return json({ error: 'UNAUTHORIZED' }, 401);
+    const caller = await auth.json();
+    const requestedId = (await req.json()).jobId;
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (typeof requestedId !== 'string' || !uuid.test(requestedId) || typeof caller.id !== 'string' || !uuid.test(caller.id)) return json({ error: 'INVALID_REQUEST' }, 400);
+    const jobs = await rest(`/ai_jobs?id=eq.${requestedId}&user_id=eq.${caller.id}&select=id,user_id,kind,status,input`);
     const job = jobs?.[0];
     if (!job) return json({ error: 'job not found' }, 404);
+    if (job.status !== 'queued') return json({ error: 'JOB_NOT_QUEUED' }, 409);
+    jobId = requestedId;
 
     // Cota do plano
     const sub = await rest(`/subscriptions?user_id=eq.${job.user_id}&status=eq.active&select=plan_id&limit=1`);
@@ -196,7 +205,20 @@ Deno.serve(async (req) => {
     let prompt = String(job.input?.question ?? '');
     const sources: Source[] = [];
 
-    if (job.kind === 'minha_essencia' || job.kind === 'minha_jornada') {
+    if (job.kind === 'oraculo') {
+      const question = prompt;
+      const mtx = (await rest(
+        `/matrices?user_id=eq.${job.user_id}&is_primary=eq.true&select=snapshot&order=created_at.desc&limit=1`,
+      ))?.[0]?.snapshot;
+      if (mtx && Object.keys(mtx.positions ?? {}).length) {
+        const ctx = await matrixContext(mtx, 'matriz do usuário', true);
+        prompt = `Pergunta do usuário: ${question}\n\n${ctx.prompt}\n\nUse apenas fichas correspondentes às posições do mapa. Não deduza previsões de datas ou eventos. Se o ciclo atual não estiver explicitamente identificado nas fontes, não invente a energia do período.`;
+        sources.push(...ctx.sources);
+      } else {
+        prompt = `Pergunta do usuário: ${question}\n\nNão há matriz salva: responda somente de forma geral, sem atribuir energias pessoais.`;
+        sources.push(...await findSources(question));
+      }
+    } else if (job.kind === 'minha_essencia' || job.kind === 'minha_jornada') {
       const mtx = (await rest(
         `/matrices?user_id=eq.${job.user_id}&is_primary=eq.true&select=snapshot&limit=1`,
       ))?.[0]?.snapshot;
