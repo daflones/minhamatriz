@@ -283,10 +283,9 @@ const FIELD_DEFS: Record<GenericTable, { key: string; label: string; kind: 'numb
   ],
   energy_manifestations: [
     { key: 'energy_id', label: 'Energia (1–22)', kind: 'number', required: true },
-    { key: 'manifestation', label: 'Manifestação', kind: 'select', options: ['feminina_classica', 'feminina_contemporanea', 'masculina_classica', 'masculina_contemporanea'], required: true },
+    { key: 'manifestation', label: 'Manifestação', kind: 'select', options: ['feminina', 'masculina'], required: true },
     { key: 'caption', label: 'Legenda', kind: 'text' },
     { key: 'image_path', label: 'Caminho da imagem', kind: 'text' },
-    { key: 'diptych_path', label: 'Caminho do díptico', kind: 'text' },
   ],
 };
 

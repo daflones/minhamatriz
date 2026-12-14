@@ -137,7 +137,7 @@ function ArcanaRepPanel({ arcanaId, representation, repLabel, arcanaName }: { ar
         </div>
       ) : (
         <ContentPending
-          description={`A representação “${repLabel}” de ${arcanaName} está em redação editorial. Esta lente oferece uma forma de contemplar a energia — as manifestações artísticas da coleção chegam em 2026.`}
+          description={`A representação “${repLabel}” de ${arcanaName} está em redação editorial. Esta lente oferece uma forma de contemplar a energia — as manifestações artísticas oficiais da coleção estão em produção.`}
         />
       )}
     </div>

@@ -123,11 +123,10 @@ export function useArcanaRepresentation(arcanaId: number, representation: string
 /* ---------- Manifestações artísticas das 22 energias ---------- */
 
 export interface EnergyManifestation {
-  manifestation: 'feminina_classica' | 'feminina_contemporanea' | 'masculina_classica' | 'masculina_contemporanea';
+  manifestation: 'feminina' | 'masculina';
   title: string | null;
   caption: string | null;
   imagePath: string | null;
-  diptychPath: string | null;
 }
 
 export function useEnergyManifestations(energyId: number) {
@@ -137,7 +136,7 @@ export function useEnergyManifestations(energyId: number) {
       if (!supabase) return [];
       const { data, error } = await supabase
         .from('energy_manifestations')
-        .select('manifestation, title, caption, image_path, diptych_path')
+        .select('manifestation, title, caption, image_path')
         .eq('energy_id', energyId)
         .eq('status', 'published');
       if (error) throw new Error(error.message);
@@ -146,7 +145,6 @@ export function useEnergyManifestations(energyId: number) {
         title: r.title ?? null,
         caption: r.caption ?? null,
         imagePath: r.image_path ?? null,
-        diptychPath: r.diptych_path ?? null,
       }));
     },
     staleTime: 60_000,
