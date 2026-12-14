@@ -40,6 +40,18 @@ describe('smoke — rotas renderizam sem erro', () => {
     expect(screen.getAllByRole('link', { name: /descobrir minha matriz/i }).length).toBeGreaterThan(0);
   });
 
+  it('landing utiliza uma única matriz e apresenta as novas experiências', () => {
+    const {container}=renderRoute('/');
+    expect(screen.getAllByRole('group',{name:'Diagrama da Matriz do Destino com 32 posições'})).toHaveLength(1);
+    expect(container.textContent).not.toMatch(/[—–]/);
+    fireEvent.click(screen.getByRole('button',{name:'Próximo capítulo'}));
+    expect(screen.getByText('Capítulo 2')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button',{name:'Mantras'}));
+    expect(screen.getByText('Prévia da experiência · Ressonância')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button',{name:'Posso começar sem pagar?'}));
+    expect(screen.getByText(/O cálculo e a visualização da matriz são gratuitos/)).toBeInTheDocument();
+  });
+
   it('calculadora renderiza formulário', () => {
     renderRoute('/calcular');
     expect(screen.getByRole('button', { name: /revelar minha matriz/i })).toBeInTheDocument();
