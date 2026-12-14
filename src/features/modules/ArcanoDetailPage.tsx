@@ -6,7 +6,7 @@ import { ArchetypeCardFrame } from './ArchetypeGallery';
 import { ArcanoLibraryActions } from './PersonalLibrary';
 import { EnergyManifestations } from './EnergyManifestations';
 import { useMatrix } from '@/features/matrix/matrix-context';
-import { useArcanaRepresentation, usePublishedPractices } from '@/features/reading/content-service';
+import { useArcanaProfile, useArcanaRepresentation, usePublishedPractices } from '@/features/reading/content-service';
 import { Button } from '@/components/ui/button';
 import { ContentPending, EmptyState } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
@@ -19,6 +19,8 @@ const REPRESENTATIONS: { key: 'mitologia' | 'cosmovisao' | 'indigena' | 'naturez
   { key: 'natureza', label: 'Forças da natureza' },
 ];
 
+const FUNDAMENTOS_TAB = { key: 'fundamentos', label: 'Fundamentos' };
+
 /** Perfil universal da energia: moldura da coleção, simbolismo, manifestações e práticas. */
 export function ArcanoDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -27,7 +29,8 @@ export function ArcanoDetailPage() {
   const base = pathname.startsWith('/app') ? '/app/arquetipos' : '/arquetipos';
   const index = ARCANA.findIndex((a) => a.id === Number(id));
   const arcana = ARCANA[index];
-  const [rep, setRep] = useState<string>('mitologia');
+  const profile = useArcanaProfile(arcana?.id ?? 0);
+  const [rep, setRep] = useState<string>(FUNDAMENTOS_TAB.key);
 
   if (!arcana) {
     return <EmptyState title="Energia inexistente" action={<Button asChild><Link to={base}>Voltar à coleção</Link></Button>} />;
@@ -82,7 +85,7 @@ export function ArcanoDetailPage() {
       <section className="flex flex-col gap-4">
         <p className="t-eyebrow text-center text-lavender">Simbolismo arquetípico</p>
         <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Lentes de contemplação">
-          {REPRESENTATIONS.map((r) => (
+          {[FUNDAMENTOS_TAB, ...REPRESENTATIONS].map((r) => (
             <button
               key={r.key}
               role="tab"
@@ -96,7 +99,11 @@ export function ArcanoDetailPage() {
             </button>
           ))}
         </div>
-        <ArcanaRepPanel arcanaId={arcana.id} representation={rep} repLabel={REPRESENTATIONS.find((r) => r.key === rep)?.label ?? rep} arcanaName={arcana.name} />
+        {rep === FUNDAMENTOS_TAB.key ? (
+          <ArcanaProfilePanel title={profile.data?.title} sections={profile.data?.sections} arcanaName={arcana.name} />
+        ) : (
+          <ArcanaRepPanel arcanaId={arcana.id} representation={rep} repLabel={REPRESENTATIONS.find((r) => r.key === rep)?.label ?? rep} arcanaName={arcana.name} />
+        )}
       </section>
 
       <EnergyManifestations energyId={arcana.id} energyName={arcana.name} />
@@ -123,6 +130,29 @@ function EnergyPractices({ arcanaId }: { arcanaId: number }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+function ArcanaProfilePanel({ title, sections, arcanaName }: { title?: string; sections?: { heading: string; text: string }[]; arcanaName: string }) {
+  if (!sections?.length) {
+    return (
+      <div className="rounded-2xl border border-line bg-plum-deep/60 p-6">
+        <ContentPending
+          description={`Os fundamentos de ${arcanaName} estão em redação editorial. As lentes de contemplação e as manifestações artísticas oficiais da coleção completam o perfil desta energia.`}
+        />
+      </div>
+    );
+  }
+  return (
+    <div className="prose-reading rounded-2xl border border-line bg-plum-deep/60 p-6">
+      {title && <h3 className="t-card text-ivory">{title}</h3>}
+      {sections.map((s) => (
+        <section key={s.heading} className="mt-4">
+          <h4 className="t-ui text-gold">{s.heading}</h4>
+          <p className="t-body mt-2 whitespace-pre-wrap text-lavender">{s.text}</p>
+        </section>
+      ))}
+    </div>
   );
 }
 

@@ -117,10 +117,11 @@ export function useKarmicContent() {
       if (!supabase) return [];
       const { data, error } = await supabase
         .from('karmic_program_content')
-        .select('id, code_string, scope, status, title, created_at')
-        .order('code_string');
+        .select('id, code_string, scope, status, revision, title, created_at')
+        .order('code_string')
+        .order('revision', { ascending: false });
       if (error) throw new Error(error.message);
-      return data as { id: string; code_string: string; scope: string; status: EditorialStatus; title: string; created_at: string }[];
+      return data as { id: string; code_string: string; scope: string; status: EditorialStatus; revision: number; title: string; created_at: string }[];
     },
   });
 }
@@ -131,7 +132,7 @@ export function useSetKarmicStatus() {
 
 /* ---------- Tabelas editoriais genéricas (energias, ciclos, práticas) ---------- */
 
-export type GenericTable = 'arcana_representations' | 'cycle_interpretations' | 'practices' | 'energy_manifestations';
+export type GenericTable = 'arcana_representations' | 'arcana_profiles' | 'cycle_interpretations' | 'practices' | 'energy_manifestations';
 
 export interface GenericRow {
   id: string;

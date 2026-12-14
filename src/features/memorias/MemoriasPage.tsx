@@ -30,6 +30,8 @@ interface EditorialProgram {
     positive: string;
     transmutation: string;
   };
+  /** Camada expandida (lotes v0.8+): seções adicionais aprovadas. */
+  expansion?: { heading: string; text: string }[];
 }
 
 const editorialByCode = new Map<string, EditorialProgram>(
@@ -54,7 +56,7 @@ function usePublishedProgram(codeString: string) {
         .limit(1)
         .maybeSingle();
       if (error || !data) return null;
-      const body = data.body as Record<string, string>;
+      const body = data.body as Record<string, string> & { sections?: { heading: string; text: string }[] };
       return {
         code: codeString,
         title_pt: data.title,
@@ -66,6 +68,7 @@ function usePublishedProgram(codeString: string) {
           positive: body.positive ?? '',
           transmutation: body.transmutation ?? '',
         },
+        expansion: body.sections ?? undefined,
       };
     },
   });
@@ -136,6 +139,16 @@ export function MemoriasPage() {
 
           <Separator />
           <EditorialSection title="Transmutação" text={editorial.editorial.transmutation} />
+
+          {editorial.expansion && editorial.expansion.length > 0 && (
+            <>
+              <Separator />
+              <p className="t-eyebrow text-gold">Expansão editorial</p>
+              {editorial.expansion.map((s) => (
+                <EditorialSection key={s.heading} title={s.heading} text={s.text} />
+              ))}
+            </>
+          )}
         </article>
       ) : program ? (
         <article className="flex flex-col gap-4 rounded-2xl border border-line bg-plum-deep/60 p-6">

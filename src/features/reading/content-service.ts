@@ -120,6 +120,34 @@ export function useArcanaRepresentation(arcanaId: number, representation: string
   });
 }
 
+/* ---------- Perfil universal da energia (fundamentos) ---------- */
+
+export interface ArcanaProfile {
+  title: string;
+  sections: { heading: string; text: string }[];
+}
+
+export function useArcanaProfile(arcanaId: number) {
+  return useQuery({
+    queryKey: ['content', 'arcana-profile', arcanaId],
+    queryFn: async (): Promise<ArcanaProfile | null> => {
+      if (!supabase) return null;
+      const { data, error } = await supabase
+        .from('arcana_profiles')
+        .select('title, body')
+        .eq('energy_id', arcanaId)
+        .eq('locale', 'pt-BR')
+        .eq('status', 'published')
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!data) return null;
+      const body = data.body as { sections?: { heading: string; text: string }[] };
+      return { title: data.title, sections: body.sections ?? [] };
+    },
+    staleTime: 60_000,
+  });
+}
+
 /* ---------- Manifestações artísticas das 22 energias ---------- */
 
 export interface EnergyManifestation {
