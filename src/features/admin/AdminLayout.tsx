@@ -2,7 +2,7 @@ import * as React from 'react';
 import { NavLink, Link, Outlet, useLocation, Navigate } from 'react-router-dom';
 import {
   LayoutDashboard, Users, CreditCard, BookOpen, Image, Sparkles,
-  ScrollText, ArrowLeft, ShieldCheck,
+  ScrollText, ArrowLeft, ShieldCheck, Receipt, Tags,
 } from 'lucide-react';
 import { useAuth } from '@/features/auth/auth-context';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -19,8 +19,15 @@ const NAV_GROUPS: { label: string; items: { to: string; label: string; icon: typ
   {
     label: 'Clientes',
     items: [
-      { to: '/admin/users', label: 'Usuários', icon: Users },
-      { to: '/admin/subscriptions', label: 'Assinaturas', icon: CreditCard },
+      { to: '/admin/users', label: 'Usuários', icon: Users, roles: ['owner', 'admin', 'financeiro', 'suporte', 'operacao'] },
+      { to: '/admin/subscriptions', label: 'Assinaturas', icon: CreditCard, roles: ['owner', 'admin', 'financeiro', 'suporte', 'operacao'] },
+    ],
+  },
+  {
+    label: 'Comércio',
+    items: [
+      { to: '/admin/orders', label: 'Pedidos', icon: Receipt, roles: ['owner', 'admin', 'financeiro', 'suporte'] },
+      { to: '/admin/plans', label: 'Planos', icon: Tags, roles: ['owner', 'admin', 'financeiro'] },
     ],
   },
   {
@@ -32,7 +39,7 @@ const NAV_GROUPS: { label: string; items: { to: string; label: string; icon: typ
   },
   {
     label: 'Operação',
-    items: [{ to: '/admin/oracle', label: 'Oráculo e jobs', icon: Sparkles }],
+    items: [{ to: '/admin/oracle', label: 'Oráculo e jobs', icon: Sparkles, roles: ['owner', 'admin', 'operacao'] }],
   },
   {
     label: 'Administração',
@@ -44,6 +51,8 @@ const BREADCRUMB: Record<string, string> = {
   '/admin': 'Dashboard',
   '/admin/users': 'Usuários',
   '/admin/subscriptions': 'Assinaturas',
+  '/admin/orders': 'Pedidos',
+  '/admin/plans': 'Planos',
   '/admin/content': 'Base de conhecimento',
   '/admin/assets/cards': 'Acervo · 44 cartas',
   '/admin/oracle': 'Oráculo e jobs',
@@ -90,13 +99,14 @@ export function AdminLayout() {
           <LogoWordmark className="h-5 w-auto text-ivory" />
         </Link>
         <nav className="flex-1 space-y-5 overflow-y-auto p-4" aria-label="Administração">
-          {NAV_GROUPS.map((g) => (
+          {NAV_GROUPS.map((g) => {
+            const items = g.items.filter((i) => !i.roles || i.roles.includes(currentRole));
+            if (!items.length) return null;
+            return (
             <div key={g.label}>
               <p className="t-eyebrow mb-2 px-2 text-lavender/60">{g.label}</p>
               <ul className="space-y-0.5">
-                {g.items
-                  .filter((i) => !i.roles || i.roles.includes(currentRole))
-                  .map((i) => (
+                {items.map((i) => (
                     <li key={i.to}>
                       <NavLink
                         to={i.to}
@@ -113,7 +123,8 @@ export function AdminLayout() {
                   ))}
               </ul>
             </div>
-          ))}
+            );
+          })}
         </nav>
         <div className="border-t border-line p-4">
           <Link to="/app" className="t-caption flex items-center gap-2 text-lavender transition-colors hover:text-ivory">

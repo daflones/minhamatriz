@@ -3,7 +3,8 @@ import { useAuth } from '@/features/auth/auth-context';
 import {
   useAdminDashboard, useAdminUsers, useAdminSubscriptions, useAdminAiJobs,
   useAdminAiUsage, useAuditLogs, useSetUserRole, useGrantSubscription,
-  useRevokeSubscription, ROLE_LABELS, ADMIN_ROLES, type AdminRole,
+  useRevokeSubscription, useAdminPlans, useAdminOrders, useUpdatePlan,
+  ROLE_LABELS, ADMIN_ROLES, type AdminRole, type AdminPlan,
 } from './admin-service';
 import { Button } from '@/components/ui/button';
 import { Badge, EmptyState, ErrorState, Skeleton } from '@/components/ui/feedback';
@@ -41,6 +42,10 @@ function AdminTable({ head, children }: { head: string[]; children: React.ReactN
 const td = 'px-4 py-3 text-lavender';
 const tdStrong = 'px-4 py-3 text-ivory';
 
+function formatBRL(cents: number): string {
+  return (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
 function StatusBadge({ status }: { status: string }) {
   const variant = status === 'active' || status === 'succeeded' || status === 'published' ? 'gold' : 'muted';
   return <Badge variant={variant}>{status}</Badge>;
@@ -68,9 +73,9 @@ export function AdminDashboardPage() {
           hint={`${data.aiJobsMonth.succeeded} ok · ${data.aiJobsMonth.failed} falhas`}
         />
         <MetricCard
-          label="Receita / MRR"
-          value="Não disponível"
-          hint="Sem gateway de pagamento integrado"
+          label="Receita no mês (sandbox)"
+          value={formatBRL(data.ordersMonth.revenueCents)}
+          hint={`${data.ordersMonth.total} pedido(s) pago(s) — sem gateway real`}
         />
       </section>
 
@@ -274,6 +279,148 @@ export function AdminSubscriptionsPage() {
       {!rows.length && <EmptyState title="Nenhuma assinatura" description="Conceda planos pela tela de Usuários." />}
       <p className="t-caption text-lavender/60">Receita e MRR ficam indisponíveis até a integração com gateway de pagamento.</p>
     </div>
+  );
+}
+
+/* ---------- Pedidos ---------- */
+
+export function AdminOrdersPage() {
+  const { data, isLoading, error } = useAdminOrders();
+  const [status, setStatus] = React.useState<string>('all');
+  if (isLoading) return <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-14" />)}</div>;
+  if (error) return <ErrorState title="Não foi possível carregar pedidos" description={error.message} />;
+
+  const rows = (data ?? []).filter((o) => status === 'all' || o.status === status);
+  const revenue = rows.filter((o) => o.status === 'paid').reduce((a, o) => a + o.amount_cents, 0);
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtro de status">
+        {['all', 'paid', 'pending', 'canceled', 'refunded'].map((s) => (
+          <Button key={s} size="sm" variant={status === s ? 'secondary' : 'ghost'} onClick={() => setStatus(s)}>
+            {s === 'all' ? 'Todos' : s}
+          </Button>
+        ))}
+        <span className="t-caption ml-auto text-lavender/60">{rows.length} pedido(s) · {formatBRL(revenue)}</span>
+      </div>
+      <AdminTable head={['Cliente', 'Plano', 'Valor', 'Status', 'Origem', 'Data']}>
+        {rows.map((o) => (
+          <tr key={o.id}>
+            <td className={tdStrong}>{o.display_name ?? o.user_id.slice(0, 8)}</td>
+            <td className={td}>{o.plan_id}</td>
+            <td className={td}>{formatBRL(o.amount_cents)}</td>
+            <td className={td}><StatusBadge status={o.status} /></td>
+            <td className={td}>{o.provider}</td>
+            <td className={td}>{formatDateTimeBR(o.created_at)}</td>
+          </tr>
+        ))}
+      </AdminTable>
+      {!rows.length && <EmptyState title="Nenhum pedido" description="Checkouts sandbox criam pedidos aqui automaticamente." />}
+      <p className="t-caption text-lavender/60">Pedidos são criados pelo checkout (provider sandbox hoje; Stripe via webhook quando houver chaves).</p>
+    </div>
+  );
+}
+
+/* ---------- Planos ---------- */
+
+export function AdminPlansPage() {
+  const { data, isLoading, error } = useAdminPlans();
+  const [editing, setEditing] = React.useState<AdminPlan | null>(null);
+  if (isLoading) return <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-14" />)}</div>;
+  if (error) return <ErrorState title="Não foi possível carregar planos" description={error.message} />;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <AdminTable head={['Plano', 'Preço', 'Leituras IA/mês', 'Conexões', 'Ações']}>
+        {(data ?? []).map((p) => (
+          <tr key={p.id}>
+            <td className={tdStrong}>{p.name}<span className="t-caption ml-2 text-lavender/50">{p.id}</span></td>
+            <td className={td}>{p.price_cents ? formatBRL(p.price_cents) : 'Gratuito'}</td>
+            <td className={td}>{p.ai_monthly_quota === 0 ? 'Sem acesso' : p.ai_monthly_quota}</td>
+            <td className={td}>{p.max_connections}</td>
+            <td className={td}><Button size="sm" variant="outline" onClick={() => setEditing(p)}>Editar</Button></td>
+          </tr>
+        ))}
+      </AdminTable>
+      <p className="t-caption text-lavender/60">
+        Cada edição grava antes/depois em auditoria (versionamento). A cota de leituras vale
+        imediatamente para novos jobs do Oráculo.
+      </p>
+      {editing && <PlanEditor plan={editing} onClose={() => setEditing(null)} />}
+    </div>
+  );
+}
+
+function PlanEditor({ plan, onClose }: { plan: AdminPlan; onClose: () => void }) {
+  const save = useUpdatePlan();
+  const [name, setName] = React.useState(plan.name);
+  const [price, setPrice] = React.useState((plan.price_cents / 100).toFixed(2).replace('.', ','));
+  const [quota, setQuota] = React.useState(String(plan.ai_monthly_quota));
+  const [conns, setConns] = React.useState(String(plan.max_connections));
+  const [features, setFeatures] = React.useState(() => JSON.stringify(plan.features ?? {}, null, 2));
+
+  const submit = async () => {
+    const cents = Math.round(Number(price.replace(/\./g, '').replace(',', '.')) * 100);
+    const quotaN = Number(quota);
+    const connsN = Number(conns);
+    let feats: Record<string, unknown>;
+    try { feats = JSON.parse(features); } catch { toast.error('JSON de features inválido.'); return; }
+    if (!Number.isFinite(cents) || cents < 0) { toast.error('Preço inválido.'); return; }
+    if (!Number.isInteger(quotaN) || quotaN < 0) { toast.error('Cota inválida.'); return; }
+    if (!Number.isInteger(connsN) || connsN < 1) { toast.error('Limite de conexões inválido.'); return; }
+    try {
+      await save.mutateAsync({
+        planId: plan.id, name: name.trim(), priceCents: cents,
+        aiMonthlyQuota: quotaN, maxConnections: connsN, features: feats,
+      });
+      toast.success(`Plano ${plan.id} atualizado.`);
+      onClose();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Erro ao salvar.');
+    }
+  };
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Editar plano · {plan.id}</DialogTitle>
+          <DialogDescription>Alteração auditada — versões anteriores ficam na trilha de auditoria.</DialogDescription>
+        </DialogHeader>
+        <div className="mt-3 flex flex-col gap-4">
+          <label className="flex flex-col gap-1.5">
+            <span className="t-caption text-lavender">Nome</span>
+            <input value={name} onChange={(e) => setName(e.target.value)}
+              className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory" />
+          </label>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="flex flex-col gap-1.5">
+              <span className="t-caption text-lavender">Preço (R$)</span>
+              <input value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" placeholder="0,00"
+                className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory" />
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="t-caption text-lavender">Leituras IA/mês</span>
+              <input type="number" min={0} value={quota} onChange={(e) => setQuota(e.target.value)}
+                className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory" />
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="t-caption text-lavender">Conexões</span>
+              <input type="number" min={1} value={conns} onChange={(e) => setConns(e.target.value)}
+                className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory" />
+            </label>
+          </div>
+          <label className="flex flex-col gap-1.5">
+            <span className="t-caption text-lavender">Features (JSON)</span>
+            <textarea value={features} onChange={(e) => setFeatures(e.target.value)} rows={5}
+              className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 font-mono text-xs text-ivory" />
+          </label>
+          <div className="flex gap-2">
+            <Button onClick={() => void submit()} disabled={save.isPending}>Salvar alteração</Button>
+            <Button variant="ghost" onClick={onClose}>Cancelar</Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

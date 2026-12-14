@@ -44,6 +44,7 @@ export interface AdminDashboard {
   activeSubscriptions: number;
   subscriptionsByPlan: Record<string, number>;
   aiJobsMonth: { total: number; failed: number; succeeded: number };
+  ordersMonth: { total: number; revenueCents: number };
   editorial: { table: string; label: string; published: number; total: number }[];
 }
 
@@ -61,10 +62,11 @@ export function useAdminDashboard() {
       if (!supabase) return null;
       const month = new Date().toISOString().slice(0, 7) + '-01';
 
-      const [users, subs, jobs, fichas, karmic, cycles, reps, practices, manifestations] = await Promise.all([
+      const [users, subs, jobs, orders, fichas, karmic, cycles, reps, practices, manifestations] = await Promise.all([
         countRows('profiles'),
         supabase.from('subscriptions').select('plan_id, status').eq('status', 'active'),
         supabase.from('ai_jobs').select('status').gte('created_at', month),
+        supabase.from('orders').select('amount_cents').eq('status', 'paid').gte('created_at', month),
         countRows('house_interpretations'),
         countRows('karmic_program_content'),
         countRows('cycle_interpretations'),
@@ -84,11 +86,16 @@ export function useAdminDashboard() {
       const byPlan: Record<string, number> = {};
       for (const s of subs.data ?? []) byPlan[s.plan_id] = (byPlan[s.plan_id] ?? 0) + 1;
       const jobRows = jobs.data ?? [];
+      const orderRows = orders.data ?? [];
 
       return {
         users,
         activeSubscriptions: subs.data?.length ?? 0,
         subscriptionsByPlan: byPlan,
+        ordersMonth: {
+          total: orderRows.length,
+          revenueCents: orderRows.reduce((a, o) => a + (o.amount_cents ?? 0), 0),
+        },
         aiJobsMonth: {
           total: jobRows.length,
           failed: jobRows.filter((j) => j.status === 'failed').length,
@@ -171,6 +178,74 @@ export function useAdminSubscriptions() {
       const nameByUser = new Map((profiles ?? []).map((p) => [p.id, p.display_name]));
       return (subs ?? []).map((s) => ({ ...s, display_name: nameByUser.get(s.user_id) ?? null }));
     },
+  });
+}
+
+/* ---------- Comércio: planos e pedidos ---------- */
+
+export interface AdminPlan {
+  id: string;
+  name: string;
+  price_cents: number;
+  ai_monthly_quota: number;
+  max_connections: number;
+  features: Record<string, unknown>;
+}
+
+export function useAdminPlans() {
+  return useQuery({
+    queryKey: ['admin', 'plans'],
+    queryFn: async (): Promise<AdminPlan[]> => {
+      if (!supabase) return [];
+      const { data } = await supabase.from('plans').select('*').order('price_cents');
+      return (data ?? []) as AdminPlan[];
+    },
+  });
+}
+
+export interface AdminOrder {
+  id: string;
+  user_id: string;
+  display_name: string | null;
+  plan_id: string;
+  status: string;
+  provider: string;
+  amount_cents: number;
+  currency: string;
+  subscription_id: string | null;
+  created_at: string;
+}
+
+export function useAdminOrders() {
+  return useQuery({
+    queryKey: ['admin', 'orders'],
+    queryFn: async (): Promise<AdminOrder[]> => {
+      if (!supabase) return [];
+      const [{ data: orders }, { data: profiles }] = await Promise.all([
+        supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(200),
+        supabase.from('profiles').select('id, display_name'),
+      ]);
+      const nameByUser = new Map((profiles ?? []).map((p) => [p.id, p.display_name]));
+      return (orders ?? []).map((o) => ({ ...o, display_name: nameByUser.get(o.user_id) ?? null })) as AdminOrder[];
+    },
+  });
+}
+
+export function useUpdatePlan() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (p: {
+      planId: string; name: string; priceCents: number;
+      aiMonthlyQuota: number; maxConnections: number; features?: Record<string, unknown>;
+    }) => {
+      const { error } = await supabase!.rpc('admin_update_plan', {
+        p_plan_id: p.planId, p_name: p.name, p_price_cents: p.priceCents,
+        p_ai_monthly_quota: p.aiMonthlyQuota, p_max_connections: p.maxConnections,
+        p_features: p.features ?? null,
+      });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
   });
 }
 

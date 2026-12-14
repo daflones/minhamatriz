@@ -185,6 +185,16 @@ export function PlanosPage() {
   const [active, setActive] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState<string | null>(null);
   const [message, setMessage] = React.useState<string | null>(null);
+  const [plans, setPlans] = React.useState<Record<string, { name: string; price_cents: number; ai_monthly_quota: number }>>({});
+
+  React.useEffect(() => {
+    void (async () => {
+      const { supabase } = await import('@/lib/supabase');
+      if (!supabase) return;
+      const { data } = await supabase.from('plans').select('id, name, price_cents, ai_monthly_quota');
+      setPlans(Object.fromEntries((data ?? []).map((p) => [p.id, p])));
+    })();
+  }, []);
 
   React.useEffect(() => {
     if (!user) return;
@@ -225,9 +235,14 @@ export function PlanosPage() {
           return (
             <div key={p.id} className={`flex flex-col rounded-2xl border p-6 ${isActive ? 'border-gold bg-gold/5' : 'border-line bg-plum-deep/60'}`}>
               <div className="flex items-center justify-between">
-                <h2 className="t-card text-ivory">{p.name}</h2>
+                <h2 className="t-card text-ivory">{plans[p.id]?.name ?? p.name}</h2>
                 {isActive ? <Badge variant="gold">ativo</Badge> : p.badge && <Badge variant="muted">{p.badge}</Badge>}
               </div>
+              <p className="t-caption mt-1 text-gold">
+                {plans[p.id]?.price_cents
+                  ? `${(plans[p.id].price_cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/mês`
+                  : 'Gratuito'}
+              </p>
               <ul className="t-body mt-4 flex-1 list-inside list-disc space-y-2 text-lavender">
                 {p.items.map((i) => <li key={i}>{i}</li>)}
               </ul>
