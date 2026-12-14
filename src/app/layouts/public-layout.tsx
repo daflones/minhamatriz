@@ -24,10 +24,10 @@ export function PublicLayout() {
           </Link>
           <nav className="flex items-center gap-1 sm:gap-2" aria-label="Navegação pública">
             <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
-              <Link to="/planos">Planos</Link>
+              {pathname === "/" ? <a href="#planos">Leituras</a> : <Link to="/planos">Planos</Link>}
             </Button>
             <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
-              <Link to="/calcular">Calcular</Link>
+              {pathname === "/" ? <a href="#matriz">Como funciona</a> : <Link to="/calcular">Calcular</Link>}
             </Button>
             <Button variant="outline" size="sm" asChild>
               <Link to="/entrar">Entrar</Link>
