@@ -285,7 +285,13 @@ export function createReadingEngine(d: EngineDeps) {
       await rest(`/readings?id=eq.${readingId}`, { method: 'PATCH', body: JSON.stringify({ status: 'failed', error: 'STEP_LIMIT' }) });
       return json({ status: 'failed', error: 'STEP_LIMIT' }, 500);
     }
-    await rest(`/readings?id=eq.${readingId}`, { method: 'PATCH', body: JSON.stringify({ step_count: reading.step_count + 1 }) });
+    // Claim atômico do passo: só um worker avança por vez (evita capítulos duplicados)
+    const claimed = await rest(`/readings?id=eq.${readingId}&step_count=eq.${reading.step_count}`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ step_count: reading.step_count + 1 }),
+    });
+    if (!claimed?.length) return json({ status: 'busy' }, 409);
 
     let ctx: ReadingCtx | null = null;
     const getCtx = async () => (ctx ??= await buildCtx(reading));
@@ -351,7 +357,7 @@ export function createReadingEngine(d: EngineDeps) {
             problems = validateChapter(parsed, c.posMap);
             if (!problems.length || attempt === 1) chapter = parsed;
           }
-          await rest(`/reading_chapters`, {
+          await rest(`/reading_chapters?on_conflict=reading_id,chapter_number`, {
             method: 'POST',
             headers: { ...d.restHeaders, Prefer: 'resolution=merge-duplicates,return=representation' },
             body: JSON.stringify(chapter
@@ -393,7 +399,9 @@ export function createReadingEngine(d: EngineDeps) {
         headers: { Authorization: `Bearer ${serviceKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ readingId }),
       }).then((r) => r.text()).catch(() => null);
-      await Promise.race([cont, new Promise((r) => setTimeout(r, 3000))]);
+      const rt = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+      if (rt?.waitUntil) rt.waitUntil(cont);
+      else await Promise.race([cont, new Promise((r) => setTimeout(r, 3000))]);
     }
     return json({ status: reading.status, chapters_done: reading.chapters_done ?? 0 });
   };
