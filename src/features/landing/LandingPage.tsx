@@ -282,25 +282,90 @@ export function LandingPage() {
         </div>
       </Section>
 
-      {/* 9: Planos */}
+      {/* 9: Jornadas — 3 produtos de compra única */}
       <Section id="planos">
         <Reveal>
-          <div className="mm-galaxy-panel rounded-2xl p-8 text-center">
-            <p className="t-eyebrow text-gold">Planos</p>
-            <h2 className="t-h2 mt-3 text-ivory">Comece <em className="editorial-accent">gratuitamente.</em></h2>
+          <div className="text-center">
+            <p className="t-eyebrow text-gold">Jornadas</p>
+            <h2 className="t-h2 mt-3 text-ivory">Descobrir <em className="editorial-accent">· Compreender · Integrar.</em></h2>
             <p className="t-body mx-auto mt-4 max-w-2xl text-lavender">
-              Visualize gratuitamente as 32 posições da sua matriz, a Roda da Vida e os três propósitos. Depois, escolha o nível de leitura que fizer sentido para você.
+              Visualize gratuitamente as 32 posições da sua matriz. Depois, escolha a profundidade da sua leitura: pagamento único, acesso permanente, e cada nível contempla o anterior.
             </p>
-            <div className="mm-landing-access-grid mt-8 text-left">
-              {[
-                ['Cálculo gratuito','Seu mapa completo e prévias das posições.'],
-                ['Minha Matriz Completa','Aprofundamento dos significados do mapa.'],
-                ['Minha Essência','Integração simbólica das energias.'],
-                ['Minha Jornada','Reflexões que relacionam o mapa à sua história.'],
-              ].map(([title,description])=><div key={title}><p className="t-card text-ivory">{title}</p><p className="t-caption mt-2 text-lavender">{description}</p></div>)}
+          </div>
+          <div className="mt-10 grid gap-4 lg:grid-cols-3">
+            {[
+              {
+                id: 'matriz', pillar: 'Descobrir', name: 'Minha Matriz Completa', cents: 3990,
+                copy: 'Conheça o universo que existe em você.',
+                items: ['Interpretação completa das 32 casas', 'Essência, talentos e propósitos', 'Canais do amor, dinheiro e linhagens', 'Bagagem kármica e chakras'],
+              },
+              {
+                id: 'essencia', pillar: 'Compreender', name: 'Minha Essência', cents: 7990, badge: 'Mais escolhida',
+                copy: 'Descubra como todas as partes de você se conectam.',
+                items: ['Tudo da Minha Matriz Completa', 'Leitura integrada e cruzamentos', 'Memórias da Alma completas', '10 créditos do Oráculo'],
+              },
+              {
+                id: 'jornada', pillar: 'Integrar', name: 'Minha Jornada', cents: 14990,
+                copy: 'Sua Matriz encontra a história que você viveu.',
+                items: ['Tudo da Minha Essência', 'Entrevista e linha do tempo pessoal', 'As 16 Mesas da Vida', '30 créditos + 1 Conexão de Almas'],
+              },
+            ].map((p) => (
+              <div key={p.id} className="mm-galaxy-panel flex flex-col rounded-2xl border border-line p-6">
+                <div className="flex items-center justify-between">
+                  <p className="t-eyebrow text-gold">{p.pillar}</p>
+                  {p.badge && <span className="t-caption rounded-full border border-gold/40 px-2 py-0.5 text-gold">{p.badge}</span>}
+                </div>
+                <h3 className="t-card mt-2 text-ivory">{p.name}</h3>
+                <p className="t-caption mt-1 text-lavender">{p.copy}</p>
+                <p className="t-h3 mt-4 text-ivory">
+                  {(p.cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                </p>
+                <p className="t-caption text-lavender/70">pagamento único · acesso permanente</p>
+                <ul className="t-body mt-4 flex-1 list-inside list-disc space-y-2 text-lavender">
+                  {p.items.map((i) => <li key={i}>{i}</li>)}
+                </ul>
+                <Button className="mt-6" variant={p.id === 'essencia' ? 'default' : 'outline'} asChild>
+                  <Link to="/calcular">Começar pela matriz <ArrowRight className="h-4 w-4" /></Link>
+                </Button>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </Section>
+
+      {/* 9b: Assinatura Meu Universo — continuidade, não um quarto nível */}
+      <Section id="meu-universo">
+        <Reveal>
+          <div className="mm-galaxy-panel rounded-2xl p-8 lg:p-12">
+            <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+              <div>
+                <p className="t-eyebrow text-lavender">Meu Universo · assinatura</p>
+                <h2 className="t-h2 mt-3 text-ivory">A descoberta é apenas <em className="editorial-accent">o começo.</em></h2>
+                <p className="t-body mt-4 max-w-xl text-lavender">
+                  Existem perguntas que surgem com o tempo, conexões que despertam novos
+                  sentimentos e ciclos que convidam você a olhar para dentro. Consulte seu
+                  Oráculo, explore novas conexões e encontre práticas para integrar seus
+                  aprendizados à vida. Sua jornada continua.
+                </p>
+                <ul className="t-body mt-5 grid list-inside list-disc gap-1 text-lavender sm:grid-cols-2">
+                  <li>30 créditos mensais do Oráculo</li>
+                  <li>Uma Conexão de Almas por mês</li>
+                  <li>Catálogo exclusivo do Templo Interior</li>
+                  <li>Conteúdos arquetípicos aprofundados</li>
+                </ul>
+                <p className="t-caption mt-4 text-lavender/70">
+                  Disponível para quem possui uma leitura individual. Renovação mensal,
+                  cancele quando quiser. Suas compras permanentes permanecem.
+                </p>
+              </div>
+              <div className="text-center lg:pr-4">
+                <p className="t-h2 text-ivory">R$ 29,90</p>
+                <p className="t-caption text-lavender">por mês</p>
+                <Button className="mt-5" size="lg" variant="outline" asChild>
+                  <Link to="/calcular">Conhecer <ArrowRight className="h-4 w-4" /></Link>
+                </Button>
+              </div>
             </div>
-            <p className="t-caption mt-5 text-lavender">Valores e condições dos acessos pagos serão confirmados no lançamento comercial.</p>
-            <Button className="mt-6" size="lg" asChild><Link to="/calcular">Descobrir minha matriz grátis <ArrowRight className="h-4 w-4"/></Link></Button>
           </div>
         </Reveal>
       </Section>

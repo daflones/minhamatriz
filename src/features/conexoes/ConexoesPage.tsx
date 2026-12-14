@@ -15,6 +15,11 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
 import { SoulConnectionHero } from '@/components/geometria/SoulConnection';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEntitled } from '@/features/commerce/Gate';
+import {
+  useConnectionBenefits, useProductQuote, usePurchase, formatBRL,
+} from '@/features/commerce/commerce-service';
 
 interface SavedConnection {
   id: string;
@@ -235,6 +240,7 @@ export function ConexaoDetailPage() {
         <SoulConnectionHero />
       </header>
 
+      <SoulConnectionGate connectionId={conn.id}>
       {/* Nove pontos */}
       <section className="rounded-2xl border border-line bg-plum-deep/60 p-5">
         <p className="t-eyebrow mb-4 text-gold">Nove pontos do vínculo</p>
@@ -289,6 +295,7 @@ export function ConexaoDetailPage() {
           Matriz conjunta — sobreposição dos nove pontos de ambas as matrizes.
         </p>
       </div>
+      </SoulConnectionGate>
 
       {/* Leituras conjuntas com IA */}
       <NossaLeituraPanel connectionId={conn.id} />
@@ -302,6 +309,120 @@ export function ConexaoDetailPage() {
         </p>
       </aside>
     </article>
+  );
+}
+
+/**
+ * Portão da Conexão de Almas: usuário com benefício disponível resgata;
+ * sem benefício compra avulso (R$ 9,90) — exige Minha Matriz Completa.
+ */
+function SoulConnectionGate({ connectionId, children }: { connectionId: string; children: React.ReactNode }) {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const { entitled } = useEntitled(`compatibility:${connectionId}:soul_connection`);
+  const { data: benefits } = useConnectionBenefits();
+  const { data: quote } = useProductQuote(user ? 'conexao_almas' : null, connectionId);
+  const purchase = usePurchase();
+  const [error, setError] = React.useState<string | null>(null);
+  const [redeeming, setRedeeming] = React.useState(false);
+  const available = (benefits ?? []).find((b) => b.status === 'available');
+
+  if (entitled) return <>{children}</>;
+
+  const redeem = async () => {
+    if (!available) return;
+    setRedeeming(true); setError(null);
+    const { error: e } = await supabase!.rpc('use_connection_benefit', {
+      p_benefit_id: available.id, p_connection_id: connectionId,
+    });
+    setRedeeming(false);
+    if (e) setError(e.message);
+    else void qc.invalidateQueries();
+  };
+
+  return (
+    <section className="rounded-2xl border border-gold/25 bg-gold/5 p-6 text-center">
+      <HeartHandshake className="mx-auto h-6 w-6 text-gold" />
+      <h3 className="t-card mt-3 text-ivory">Conexão de Almas</h3>
+      <p className="t-body mx-auto mt-2 max-w-md text-lavender">
+        A leitura da essência deste vínculo — nove pontos, bagagem compartilhada e
+        matriz conjunta. Disponível para quem possui a Minha Matriz Completa.
+      </p>
+      {!user ? (
+        <Button className="mt-5" asChild><Link to="/entrar">Entrar para continuar</Link></Button>
+      ) : (
+        <div className="mt-5 flex flex-col items-center gap-3">
+          {available && (
+            <Button onClick={() => void redeem()} disabled={redeeming}>
+              {redeeming ? 'Resgatando…' : 'Resgatar sua Conexão de Almas (benefício disponível)'}
+            </Button>
+          )}
+          {quote?.eligible ? (
+            <Button
+              variant={available ? 'outline' : 'default'}
+              disabled={purchase.isPending}
+              onClick={() => {
+                setError(null);
+                purchase.mutate({ productId: 'conexao_almas', scope: connectionId },
+                  { onError: (e) => setError(e.message) });
+              }}
+            >
+              {purchase.isPending ? 'Processando…' : `Adquirir por ${formatBRL(quote.final_cents ?? 990)}`}
+            </Button>
+          ) : quote ? (
+            <p className="t-caption text-lavender">
+              {quote.reason}{' '}
+              <Link to="/app/planos" className="text-gold underline-offset-2 hover:underline">ver jornadas</Link>
+            </p>
+          ) : (
+            <p className="t-caption text-lavender">Verificando…</p>
+          )}
+          {error && <p role="alert" className="t-caption text-red-300">{error}</p>}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Compra avulsa contextual de uma leitura do vínculo (essência/jornada). */
+function ConnectionProductGate({
+  connectionId, level, productId, children,
+}: {
+  connectionId: string;
+  level: 'essence' | 'journey';
+  productId: string;
+  children: React.ReactNode;
+}) {
+  const { user } = useAuth();
+  const { entitled } = useEntitled(`compatibility:${connectionId}:${level}`);
+  const { data: quote } = useProductQuote(user ? productId : null, connectionId);
+  const purchase = usePurchase();
+  const [error, setError] = React.useState<string | null>(null);
+
+  if (entitled) return <>{children}</>;
+  if (!user) return null;
+  return (
+    <div className="mt-4 rounded-xl border border-line bg-obsidian-sunken/60 p-4">
+      <p className="t-caption text-lavender">
+        {quote?.eligible
+          ? <>Leitura avulsa deste vínculo — {formatBRL(quote.final_cents ?? 0)}, acesso permanente.</>
+          : quote?.reason ?? 'Verificando…'}
+      </p>
+      {quote?.eligible && (
+        <Button
+          className="mt-3" size="sm"
+          disabled={purchase.isPending}
+          onClick={() => {
+            setError(null);
+            purchase.mutate({ productId, scope: connectionId },
+              { onError: (e) => setError(e.message) });
+          }}
+        >
+          {purchase.isPending ? 'Processando…' : 'Adquirir para esta conexão'}
+        </Button>
+      )}
+      {error && <p role="alert" className="t-caption mt-2 text-red-300">{error}</p>}
+    </div>
   );
 }
 
@@ -344,6 +465,11 @@ function NossaLeituraPanel({ connectionId }: { connectionId: string }) {
           ))}
         </div>
       </div>
+      <ConnectionProductGate
+        connectionId={connectionId}
+        level={kind === 'nossa_essencia' ? 'essence' : 'journey'}
+        productId={kind === 'nossa_essencia' ? 'nossa_essencia' : 'nossa_jornada'}
+      >
       {kind === 'nossa_jornada' && (
         <label className="mt-3 flex flex-col gap-1.5">
           <span className="t-caption text-lavender">Contexto do vínculo (opcional — história que vocês compartilham)</span>
@@ -357,13 +483,14 @@ function NossaLeituraPanel({ connectionId }: { connectionId: string }) {
         <p className="t-body mt-3 whitespace-pre-wrap text-ivory">{reading.text}</p>
       ) : (
         <p className="t-caption mt-3 text-lavender">
-          Explore os significados da matriz conjunta a partir das leituras publicadas. Consome cota mensal do seu plano.
+          Leitura adquirida para este vínculo — gere quantas vezes quiser.
         </p>
       )}
       {error && <p className="t-caption mt-2 text-destructive">{error}</p>}
       <Button className="mt-4" variant="outline" size="sm" onClick={run} disabled={busy}>
         {busy ? 'Gerando…' : reading ? 'Gerar novamente' : `Gerar ${kind === 'nossa_essencia' ? 'Nossa Essência' : 'Nossa Jornada'}`}
       </Button>
+      </ConnectionProductGate>
       {reading && reading.citations.length > 0 && (
         <p className="t-caption mt-3 text-lavender/70">
           Fontes: {reading.citations.map((c) => c.ref).join(' · ')}

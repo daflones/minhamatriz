@@ -17,6 +17,7 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { MatrixDiagram, MatrixHouseList } from '@/components/domain/MatrixDiagram';
 import { HouseDetailPanel } from './HouseDetailPanel';
+import { Gate } from '@/features/commerce/Gate';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -123,12 +124,26 @@ export function MatrixPage() {
 
         {/* Propósitos */}
         <TabsContent value="purposes">
-          <PurposesPanel result={result} />
+          <Gate
+            feature="matrix.full"
+            productId="matriz"
+            title="As interpretações dos seus propósitos"
+            description="Os três propósitos da sua matriz já estão calculados — a leitura editorial de cada um faz parte da Minha Matriz Completa."
+          >
+            <PurposesPanel result={result} />
+          </Gate>
         </TabsContent>
 
         {/* Chakras */}
         <TabsContent value="chakras">
-          <ChakrasPanel result={result} />
+          <Gate
+            feature="matrix.full"
+            productId="matriz"
+            title="A leitura simbólica dos seus chakras"
+            description="Cada célula do mapa de chakras abre a interpretação da energia naquela dimensão — parte da Minha Matriz Completa."
+          >
+            <ChakrasPanel result={result} />
+          </Gate>
         </TabsContent>
 
         {/* Ciclos → link da roda */}

@@ -27,6 +27,7 @@ const NAV_GROUPS: { label: string; items: { to: string; label: string; icon: typ
     label: 'Comércio',
     items: [
       { to: '/admin/orders', label: 'Pedidos', icon: Receipt, roles: ['owner', 'admin', 'financeiro', 'suporte'] },
+      { to: '/admin/commerce', label: 'Catálogo e regras', icon: Tags, roles: ['owner', 'admin', 'financeiro'] },
       { to: '/admin/plans', label: 'Planos', icon: Tags, roles: ['owner', 'admin', 'financeiro'] },
     ],
   },

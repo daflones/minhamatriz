@@ -38,6 +38,15 @@ async function rest(path: string, init?: RequestInit) {
   return r.status === 204 ? null : r.json();
 }
 
+async function rpc(name: string, args: Record<string, unknown>) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+    method: 'POST', headers, body: JSON.stringify(args),
+  });
+  if (!r.ok) throw new Error(`rpc ${name} ${r.status}: ${await r.text()}`);
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+
 interface Source { source: string; ref: string; title: string; excerpt: string }
 
 function words(q: string) {
@@ -206,6 +215,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return new Response('method', { status: 405, headers: CORS });
   let jobId = '';
+  let releaseCredits: { user: string; ref: string } | null = null;
   try {
     const authorization = req.headers.get('Authorization');
     if (!authorization?.startsWith('Bearer ')) return json({ error: 'UNAUTHORIZED' }, 401);
@@ -221,17 +231,34 @@ Deno.serve(async (req) => {
     if (job.status !== 'queued') return json({ error: 'JOB_NOT_QUEUED' }, 409);
     jobId = requestedId;
 
-    // Cota do plano
-    const sub = await rest(`/subscriptions?user_id=eq.${job.user_id}&status=eq.active&select=plan_id&limit=1`);
-    const planId = sub?.[0]?.plan_id ?? 'free';
-    const plan = (await rest(`/plans?id=eq.${planId}&select=ai_monthly_quota`))?.[0];
+    // Direitos: leituras IA exigem o entitlement do produto; oráculo consome créditos.
     const month = new Date().toISOString().slice(0, 7) + '-01';
     const usage = (await rest(`/ai_usage_monthly?user_id=eq.${job.user_id}&month=eq.${month}&select=requests,tokens_in,tokens_out`))?.[0];
-    if (plan && (usage?.requests ?? 0) >= plan.ai_monthly_quota) {
-      await rest(`/ai_jobs?id=eq.${jobId}`, {
-        method: 'PATCH', body: JSON.stringify({ status: 'failed', error: 'QUOTA_EXCEEDED' }),
-      });
-      return json({ error: 'QUOTA_EXCEEDED' }, 429);
+    const creditRef = `oracle:${jobId}`;
+    if (job.kind === 'minha_essencia' || job.kind === 'minha_jornada') {
+      const need = job.kind === 'minha_essencia' ? 'essence.report' : 'journey.report';
+      const ok = await rpc('has_entitlement', { p_user: job.user_id, p_key: need });
+      if (!ok) {
+        await rest(`/ai_jobs?id=eq.${jobId}`, {
+          method: 'PATCH', body: JSON.stringify({ status: 'failed', error: 'NO_ENTITLEMENT' }),
+        });
+        return json({ error: 'NO_ENTITLEMENT' }, 403);
+      }
+    }
+    if (job.kind === 'oraculo') {
+      const deep = job.input?.deep === true;
+      const costs = (await rest(`/commerce_settings?key=eq.oracle_costs&select=value`))?.[0]?.value
+        ?? { standard: 1, deep: 3 };
+      const cost = deep ? Number(costs.deep ?? 3) : Number(costs.standard ?? 1);
+      try {
+        await rpc('consume_oracle_credits', { p_user: job.user_id, p_qty: cost, p_reference: creditRef });
+        releaseCredits = { user: job.user_id, ref: creditRef };
+      } catch {
+        await rest(`/ai_jobs?id=eq.${jobId}`, {
+          method: 'PATCH', body: JSON.stringify({ status: 'failed', error: 'INSUFFICIENT_CREDITS' }),
+        });
+        return json({ error: 'INSUFFICIENT_CREDITS' }, 429);
+      }
     }
 
     // Contexto por tipo de leitura
@@ -289,6 +316,13 @@ Deno.serve(async (req) => {
         });
         return json({ error: 'NO_CONNECTION' }, 400);
       }
+      const need = `compatibility:${connId}:${job.kind === 'nossa_essencia' ? 'essence' : 'journey'}`;
+      if (!await rpc('has_entitlement', { p_user: job.user_id, p_key: need })) {
+        await rest(`/ai_jobs?id=eq.${jobId}`, {
+          method: 'PATCH', body: JSON.stringify({ status: 'failed', error: 'NO_ENTITLEMENT' }),
+        });
+        return json({ error: 'NO_ENTITLEMENT' }, 403);
+      }
       const ctx = await matrixContext(conn.joint_snapshot, `matriz conjunta do vínculo "${conn.display_name}" (${conn.relation_type})`);
       prompt = ctx.prompt;
       sources.push(...ctx.sources);
@@ -317,7 +351,9 @@ Deno.serve(async (req) => {
       }),
     });
 
-    // cota mensal
+    releaseCredits = null; // geração bem-sucedida — consumo consolidado
+
+    // estatísticas mensais (só métrica; a cobrança é por créditos)
     await rest(`/ai_usage_monthly`, {
       method: 'POST',
       body: JSON.stringify({
@@ -331,7 +367,11 @@ Deno.serve(async (req) => {
 
     return json({ ok: true, citations: citations.length, model: gen.model });
   } catch (e) {
+    // falha na geração → libera a reserva de créditos
     try {
+      if (releaseCredits) {
+        await rpc('release_oracle_credits', { p_user: releaseCredits.user, p_reference: releaseCredits.ref });
+      }
       if (jobId) await rest(`/ai_jobs?id=eq.${jobId}`, {
         method: 'PATCH', body: JSON.stringify({ status: 'failed', error: String(e).slice(0, 500) }),
       });

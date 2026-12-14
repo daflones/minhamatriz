@@ -10,7 +10,12 @@ import { Button } from '@/components/ui/button';
 import { Badge, EmptyState, ErrorState, Skeleton } from '@/components/ui/feedback';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
 import { formatDateTimeBR } from '@/lib/utils';
+import { supabase } from '@/lib/supabase';
+import {
+  useAllProducts, useCommerceSettings, type CommerceProduct,
+} from '@/features/commerce/commerce-service';
 
 /* ---------- Componentes base compartilhados ---------- */
 
@@ -496,5 +501,196 @@ export function AdminAuditPage() {
       </AdminTable>
       {!data?.length && <EmptyState title="Sem registros" description="Ações administrativas auditadas aparecerão aqui." />}
     </div>
+  );
+}
+
+/* ---------- Comércio: catálogo, settings e concessões ---------- */
+
+export function AdminCommercePage() {
+  const { data: products, isLoading, error } = useAllProducts();
+  const { data: settings } = useCommerceSettings();
+  const [editing, setEditing] = React.useState<CommerceProduct | null>(null);
+  const [settingEdit, setSettingEdit] = React.useState<{ key: string; value: string } | null>(null);
+  const [grantUser, setGrantUser] = React.useState('');
+  const [grantQty, setGrantQty] = React.useState('10');
+  const [grantReason, setGrantReason] = React.useState('');
+  const [grantBusy, setGrantBusy] = React.useState(false);
+
+  if (isLoading) return <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-14" />)}</div>;
+  if (error) return <ErrorState title="Não foi possível carregar o catálogo" description={error.message} />;
+
+  const saveSetting = async () => {
+    if (!settingEdit) return;
+    let value: unknown;
+    try { value = JSON.parse(settingEdit.value); } catch { toast.error('JSON inválido.'); return; }
+    const { error: e } = await supabase!.rpc('admin_update_setting', {
+      p_key: settingEdit.key, p_value: value,
+    });
+    if (e) toast.error(e.message);
+    else { toast.success(`Setting ${settingEdit.key} atualizado.`); setSettingEdit(null); }
+  };
+
+  const grant = async (benefit: boolean) => {
+    if (!grantUser.trim() || !grantReason.trim()) { toast.error('Usuário e motivo são obrigatórios.'); return; }
+    setGrantBusy(true);
+    const { error: e } = benefit
+      ? await supabase!.rpc('admin_grant_benefit', { p_user_id: grantUser.trim(), p_reason: grantReason.trim() })
+      : await supabase!.rpc('admin_grant_credits', {
+          p_user_id: grantUser.trim(), p_qty: Number(grantQty), p_reason: grantReason.trim(),
+        });
+    setGrantBusy(false);
+    if (e) toast.error(e.message);
+    else toast.success(benefit ? 'Benefício concedido.' : 'Créditos concedidos.');
+  };
+
+  return (
+    <div className="flex flex-col gap-8">
+      <section className="flex flex-col gap-4">
+        <div>
+          <p className="t-eyebrow text-gold">Catálogo</p>
+          <h2 className="t-h3 mt-1 text-ivory">Produtos e preços</h2>
+          <p className="t-caption mt-1 text-lavender/60">
+            Edições auditadas. Upgrades deduzem o nível anterior no servidor — o preço aqui é o valor cheio.
+          </p>
+        </div>
+        <AdminTable head={['Produto', 'Tipo', 'Preço', 'Status', 'Ações']}>
+          {(products ?? []).map((p) => (
+            <tr key={p.id}>
+              <td className={tdStrong}>{p.name}<span className="t-caption ml-2 text-lavender/50">{p.id}</span></td>
+              <td className={td}>{p.kind}{p.rank ? ` · nível ${p.rank}` : ''}</td>
+              <td className={td}>{formatBRL(p.price_cents)}</td>
+              <td className={td}><StatusBadge status={p.active ? 'active' : 'archived'} /></td>
+              <td className={td}><Button size="sm" variant="outline" onClick={() => setEditing(p)}>Editar</Button></td>
+            </tr>
+          ))}
+        </AdminTable>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <div>
+          <p className="t-eyebrow text-gold">Políticas</p>
+          <h2 className="t-h3 mt-1 text-ivory">Custos e regras comerciais</h2>
+        </div>
+        <AdminTable head={['Chave', 'Valor', 'Ações']}>
+          {Object.entries(settings ?? {}).map(([k, v]) => (
+            <tr key={k}>
+              <td className={tdStrong}>{k}</td>
+              <td className={td}><code className="t-caption text-lavender/80">{JSON.stringify(v)}</code></td>
+              <td className={td}>
+                <Button size="sm" variant="outline" onClick={() => setSettingEdit({ key: k, value: JSON.stringify(v) })}>Editar</Button>
+              </td>
+            </tr>
+          ))}
+        </AdminTable>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <div>
+          <p className="t-eyebrow text-gold">Concessões manuais</p>
+          <h2 className="t-h3 mt-1 text-ivory">Créditos e benefícios</h2>
+          <p className="t-caption mt-1 text-lavender/60">Cada concessão vira grant auditado com motivo obrigatório.</p>
+        </div>
+        <div className="grid gap-3 rounded-2xl border border-line p-5 sm:grid-cols-[1fr_8rem_1fr_auto_auto]">
+          <input value={grantUser} onChange={(e) => setGrantUser(e.target.value)} placeholder="UUID do usuário"
+            className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory" />
+          <input value={grantQty} onChange={(e) => setGrantQty(e.target.value)} inputMode="numeric" placeholder="Qtd"
+            className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory" />
+          <input value={grantReason} onChange={(e) => setGrantReason(e.target.value)} placeholder="Motivo (obrigatório)"
+            className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory" />
+          <Button variant="outline" disabled={grantBusy} onClick={() => void grant(false)}>+ Créditos</Button>
+          <Button variant="outline" disabled={grantBusy} onClick={() => void grant(true)}>+ Conexão de Almas</Button>
+        </div>
+      </section>
+
+      {editing && <ProductEditor product={editing} onClose={() => setEditing(null)} />}
+      {settingEdit && (
+        <Dialog open onOpenChange={(o) => !o && setSettingEdit(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Editar setting · {settingEdit.key}</DialogTitle>
+              <DialogDescription>Valor JSON — alteração auditada.</DialogDescription>
+            </DialogHeader>
+            <textarea
+              value={settingEdit.value}
+              onChange={(e) => setSettingEdit({ ...settingEdit, value: e.target.value })}
+              rows={5}
+              className="mt-3 w-full rounded-lg border border-line bg-obsidian-sunken px-3 py-2 font-mono text-sm text-ivory"
+            />
+            <div className="mt-3 flex gap-2">
+              <Button onClick={() => void saveSetting()}>Salvar</Button>
+              <Button variant="ghost" onClick={() => setSettingEdit(null)}>Cancelar</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+    </div>
+  );
+}
+
+function ProductEditor({ product, onClose }: { product: CommerceProduct; onClose: () => void }) {
+  const qc = useQueryClient();
+  const [name, setName] = React.useState(product.name);
+  const [price, setPrice] = React.useState((product.price_cents / 100).toFixed(2).replace('.', ','));
+  const [active, setActive] = React.useState(product.active);
+  const [copy, setCopy] = React.useState(product.copy ?? '');
+  const [grants, setGrants] = React.useState(() => JSON.stringify(product.grants ?? {}, null, 2));
+  const [saving, setSaving] = React.useState(false);
+
+  const submit = async () => {
+    const cents = Math.round(Number(price.replace(/\./g, '').replace(',', '.')) * 100);
+    if (!Number.isFinite(cents) || cents < 0) { toast.error('Preço inválido.'); return; }
+    let g: unknown;
+    try { g = JSON.parse(grants); } catch { toast.error('JSON de grants inválido.'); return; }
+    setSaving(true);
+    const { error } = await supabase!.rpc('admin_update_product', {
+      p_product_id: product.id, p_name: name.trim(), p_price_cents: cents,
+      p_active: active, p_grants: g, p_copy: copy.trim() || null,
+    });
+    setSaving(false);
+    if (error) toast.error(error.message);
+    else { toast.success(`Produto ${product.id} atualizado.`); void qc.invalidateQueries(); onClose(); }
+  };
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Editar produto · {product.id}</DialogTitle>
+          <DialogDescription>Alteração auditada — a trilha guarda antes/depois.</DialogDescription>
+        </DialogHeader>
+        <div className="mt-3 flex flex-col gap-4">
+          <label className="flex flex-col gap-1.5">
+            <span className="t-caption text-lavender">Nome</span>
+            <input value={name} onChange={(e) => setName(e.target.value)}
+              className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory" />
+          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1.5">
+              <span className="t-caption text-lavender">Preço (R$)</span>
+              <input value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal"
+                className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory" />
+            </label>
+            <label className="flex items-center gap-2 pt-6">
+              <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+              <span className="t-caption text-lavender">Ativo no catálogo</span>
+            </label>
+          </div>
+          <label className="flex flex-col gap-1.5">
+            <span className="t-caption text-lavender">Copy</span>
+            <textarea value={copy} onChange={(e) => setCopy(e.target.value)} rows={3}
+              className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory" />
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className="t-caption text-lavender">Grants (JSON) — entitlements, créditos, benefícios, requisitos</span>
+            <textarea value={grants} onChange={(e) => setGrants(e.target.value)} rows={8}
+              className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 font-mono text-xs text-ivory" />
+          </label>
+          <div className="flex gap-2">
+            <Button onClick={() => void submit()} disabled={saving}>Salvar</Button>
+            <Button variant="ghost" onClick={onClose}>Cancelar</Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

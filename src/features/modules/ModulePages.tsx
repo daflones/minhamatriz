@@ -1,9 +1,15 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { arcanaRoman } from '@domain/index';
 import { useMatrix } from '@/features/matrix/matrix-context';
 import { useAuth } from '@/features/auth/auth-context';
 import { usePublishedPractices } from '@/features/reading/content-service';
+import { supabase } from '@/lib/supabase';
+import {
+  useProducts, useProductQuote, usePurchase, useCreditBalance,
+  useMySubscription, formatBRL, type CommerceProduct,
+} from '@/features/commerce/commerce-service';
 import {
   BreathingCircle,
 } from '@/components/geometria';
@@ -106,6 +112,9 @@ export function OraculoPage() {
   const [busy, setBusy] = React.useState(false);
   const [asked, setAsked] = React.useState('');
   const suggestions = ORACLE_QUESTIONS;
+  const { data: balance } = useCreditBalance();
+  const qc = useQueryClient();
+  const noCredits = !!user && balance === 0;
 
   const ask = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,6 +127,7 @@ export function OraculoPage() {
       const result = await askOracle(question.trim());
       setAnswer({ text: result.text, citations: result.citations, provider: result.provider });
       if(result.provider !== "error")window.dispatchEvent(new CustomEvent("mm:experience-sound",{detail:"oracle"}));
+      void qc.invalidateQueries({ queryKey: ['credit-balance'] });
       setQuestion("");
     } catch (err) {
       setAnswer({ text: err instanceof Error ? err.message : 'Erro ao consultar.', citations: [], provider: 'error' });
@@ -146,10 +156,26 @@ export function OraculoPage() {
           {answer.citations.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{answer.citations.map(c => <Badge key={c.ref} variant="muted">{c.ref} · {c.title}</Badge>)}</div>}
         </div>}
         <p className="t-caption mt-3 text-lavender">O Oráculo oferece perspectivas simbólicas para refletir e escolher com autonomia, não previsões ou decisões prontas.</p>
+        {user && (
+          <div className="mt-4 flex items-center justify-between rounded-xl border border-line bg-obsidian-sunken/60 px-4 py-2">
+            <p className="t-caption text-lavender">
+              Consulta comum: <strong className="text-ivory">1 crédito</strong>
+            </p>
+            <p className="t-caption text-lavender">
+              Saldo: <strong className={balance === 0 ? 'text-red-300' : 'text-gold'}>{balance ?? '…'}</strong>
+            </p>
+          </div>
+        )}
+        {noCredits && (
+          <div className="mt-4">
+            <p className="t-body mb-3 text-lavender">Seus créditos acabaram — adicione um pacote para continuar:</p>
+            <CreditPacks />
+          </div>
+        )}
         <form onSubmit={ask} className="mm-oracle-composer">
           <label htmlFor="oracle-q" className="sr-only">Sua pergunta</label>
-          <textarea id="oracle-q" value={question} onChange={e => setQuestion(e.target.value)} rows={3} placeholder="Converse com seu Oráculo…" disabled={busy} className="w-full resize-y bg-transparent p-3 text-ivory placeholder:text-lavender/60 focus-visible:outline-2 focus-visible:outline-gold" />
-          <div className="flex items-center justify-between gap-3 px-3 pb-3"><span className="t-caption text-lavender">Uma pergunta de cada vez</span><Button type="submit" size="icon" aria-label="Enviar pergunta" disabled={busy || !question.trim()}><ArrowUp /></Button></div>
+          <textarea id="oracle-q" value={question} onChange={e => setQuestion(e.target.value)} rows={3} placeholder="Converse com seu Oráculo…" disabled={busy || noCredits} className="w-full resize-y bg-transparent p-3 text-ivory placeholder:text-lavender/60 focus-visible:outline-2 focus-visible:outline-gold" />
+          <div className="flex items-center justify-between gap-3 px-3 pb-3"><span className="t-caption text-lavender">Uma pergunta de cada vez</span><Button type="submit" size="icon" aria-label="Enviar pergunta" disabled={busy || noCredits || !question.trim()}><ArrowUp /></Button></div>
         </form>
       </section>
       {!user && (
@@ -165,108 +191,227 @@ export function OraculoPage() {
 
 /* ---------- Planos + checkout sandbox ---------- */
 
-const SANDBOX_PLANS = [
-  {
-    id: 'free' as const, name: 'Gratuito', quota: 0,
-    items: ['Matriz completa (32 posições)', 'Roda da vida e 16 capítulos', 'Propósitos, canais e chakras', '1 conexão de compatibilidade'],
-  },
-  {
-    id: 'essencia' as const, name: 'Minha Essência', quota: 50, badge: 'Nível 2',
-    items: ['Tudo do gratuito', 'Leitura aprofundada das casas', 'Essência com IA sobre a base editorial', '50 leituras com IA/mês', '10 conexões'],
-  },
-  {
-    id: 'jornada' as const, name: 'Minha Jornada', quota: 300, badge: 'Nível 3',
-    items: ['Tudo da Essência', 'Jornada com IA + sua história', 'Perguntas ao Oráculo', '300 leituras com IA/mês', '50 conexões'],
-  },
-];
+const MAIN_PRODUCT_FEATURES: Record<string, string[]> = {
+  matriz: [
+    'Interpretação completa das 32 casas',
+    'Essência, talentos e propósitos',
+    'Canais do amor, dinheiro e linhagens',
+    'Bagagem kármica e chakras',
+    'Conexão Arquetípica, Roda da Vida e Diário',
+  ],
+  essencia: [
+    'Tudo da Minha Matriz Completa',
+    'Leitura integrada e cruzamentos entre energias',
+    'Padrões emocionais, afetivos e comportamentais',
+    'Memórias da Alma completas',
+    '10 créditos de cortesia para o Oráculo',
+  ],
+  jornada: [
+    'Tudo da Minha Essência',
+    'Entrevista e linha do tempo pessoal',
+    'As 16 Mesas da Vida completas',
+    'Práticas direcionadas à sua história',
+    '30 créditos + 1 Conexão de Almas de cortesia',
+  ],
+};
 
-export function PlanosPage() {
+/** Card de produto com cotação calculada no servidor (upgrade deduz o já possuído). */
+function ProductCard({ product }: { product: CommerceProduct }) {
   const { user } = useAuth();
-  const [active, setActive] = React.useState<string | null>(null);
-  const [busy, setBusy] = React.useState<string | null>(null);
-  const [message, setMessage] = React.useState<string | null>(null);
-  const [plans, setPlans] = React.useState<Record<string, { name: string; price_cents: number; ai_monthly_quota: number }>>({});
+  const { data: quote } = useProductQuote(user ? product.id : null);
+  const purchase = usePurchase();
+  const [error, setError] = React.useState<string | null>(null);
+  const owned = quote && !quote.eligible && quote.reason === 'você já possui este nível';
 
-  React.useEffect(() => {
-    void (async () => {
-      const { supabase } = await import('@/lib/supabase');
-      if (!supabase) return;
-      const { data } = await supabase.from('plans').select('id, name, price_cents, ai_monthly_quota');
-      setPlans(Object.fromEntries((data ?? []).map((p) => [p.id, p])));
-    })();
-  }, []);
+  return (
+    <div className={`flex flex-col rounded-2xl border p-6 ${owned ? 'border-gold bg-gold/5' : 'border-line bg-plum-deep/60'}`}>
+      <div className="flex items-center justify-between">
+        <p className="t-eyebrow text-gold">{product.pillar}</p>
+        {owned && <Badge variant="gold">seu</Badge>}
+      </div>
+      <h2 className="t-card mt-1 text-ivory">{product.name}</h2>
+      {product.copy && <p className="t-caption mt-2 text-lavender">{product.copy}</p>}
+      <ul className="t-body mt-4 flex-1 list-inside list-disc space-y-2 text-lavender">
+        {(MAIN_PRODUCT_FEATURES[product.id] ?? []).map((i) => <li key={i}>{i}</li>)}
+      </ul>
+      <div className="mt-5">
+        {!user ? (
+          <Button className="w-full" asChild><Link to="/entrar">Entrar para adquirir</Link></Button>
+        ) : !quote ? (
+          <p className="t-caption text-lavender">Carregando…</p>
+        ) : owned ? (
+          <Button className="w-full" variant="outline" disabled>Adquirido — acesso permanente</Button>
+        ) : quote.eligible ? (
+          <>
+            <p className="t-body text-ivory">
+              {formatBRL(quote.final_cents ?? product.price_cents)}
+              <span className="t-caption ml-2 text-lavender">pagamento único · acesso permanente</span>
+            </p>
+            {quote.is_upgrade && !!quote.deduction_cents && (
+              <p className="t-caption mt-1 text-gold">
+                Upgrade: {formatBRL(quote.price_cents ?? 0)} − {formatBRL(quote.deduction_cents)} do que você já possui
+              </p>
+            )}
+            <Button
+              className="mt-3 w-full"
+              disabled={purchase.isPending}
+              onClick={() => {
+                setError(null);
+                purchase.mutate({ productId: product.id }, { onError: (e) => setError(e.message) });
+              }}
+            >
+              {purchase.isPending ? 'Processando…' : quote.is_upgrade ? 'Fazer upgrade' : 'Adquirir'}
+            </Button>
+            {error && <p role="alert" className="t-caption mt-2 text-red-300">{error}</p>}
+          </>
+        ) : (
+          <p className="t-caption text-lavender">{quote.reason}</p>
+        )}
+      </div>
+    </div>
+  );
+}
 
-  React.useEffect(() => {
-    if (!user) return;
-    void (async () => {
-      const { supabase } = await import('@/lib/supabase');
-      const { data } = await supabase!
-        .from('subscriptions').select('plan_id')
-        .eq('status', 'active').order('created_at', { ascending: false }).limit(1);
-      setActive(data?.[0]?.plan_id ?? 'free');
-    })();
-  }, [user]);
+/** Card da assinatura Meu Universo — separada dos produtos de compra única. */
+function UniversoCard({ product }: { product: CommerceProduct }) {
+  const { user } = useAuth();
+  const { data: quote } = useProductQuote(user ? product.id : null);
+  const { data: sub } = useMySubscription();
+  const purchase = usePurchase();
+  const [error, setError] = React.useState<string | null>(null);
+  const qc = useQueryClient();
+  const subActive = sub?.plan_id === 'meu_universo' && new Date(sub.current_period_end) > new Date();
 
-  /** Checkout sandbox: RPC sandbox_checkout (provider 'manual') — troca por sessão Stripe quando houver chaves. */
-  const checkoutSandbox = async (planId: string) => {
-    if (!user) return;
-    setBusy(planId); setMessage(null);
-    const { supabase } = await import('@/lib/supabase');
-    const { error } = await supabase!.rpc('sandbox_checkout', { p_plan_id: planId });
-    setBusy(null);
-    if (error) setMessage(`Erro: ${error.message}`);
-    else { setActive(planId); setMessage(`Plano ${planId} ativado (sandbox — sem cobrança).`); }
+  const cancel = async () => {
+    if (!sub) return;
+    const { error: e } = await supabase!.rpc('cancel_subscription', { p_subscription_id: sub.id });
+    if (e) setError(e.message);
+    void qc.invalidateQueries();
+  };
+  const renew = async () => {
+    if (!sub) return;
+    const { error: e } = await supabase!.rpc('renew_subscription_cycle', { p_subscription_id: sub.id });
+    if (e) setError(e.message);
+    void qc.invalidateQueries();
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="text-center">
-        <p className="t-eyebrow text-gold">Planos</p>
-        <h1 className="t-h1 mt-2 text-ivory">Escolha a sua profundidade</h1>
-        <p className="t-body mx-auto mt-3 max-w-xl text-lavender">
-          Ambiente de desenvolvimento — checkout em modo <strong>sandbox</strong>
-          {' '}(provider manual, sem cobrança). O checkout Stripe entra com as chaves.
-        </p>
-      </header>
-      {message && <p role="status" className="t-caption mx-auto rounded-lg border border-gold/25 bg-gold/5 px-4 py-2 text-gold">{message}</p>}
-      <div className="grid gap-4 lg:grid-cols-3">
-        {SANDBOX_PLANS.map((p) => {
-          const isActive = active === p.id;
-          return (
-            <div key={p.id} className={`flex flex-col rounded-2xl border p-6 ${isActive ? 'border-gold bg-gold/5' : 'border-line bg-plum-deep/60'}`}>
-              <div className="flex items-center justify-between">
-                <h2 className="t-card text-ivory">{plans[p.id]?.name ?? p.name}</h2>
-                {isActive ? <Badge variant="gold">ativo</Badge> : p.badge && <Badge variant="muted">{p.badge}</Badge>}
-              </div>
-              <p className="t-caption mt-1 text-gold">
-                {plans[p.id]?.price_cents
-                  ? `${(plans[p.id].price_cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/mês`
-                  : 'Gratuito'}
-              </p>
-              <ul className="t-body mt-4 flex-1 list-inside list-disc space-y-2 text-lavender">
-                {p.items.map((i) => <li key={i}>{i}</li>)}
-              </ul>
-              {p.id === 'free' ? (
-                <Button className="mt-6" variant="outline" asChild={!user}>
-                  {user ? <span>Plano base</span> : <Link to="/calcular">Começar grátis</Link>}
-                </Button>
-              ) : user ? (
-                <Button
-                  className="mt-6" variant={isActive ? 'outline' : 'default'}
-                  disabled={isActive || busy === p.id}
-                  onClick={() => void checkoutSandbox(p.id)}
-                >
-                  {busy === p.id ? 'Ativando…' : isActive ? 'Plano atual' : 'Ativar (sandbox)'}
-                </Button>
-              ) : (
-                <Button className="mt-6" variant="outline" asChild>
-                  <Link to="/entrar">Entrar para assinar</Link>
-                </Button>
-              )}
-            </div>
-          );
-        })}
+    <div className="rounded-2xl border border-lavender/25 bg-obsidian-sunken/60 p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="t-eyebrow text-lavender">{product.pillar}</p>
+          <h2 className="t-card mt-1 text-ivory">{product.name}</h2>
+          <p className="t-body mt-2 max-w-xl text-lavender">{product.copy}</p>
+        </div>
+        <p className="t-h3 text-ivory">{formatBRL(product.price_cents)}<span className="t-caption text-lavender">/mês</span></p>
       </div>
+      <ul className="t-body mt-4 grid list-inside list-disc gap-1 text-lavender sm:grid-cols-2">
+        <li>30 créditos mensais para o Oráculo</li>
+        <li>Uma Conexão de Almas por mês</li>
+        <li>Catálogo exclusivo do Templo Interior</li>
+        <li>Conteúdos arquetípicos aprofundados</li>
+      </ul>
+      <p className="t-caption mt-3 text-lavender">
+        Exige uma leitura individual (Minha Matriz Completa ou superior). Créditos e
+        conexão mensais não acumulam entre ciclos. Cancele quando quiser — suas
+        compras permanentes e conexões geradas permanecem.
+      </p>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        {!user ? (
+          <Button asChild><Link to="/entrar">Entrar para assinar</Link></Button>
+        ) : subActive ? (
+          <>
+            <Badge variant="gold">ativa até {new Date(sub!.current_period_end).toLocaleDateString('pt-BR')}</Badge>
+            <Button variant="outline" size="sm" onClick={() => void renew()}>Simular renovação (sandbox)</Button>
+            <Button variant="ghost" size="sm" onClick={() => void cancel()}>Cancelar assinatura</Button>
+          </>
+        ) : quote?.eligible ? (
+          <Button
+            disabled={purchase.isPending}
+            onClick={() => {
+              setError(null);
+              purchase.mutate({ productId: product.id }, { onError: (e) => setError(e.message) });
+            }}
+          >
+            {purchase.isPending ? 'Processando…' : 'Assinar Meu Universo'}
+          </Button>
+        ) : (
+          <p className="t-caption text-lavender">{quote?.reason ?? '…'}</p>
+        )}
+      </div>
+      {error && <p role="alert" className="t-caption mt-2 text-red-300">{error}</p>}
+    </div>
+  );
+}
+
+/** Pacotes avulsos de créditos — contexto do Oráculo / área de compras. */
+export function CreditPacks() {
+  const { user } = useAuth();
+  const { data: packs } = useProducts('credit_pack');
+  const { data: balance } = useCreditBalance();
+  const purchase = usePurchase();
+  const [error, setError] = React.useState<string | null>(null);
+  if (!packs?.length) return null;
+  return (
+    <div className="rounded-2xl border border-line bg-plum-deep/60 p-5">
+      <div className="flex items-center justify-between">
+        <p className="t-ui text-ivory">Créditos do Oráculo</p>
+        {balance != null && <Badge variant="gold">{balance} disponíveis</Badge>}
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        {packs.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            disabled={!user || purchase.isPending}
+            onClick={() => {
+              setError(null);
+              purchase.mutate({ productId: p.id }, { onError: (e) => setError(e.message) });
+            }}
+            className="rounded-xl border border-line bg-obsidian-sunken/60 p-4 text-left transition-colors hover:border-gold/50 disabled:opacity-60"
+          >
+            <p className="t-ui text-ivory">{p.name}</p>
+            <p className="t-caption mt-1 text-gold">{formatBRL(p.price_cents)}</p>
+          </button>
+        ))}
+      </div>
+      {!user && <p className="t-caption mt-3 text-lavender"><Link to="/entrar" className="text-gold underline">Entre</Link> para comprar créditos.</p>}
+      {error && <p role="alert" className="t-caption mt-2 text-red-300">{error}</p>}
+    </div>
+  );
+}
+
+export function PlanosPage() {
+  const { user } = useAuth();
+  const { data: products } = useProducts();
+  const main = (products ?? []).filter((p) => p.kind === 'one_time' && p.rank > 0);
+  const universo = (products ?? []).find((p) => p.id === 'meu_universo');
+
+  return (
+    <div className="flex flex-col gap-8">
+      <header className="text-center">
+        <p className="t-eyebrow text-gold">Jornadas</p>
+        <h1 className="t-h1 mt-2 text-ivory">Descobrir · Compreender · Integrar</h1>
+        <p className="t-body mx-auto mt-3 max-w-xl text-lavender">
+          Três níveis cumulativos de leitura — pagamento único, acesso permanente.
+          Quem já tem um nível paga só a diferença no upgrade.
+        </p>
+        <p className="t-caption mt-2 text-lavender/60">Ambiente sandbox — sem cobrança real.</p>
+      </header>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        {main.map((p) => <ProductCard key={p.id} product={p} />)}
+      </div>
+
+      {universo && <UniversoCard product={universo} />}
+
+      {user && <CreditPacks />}
+
+      <p className="t-caption mx-auto max-w-2xl text-center text-lavender/70">
+        Produtos relacionais (Conexão de Almas, Nossa Conexão…) aparecem dentro de
+        Conexões. Mesas da Vida avulsas aparecem na Roda da Vida. Memórias da Alma
+        avulsas aparecem na página de Memórias.
+      </p>
     </div>
   );
 }
@@ -311,47 +456,23 @@ export function PerfilPage() {
 
 function QuotaPanel() {
   const { user } = useAuth();
-  const [info, setInfo] = React.useState<{ plan: string; quota: number; used: number } | null>(null);
+  const { data: balance } = useCreditBalance();
+  const { data: sub } = useMySubscription();
 
-  React.useEffect(() => {
-    if (!user) return;
-    void (async () => {
-      const { supabase } = await import('@/lib/supabase');
-      if (!supabase) return;
-      const month = new Date().toISOString().slice(0, 7) + '-01';
-      const [{ data: sub }, { data: usage }] = await Promise.all([
-        supabase.from('subscriptions').select('plan_id').eq('status', 'active').limit(1),
-        supabase.from('ai_usage_monthly').select('requests').eq('month', month).limit(1),
-      ]);
-      const planId = (sub?.[0]?.plan_id as string | undefined) ?? 'free';
-      const { data: plan } = await supabase.from('plans').select('ai_monthly_quota').eq('id', planId).single();
-      setInfo({ plan: planId, quota: plan?.ai_monthly_quota ?? 0, used: usage?.[0]?.requests ?? 0 });
-    })();
-  }, [user]);
-
-  if (!info) return null;
-  const pct = info.quota > 0 ? Math.min(100, Math.round((info.used / info.quota) * 100)) : 0;
+  if (!user) return null;
   return (
     <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-5">
       <div className="flex items-center justify-between">
-        <p className="t-ui text-ivory">Leituras com IA</p>
-        <Badge variant={info.plan === 'free' ? 'muted' : 'gold'}>{info.plan}</Badge>
+        <p className="t-ui text-ivory">Créditos do Oráculo</p>
+        {sub && <Badge variant="gold">{sub.plan_id === 'meu_universo' ? 'Meu Universo' : sub.plan_id}</Badge>}
       </div>
-      {info.quota > 0 ? (
-        <>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-plum">
-            <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${pct}%` }} />
-          </div>
-          <p className="t-caption mt-2 text-lavender">
-            {info.used} de {info.quota} leituras este mês
-          </p>
-        </>
-      ) : (
-        <p className="t-caption mt-2 text-lavender">
-          O plano gratuito não inclui leituras com IA —{' '}
-          <Link to="/app/planos" className="text-gold underline-offset-2 hover:underline">ver planos</Link>.
-        </p>
-      )}
+      <p className="t-body mt-3 text-ivory">
+        {balance ?? 0} {balance === 1 ? 'crédito disponível' : 'créditos disponíveis'}
+      </p>
+      <p className="t-caption mt-2 text-lavender">
+        Cada consulta comum consome 1 crédito. Pacotes avulsos e benefícios em{' '}
+        <Link to="/app/planos" className="text-gold underline-offset-2 hover:underline">Jornadas</Link>.
+      </p>
     </div>
   );
 }

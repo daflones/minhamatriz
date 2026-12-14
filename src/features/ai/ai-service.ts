@@ -49,8 +49,8 @@ export async function askOracle(question: string): Promise<AiJobResult> {
       });
       if (fnErr) {
         const { data: failed } = await supabase.from('ai_jobs').select('error').eq('id', job.id).single();
-        throw new Error(failed?.error === 'QUOTA_EXCEEDED'
-          ? 'Cota mensal de leituras com IA esgotada no seu plano.'
+        throw new Error(failed?.error === 'INSUFFICIENT_CREDITS'
+          ? 'Seus créditos do Oráculo acabaram — adicione um pacote para continuar.'
           : failed?.error ?? fnErr.message);
       }
       const { data: done } = await supabase

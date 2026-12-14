@@ -5,6 +5,7 @@ import {
 } from '@domain/index';
 import { useMatrix } from './matrix-context';
 import { useHouseInterpretation } from '@/features/reading/content-service';
+import { Gate } from '@/features/commerce/Gate';
 import { Button } from '@/components/ui/button';
 import { Badge, ContentPending, ErrorState, CentelhaLoading } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
@@ -36,13 +37,20 @@ export function HouseReadingPage() {
   const arcanaId = result.positions[houseCode];
   const arcana = arcanaById(arcanaId);
   return (
-    <HouseReadingBody
+    <Gate
+      feature="matrix.full"
+      productId="matriz"
+      title={`A leitura completa de ${house.label}`}
+      description={`Sua casa ${houseCode} carrega a energia ${arcanaRoman(arcanaId)} — ${arcana.name}. A interpretação posicional completa faz parte da Minha Matriz Completa.`}
+    >
+      <HouseReadingBody
       houseCode={houseCode}
       arcanaId={arcanaId}
       arcanaName={arcana.name}
       onPrev={() => navigate(`/app/matriz/casa/${order[(order.indexOf(houseCode) + 31) % 32]}`)}
       onNext={() => navigate(`/app/matriz/casa/${order[(order.indexOf(houseCode) + 1) % 32]}`)}
     />
+    </Gate>
   );
 }
 

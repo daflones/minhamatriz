@@ -11,6 +11,7 @@ import { Separator } from '@/components/ui/primitives';
 import catalog from '@/data/karmic-programs.json';
 import { supabase } from '@/lib/supabase';
 import { MemoryPortal } from '@/components/geometria';
+import { Gate } from '@/features/commerce/Gate';
 import { useQuery } from '@tanstack/react-query';
 
 /**
@@ -115,6 +116,12 @@ export function MemoriasPage() {
       </div>
 
       {program && editorial ? (
+        <Gate
+          feature="karma.full"
+          productId="memorias_alma"
+          title={`Memórias da Alma — ${program.title}`}
+          description="Seu programa kármico está identificado. A experiência completa — memória simbólica, infância, luz e sombra, transmutação — está disponível como aprofundamento avulso ou dentro da Minha Essência."
+        >
         <article className="flex flex-col gap-5 rounded-2xl border border-line bg-plum-deep/60 p-6">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="gold">Programa {keyString}</Badge>
@@ -150,6 +157,7 @@ export function MemoriasPage() {
             </>
           )}
         </article>
+        </Gate>
       ) : program ? (
         <article className="flex flex-col gap-4 rounded-2xl border border-line bg-plum-deep/60 p-6">
           <Badge variant="gold" className="self-start">Programa {keyString}</Badge>

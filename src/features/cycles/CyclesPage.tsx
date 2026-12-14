@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge, EmptyState } from '@/components/ui/feedback';
 import { useCycleInterpretations } from '@/features/reading/content-service';
 import { CycleOrbit } from '@/components/geometria';
+import { Gate } from '@/features/commerce/Gate';
 
 /** Ciclos — roda + linha do tempo + 16 mesas. */
 export function CyclesPage() {
@@ -165,6 +166,13 @@ export function ChapterPage() {
         </p>
       </header>
 
+      <Gate
+        feature={`cycle.chapter:${chapterIndex}`}
+        productId="mesa_vida"
+        scope={String(chapterIndex)}
+        title={`Mesa ${ch.chapterIndex} — ${ch.ageStart} a ${ch.ageEnd} anos`}
+        description="As cinco energias deste capítulo e a leitura completa do período fazem parte da Minha Jornada — ou desta mesa individualmente."
+      >
       <ol className="space-y-3">
         {ch.values.map((v, i) => {
           const arcana = arcanaById(v);
@@ -202,6 +210,7 @@ export function ChapterPage() {
           </p>
         </div>
       )}
+      </Gate>
     </article>
   );
 }

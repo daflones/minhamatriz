@@ -19,7 +19,7 @@ import { AdminLayout } from '@/features/admin/AdminLayout';
 import { AdminCardsPage } from '@/features/admin/AdminCardsPage';
 import {
   AdminDashboardPage, AdminUsersPage, AdminSubscriptionsPage,
-  AdminOraclePage, AdminAuditPage, AdminOrdersPage, AdminPlansPage,
+  AdminOraclePage, AdminAuditPage, AdminOrdersPage, AdminPlansPage, AdminCommercePage,
 } from '@/features/admin/AdminPages';
 import { GeometriaDemoPage } from '@/features/geometria/GeometriaDemo';
 import { NotFoundPage } from '@/features/modules/NotFoundPage';
@@ -70,6 +70,7 @@ export const router = createBrowserRouter([
       { path: '/admin/users', element: <AdminUsersPage /> },
       { path: '/admin/subscriptions', element: <AdminSubscriptionsPage /> },
       { path: '/admin/orders', element: <AdminOrdersPage /> },
+      { path: '/admin/commerce', element: <AdminCommercePage /> },
       { path: '/admin/plans', element: <AdminPlansPage /> },
       { path: '/admin/content', element: <AdminPage /> },
       { path: '/admin/assets/cards', element: <AdminCardsPage /> },
