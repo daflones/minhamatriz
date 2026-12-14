@@ -54,7 +54,7 @@ export function ConnectionPreview({a,b,joint}:{a:number;b:number;joint:number}) 
 
 const practices=[
   {kind:'meditacao',title:'Meditações',text:'Contemple as energias das posições da sua matriz e reserve um momento de presença.',Icon:Headphones,word:'Presença'},
-  {kind:'mantra',title:'Mantras',text:'Explore sons e repetições como formas de conexão simbólica com os arcanos.',Icon:Waves,word:'Ressonância'},
+  {kind:'mantra',title:'Mantras',text:'Explore sons e repetições como formas de conexão simbólica com as energias.',Icon:Waves,word:'Ressonância'},
   {kind:'afirmacao',title:'Afirmações',text:'Reflita sobre novas atitudes e formas de integrar suas descobertas ao cotidiano.',Icon:PenLine,word:'Intenção'},
   {kind:'conexao_arquetipica',title:'Conexão Arquetípica',text:'Aproxime-se dos símbolos e da representação artística de cada energia.',Icon:Layers,word:'Contemplação'},
   {kind:'ritual',title:'Rituais',text:'Gestos simbólicos de intenção e passagem para acompanhar sua jornada.',Icon:Flame,word:'Integração'},
