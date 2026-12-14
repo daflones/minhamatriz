@@ -1,3 +1,5 @@
+import { createReadingEngine } from './engine.ts';
+
 // ai-worker — Edge Function (Deno, sem dependências externas)
 // Processa jobs da fila ai_jobs: cota do plano → fontes publicadas →
 // LLM (Groq/OpenAI, API compatível) com prompt restrito à base → job + cota.
@@ -221,6 +223,15 @@ const CORS = {
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: CORS });
 
+// Motor de leitura premium (Essência/Jornada) — pipeline em etapas, engine.ts
+const advanceReading = createReadingEngine({
+  rest, rpc, llm: LLM,
+  model: Deno.env.get('AI_MODEL_READINGS') ?? AI_MODEL,
+  provider: AI_PROVIDER,
+  supabaseUrl: SUPABASE_URL, serviceKey: SERVICE_KEY,
+  restHeaders: headers, json,
+});
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return new Response('method', { status: 405, headers: CORS });
@@ -229,10 +240,29 @@ Deno.serve(async (req) => {
   try {
     const authorization = req.headers.get('Authorization');
     if (!authorization?.startsWith('Bearer ')) return json({ error: 'UNAUTHORIZED' }, 401);
+    const body = await req.json().catch(() => ({}));
+
+    // Motor de leitura: continuação interna (service key) ou retomada do próprio usuário
+    const readingId = body?.readingId;
+    if (typeof readingId === 'string') {
+      const internal = authorization === `Bearer ${SERVICE_KEY}`;
+      if (!internal) {
+        const auth = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SERVICE_KEY, Authorization: authorization } });
+        if (!auth.ok) return json({ error: 'UNAUTHORIZED' }, 401);
+        const caller = await auth.json();
+        const owned = await rest(`/readings?id=eq.${readingId}&user_id=eq.${caller.id}&select=id&limit=1`);
+        if (!owned?.length) return json({ error: 'NOT_FOUND' }, 404);
+      }
+      if (body?.retry) await rest(`/readings?id=eq.${readingId}`, {
+        method: 'PATCH', body: JSON.stringify({ status: 'queued', error: null }),
+      });
+      return advanceReading(readingId);
+    }
+
     const auth = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SERVICE_KEY, Authorization: authorization } });
     if (!auth.ok) return json({ error: 'UNAUTHORIZED' }, 401);
     const caller = await auth.json();
-    const requestedId = (await req.json()).jobId;
+    const requestedId = body.jobId;
     const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (typeof requestedId !== 'string' || !uuid.test(requestedId) || typeof caller.id !== 'string' || !uuid.test(caller.id)) return json({ error: 'INVALID_REQUEST' }, 400);
     const jobs = await rest(`/ai_jobs?id=eq.${requestedId}&user_id=eq.${caller.id}&select=id,user_id,kind,status,input`);

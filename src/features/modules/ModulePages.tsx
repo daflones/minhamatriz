@@ -10,6 +10,11 @@ import {
   useProducts, useProductQuote, usePurchase, useCreditBalance,
   useMySubscription, formatBRL, type CommerceProduct,
 } from '@/features/commerce/commerce-service';
+import { Gate } from '@/features/commerce/Gate';
+import {
+  useMyReading, useReadingChapters, useStartReading, useResumeReading, useOracleHistory,
+  type ReadingChapter,
+} from '@/features/ai/reading-service';
 import {
   BreathingCircle,
 } from '@/components/geometria';
@@ -21,7 +26,7 @@ import { PersonalLibrary } from './PersonalLibrary';
 import { TempleArtwork } from './TempleArtwork';
 import { ORACLE_QUESTIONS } from './oracle-questions';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
-import { ArrowUp, ShieldCheck, UserRound, Sparkles } from 'lucide-react';
+import { ArrowUp, ShieldCheck, UserRound, Sparkles, BookOpen, ChevronDown, History } from 'lucide-react';
 
 /* ---------- Arquetipos ---------- */
 
@@ -185,7 +190,49 @@ export function OraculoPage() {
           </p>
         </aside>
       )}
+      {user && <OracleHistory />}
     </div>
+  );
+}
+
+/** Guia do Oráculo — perguntas e respostas anteriores, revisitáveis sem gastar créditos. */
+function OracleHistory() {
+  const history = useOracleHistory();
+  const [open, setOpen] = React.useState<string | null>(null);
+
+  if (!history.data?.length) return null;
+  return (
+    <section className="flex flex-col gap-3" aria-label="Suas perguntas anteriores">
+      <p className="t-eyebrow flex items-center gap-2 text-gold"><History className="h-4 w-4" /> Suas perguntas</p>
+      <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line bg-plum-deep/40">
+        {history.data.map((e) => (
+          <li key={e.id}>
+            <button
+              type="button"
+              onClick={() => setOpen(open === e.id ? null : e.id)}
+              aria-expanded={open === e.id}
+              className="flex w-full items-center gap-3 p-4 text-left"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="t-ui truncate text-ivory">{e.question}</p>
+                <p className="t-caption text-lavender/60">{new Date(e.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</p>
+              </div>
+              <ChevronDown className={`h-4 w-4 shrink-0 text-lavender transition-transform ${open === e.id ? 'rotate-180' : ''}`} />
+            </button>
+            {open === e.id && (
+              <div className="border-t border-line/50 px-4 pb-4 pt-3">
+                <p className="t-body whitespace-pre-wrap text-ivory">{e.answer}</p>
+                {e.citations.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {e.citations.map((c) => <Badge key={c.ref} variant="muted">{c.ref} · {c.title}</Badge>)}
+                  </div>
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -671,8 +718,7 @@ export function OnboardingPage() {
     </div>
   );
 }
-
-/* ---------- Essência / Jornada (níveis IA) ---------- */
+/* ---------- Leituras premium (Essência / Jornada) — livro digital ---------- */
 
 const INTERVIEW_QUESTIONS = [
   'Que fase da vida você sente que está atravessando agora?',
@@ -680,115 +726,310 @@ const INTERVIEW_QUESTIONS = [
   'Há algum padrão que se repete nas suas relações ou escolhas?',
 ];
 
-function AiReadingPanel({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
-  const { user } = useAuth();
-  const { result } = useMatrix();
-  const [reading, setReading] = React.useState<{ text: string; citations: { ref: string; title: string }[]; provider: string } | null>(null);
-  const [busy, setBusy] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
-  const [showInterview, setShowInterview] = React.useState(false);
-  const [answers, setAnswers] = React.useState<string[]>(INTERVIEW_QUESTIONS.map(() => ''));
+const READING_STATUS_LABEL: Record<string, string> = {
+  queued: 'Sua leitura entrou na fila…',
+  planning: 'Analisando como suas energias se conectam…',
+  generating: 'Escrevendo os capítulos…',
+  auditing: 'Revisão editorial final…',
+};
 
-  const run = async () => {
-    setBusy(true); setError(null);
-    try {
-      const { generateReading } = await import('@/features/ai/ai-service');
-      const interview = kind === 'minha_jornada'
-        ? INTERVIEW_QUESTIONS.map((q, i) => ({ q, a: answers[i] })).filter((i) => i.a.trim())
-        : undefined;
-      const r = await generateReading(kind, interview?.length ? { interview } : {});
-      setReading({ text: r.text, citations: r.citations, provider: r.provider });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Erro ao gerar.');
-    } finally {
-      setBusy(false);
-    }
+function md(text: string): string[] {
+  return text
+    .replace(/^#{1,4}\s*/gm, '')
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+}
+
+function ChapterView({ chapter, onBack, onPrev, onNext }: {
+  chapter: ReadingChapter;
+  onBack: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
+}) {
+  const c = chapter.content ?? {};
+  const connType: Record<string, string> = {
+    complementarity: 'complementaridade', polarity: 'dualidade', pattern: 'padrão', axis: 'eixo',
   };
-
   return (
-    <div className="rounded-2xl border border-line bg-plum-deep/60 p-6">
-      {!reading && !error && (
-        <ContentPending
-          description={user
-            ? 'Pronto para gerar — a leitura cruza sua matriz salva com a biblioteca editorial publicada e cita as fichas utilizadas.'
-            : 'Entre na sua conta para gerar a leitura personalizada.'}
-        />
+    <article className="flex flex-col gap-6">
+      <div className="flex items-center gap-3">
+        <button type="button" onClick={onBack} className="t-caption text-gold hover:underline">← Índice</button>
+        <span className="t-caption text-lavender/60">Capítulo {chapter.chapter_number} de 16</span>
+      </div>
+      <header>
+        <p className="t-eyebrow text-gold">{chapter.subtitle || `Capítulo ${chapter.chapter_number}`}</p>
+        <h2 className="t-h1 mt-2 text-ivory">{chapter.title}</h2>
+      </header>
+      {c.introduction && (
+        <div className="prose-reading">{md(c.introduction).map((p, i) => <p key={i} className="t-body text-ivory">{p}</p>)}</div>
       )}
-      {error && <ErrorState description={error} />}
-      {reading && (
-        <div className="prose-reading">
-          <p className="t-body whitespace-pre-wrap text-ivory">{reading.text}</p>
-          {reading.citations.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {reading.citations.map((c) => <Badge key={c.ref} variant="muted">{c.ref} · {c.title}</Badge>)}
+      {(c.sections ?? []).map((s, i) => (
+        <section key={i} className="flex flex-col gap-3">
+          <h3 className="t-h3 text-gold">{s.heading}</h3>
+          <div className="prose-reading flex flex-col gap-3">
+            {md(s.content_markdown).map((p, j) => <p key={j} className="t-body text-ivory">{p}</p>)}
+          </div>
+        </section>
+      ))}
+      {(c.energy_connections ?? []).length > 0 && (
+        <div className="flex flex-col gap-3">
+          <p className="t-eyebrow text-gold">Conexões energéticas</p>
+          {c.energy_connections!.map((conn, i) => (
+            <div key={i} className="rounded-xl border border-line bg-plum-deep/50 p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="t-card text-ivory">{conn.title}</p>
+                {connType[conn.type] && <Badge variant="muted">{connType[conn.type]}</Badge>}
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {(conn.positions ?? []).map((p, j) => (
+                  <span key={j} className="t-caption rounded-full border border-gold/40 px-2.5 py-0.5 text-gold">
+                    {p.house_code} · {arcanaRoman(p.arcana_id)}
+                  </span>
+                ))}
+              </div>
+              <div className="prose-reading mt-2 flex flex-col gap-2">
+                {md(conn.interpretation ?? '').map((p, j) => <p key={j} className="t-caption text-lavender">{p}</p>)}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {((c.light_manifestations ?? []).length + (c.shadow_manifestations ?? []).length) > 0 && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(c.light_manifestations ?? []).length > 0 && (
+            <div className="rounded-xl border border-gold/30 bg-gold/5 p-4">
+              <p className="t-eyebrow text-gold">Em luz</p>
+              <ul className="mt-2 flex flex-col gap-1.5">
+                {c.light_manifestations!.map((m, i) => <li key={i} className="t-caption text-ivory">✦ {m}</li>)}
+              </ul>
+            </div>
+          )}
+          {(c.shadow_manifestations ?? []).length > 0 && (
+            <div className="rounded-xl border border-line bg-obsidian-sunken/60 p-4">
+              <p className="t-eyebrow text-lavender">Em sombra</p>
+              <ul className="mt-2 flex flex-col gap-1.5">
+                {c.shadow_manifestations!.map((m, i) => <li key={i} className="t-caption text-lavender">◦ {m}</li>)}
+              </ul>
             </div>
           )}
         </div>
       )}
+      {(c.daily_life_examples ?? []).length > 0 && (
+        <div className="rounded-xl border border-line bg-plum-deep/40 p-4">
+          <p className="t-eyebrow text-gold">No cotidiano</p>
+          <ul className="mt-2 flex flex-col gap-1.5">
+            {c.daily_life_examples!.map((m, i) => <li key={i} className="t-caption text-lavender">— {m}</li>)}
+          </ul>
+        </div>
+      )}
+      {(c.integration_paths ?? []).length > 0 && (
+        <div className="rounded-xl border border-line bg-plum-deep/40 p-4">
+          <p className="t-eyebrow text-gold">Caminhos de integração</p>
+          <ul className="mt-2 flex flex-col gap-1.5">
+            {c.integration_paths!.map((m, i) => <li key={i} className="t-caption text-lavender">— {m}</li>)}
+          </ul>
+        </div>
+      )}
+      {(c.reflection_questions ?? []).length > 0 && (
+        <div className="rounded-xl border border-gold/25 bg-obsidian-sunken/60 p-5">
+          <p className="t-eyebrow text-gold">Para refletir</p>
+          <ul className="mt-3 flex flex-col gap-2.5">
+            {c.reflection_questions!.map((q, i) => <li key={i} className="t-ui italic text-ivory">{q}</li>)}
+          </ul>
+          <Button asChild variant="ghost" size="sm" className="mt-3 px-0 text-gold">
+            <Link to="/app/diario">Responder no Diário →</Link>
+          </Button>
+        </div>
+      )}
+      {c.closing && (
+        <footer className="border-t border-line pt-5">
+          {md(c.closing).map((p, i) => <p key={i} className="t-lead italic text-ivory">{p}</p>)}
+        </footer>
+      )}
+      <div className="flex items-center justify-between border-t border-line pt-4">
+        {onPrev
+          ? <Button variant="ghost" size="sm" onClick={onPrev}>← Capítulo anterior</Button>
+          : <span />}
+        {onNext && <Button variant="ghost" size="sm" onClick={onNext}>Próximo capítulo →</Button>}
+      </div>
+    </article>
+  );
+}
+function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
+  const { user } = useAuth();
+  const reading = useMyReading(kind);
+  const start = useStartReading(kind);
+  const resume = useResumeReading(reading.data);
+  const published = reading.data?.status === 'published';
+  const chapters = useReadingChapters(reading.data?.id, published);
+  const [selected, setSelected] = React.useState<number | null>(null);
+  const [showInterview, setShowInterview] = React.useState(false);
+  const [answers, setAnswers] = React.useState<string[]>(INTERVIEW_QUESTIONS.map(() => ''));
+
+  const lastKey = `mm:reading:last:${reading.data?.id}`;
+  React.useEffect(() => {
+    if (published && selected === null) {
+      const last = Number(localStorage.getItem(lastKey) ?? 0);
+      if (last >= 1 && last <= 16) setSelected(last);
+    }
+  }, [published, lastKey]);
+  const pick = (n: number | null) => {
+    setSelected(n);
+    if (n) localStorage.setItem(lastKey, String(n));
+  };
+
+  const resumedRef = React.useRef('');
+  React.useEffect(() => {
+    const r = reading.data;
+    if (!r || r.status === 'published' || r.status === 'failed' || resumedRef.current === r.id) return;
+    const stale = Date.now() - new Date(r.updated_at).getTime() > 20_000;
+    if (stale) { resumedRef.current = r.id; resume.mutate(); }
+  }, [reading.data]);
+
+  if (reading.isLoading) return <CentelhaLoading compact message="Abrindo sua leitura…" />;
+  const r = reading.data;
+
+  if (r?.status === 'failed') {
+    return (
+      <div className="rounded-2xl border border-line bg-plum-deep/60 p-6">
+        <ErrorState description={r.error === 'NO_MATRIX' ? 'Calcule e salve sua matriz primeiro.' : 'A geração foi interrompida — você pode continuar de onde parou.'} />
+        <Button className="mt-4" onClick={() => start.mutate({})} disabled={start.isPending}>
+          {start.isPending ? 'Retomando…' : 'Continuar geração'}
+        </Button>
+      </div>
+    );
+  }
+
+  if (r && r.status !== 'published') {
+    return (
+      <div className="rounded-2xl border border-line bg-plum-deep/60 p-8 text-center">
+        <CentelhaLoading compact message={READING_STATUS_LABEL[r.status] ?? 'Preparando…'} />
+        <div className="mx-auto mt-5 h-1.5 max-w-sm overflow-hidden rounded-full bg-obsidian-sunken">
+          <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${(r.chapters_done / r.chapters_total) * 100}%` }} />
+        </div>
+        <p className="t-caption mt-3 text-lavender">
+          {r.chapters_done} de {r.chapters_total} capítulos concluídos — a leitura continua sendo escrita mesmo se você sair desta página.
+        </p>
+      </div>
+    );
+  }
+
+  if (r && published) {
+    const list = chapters.data ?? [];
+    const current = selected != null ? list.find((c) => c.chapter_number === selected) : null;
+    return (
+      <div className="flex flex-col gap-6">
+        {current ? (
+          <div className="rounded-2xl border border-line bg-plum-deep/60 p-6 sm:p-8">
+            <ChapterView
+              chapter={current}
+              onBack={() => pick(null)}
+              onPrev={current.chapter_number > 1 ? () => pick(current.chapter_number - 1) : undefined}
+              onNext={current.chapter_number < list.length ? () => pick(current.chapter_number + 1) : undefined}
+            />
+          </div>
+        ) : (
+          <>
+            <div className="rounded-2xl border border-gold/25 bg-gradient-to-br from-plum-deep to-obsidian-sunken p-8 text-center">
+              <p className="t-eyebrow text-gold">{kind === 'minha_essencia' ? 'Leitura integrada' : 'Leitura integrada à sua história'}</p>
+              <h2 className="t-h1 mt-3 text-ivory">{list[0]?.title ?? 'Sua leitura'}</h2>
+              {list[0]?.subtitle && <p className="t-body mt-2 text-lavender">{list[0].subtitle}</p>}
+              <p className="t-caption mt-4 text-lavender/70">
+                16 capítulos · gerada em {new Date(r.updated_at).toLocaleDateString('pt-BR')}
+              </p>
+              <Button className="mt-5" onClick={() => pick(1)}>
+                <BookOpen className="h-4 w-4" /> Começar a ler
+              </Button>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {list.map((c) => (
+                <button
+                  key={c.id} type="button" onClick={() => pick(c.chapter_number)}
+                  className="group rounded-xl border border-line bg-plum-deep/40 p-4 text-left transition-colors hover:border-gold/50"
+                >
+                  <span className="t-matrix-number text-[0.72rem] text-gold">{String(c.chapter_number).padStart(2, '0')}</span>
+                  <span className="t-ui mt-1 block text-ivory group-hover:text-gold">{c.title}</span>
+                  {c.subtitle && <span className="t-caption mt-0.5 block text-lavender">{c.subtitle}</span>}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl border border-line bg-plum-deep/60 p-6">
+      <ContentPending
+        description={user
+          ? 'Sua leitura é gerada em etapas: análise global da matriz, 16 capítulos com cruzamentos fundamentados e revisão editorial. Fica salva para você revisitar quando quiser.'
+          : 'Entre na sua conta para gerar a leitura personalizada.'}
+      />
       {kind === 'minha_jornada' && user && (
         <div className="mt-5">
-          <button
-            type="button"
-            onClick={() => setShowInterview((v) => !v)}
-            className="t-caption text-gold underline-offset-2 hover:underline"
-          >
+          <button type="button" onClick={() => setShowInterview((v) => !v)} className="t-caption text-gold underline-offset-2 hover:underline">
             {showInterview ? 'Ocultar entrevista guiada' : 'Responder entrevista guiada (opcional, aprofunda a leitura)'}
           </button>
           {showInterview && (
             <div className="mt-3 flex flex-col gap-3">
               {INTERVIEW_QUESTIONS.map((q, i) => (
-                <div key={q} className="flex flex-col gap-1.5">
+                <div key={i} className="flex flex-col gap-1.5">
                   <label htmlFor={`iv-${i}`} className="t-caption text-lavender">{q}</label>
-                  <textarea
-                    id={`iv-${i}`}
-                    value={answers[i]}
+                  <textarea id={`iv-${i}`} value={answers[i]} rows={2}
                     onChange={(e) => setAnswers((a) => a.map((v, j) => (j === i ? e.target.value : v)))}
-                    rows={2}
-                    className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold"
-                  />
+                    className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold" />
                 </div>
               ))}
-              <p className="t-caption text-lavender/70">
-                Suas respostas entram apenas nesta leitura — não ficam salvas nem treinam modelos.
-              </p>
+              <p className="t-caption text-lavender/70">Suas respostas entram apenas nesta leitura — não ficam salvas nem treinam modelos.</p>
             </div>
           )}
         </div>
       )}
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Button onClick={run} disabled={busy || !user}>
-          {busy ? 'Gerando…' : reading ? 'Gerar novamente' : 'Gerar minha leitura'}
+        <Button
+          disabled={!user || start.isPending}
+          onClick={() => {
+            const interview = kind === 'minha_jornada'
+              ? INTERVIEW_QUESTIONS.map((q, i) => ({ q, a: answers[i] })).filter((i) => i.a.trim())
+              : [];
+            start.mutate(interview.length ? { interview } : {});
+          }}
+        >
+          {start.isPending ? 'Iniciando…' : 'Gerar minha leitura'}
         </Button>
         {!user && <Button variant="outline" asChild><Link to="/entrar">Entrar</Link></Button>}
-        {user && !result && (
-          <Button variant="outline" asChild><Link to="/calcular">Calcular matriz</Link></Button>
-        )}
+        {start.isError && <p role="alert" className="t-caption text-red-300">{(start.error as Error).message}</p>}
       </div>
-      <p className="t-caption mt-3 text-lavender/70">
-        Consome cota mensal do seu plano.
-      </p>
     </div>
   );
 }
 
 export function EssenciaPage() {
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <header>
         <p className="t-eyebrow text-gold">Nível 2</p>
         <h1 className="t-h1 mt-2 text-ivory">Minha Essência</h1>
         <p className="t-body mt-3 text-lavender">
-          Tudo em você está conectado. Explore como as energias da sua matriz se relacionam e descubra novas perspectivas sobre sua essência.
+          Tudo em você está conectado. Uma leitura em 16 capítulos que revela como as energias da sua matriz se relacionam — salva para você revisitar sempre.
         </p>
       </header>
-      <AiReadingPanel kind="minha_essencia" />
+      <Gate
+        feature="essence.report"
+        productId="essencia"
+        title="Minha Essência"
+        description="Descubra como todas as partes de você se conectam — a leitura integrada da sua matriz em 16 capítulos."
+      >
+        <ReadingBook kind="minha_essencia" />
+      </Gate>
     </div>
   );
 }
 
 export function JornadaPage() {
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <header>
         <p className="t-eyebrow text-gold">Nível 3</p>
         <h1 className="t-h1 mt-2 text-ivory">Minha Jornada</h1>
@@ -796,10 +1037,17 @@ export function JornadaPage() {
           Nenhuma história é igual à sua. Integre as energias da sua matriz às experiências que escolher compartilhar, com respeito à sua privacidade.
         </p>
       </header>
-      <AiReadingPanel kind="minha_jornada" />
-      <Button asChild variant="outline" className="self-start">
-        <Link to="/app/diario">Abrir o Diário</Link>
-      </Button>
+      <Gate
+        feature="journey.report"
+        productId="jornada"
+        title="Minha Jornada"
+        description="Sua matriz encontra a história que você viveu — a leitura completa em 16 capítulos, com entrevista opcional."
+      >
+        <ReadingBook kind="minha_jornada" />
+        <Button asChild variant="outline" className="self-start">
+          <Link to="/app/diario">Abrir o Diário</Link>
+        </Button>
+      </Gate>
     </div>
   );
 }
