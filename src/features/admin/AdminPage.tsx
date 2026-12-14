@@ -303,8 +303,134 @@ function KarmicPanel({ canPublish }: { canPublish: boolean }) {
         </li>
       ))}
     </ul>
-    {editing && <GenericEditor table="karmic_program_content" row={editing} canPublish={canPublish} onClose={() => setEditing(null)} />}
+    {editing && <KarmicEditor row={editing} canPublish={canPublish} onClose={() => setEditing(null)} />}
     </>
+  );
+}
+
+const KARMIC_FIELDS: { key: string; label: string; rows: number }[] = [
+  { key: 'past_life_narrative', label: 'Memória simbólica', rows: 4 },
+  { key: 'childhood', label: 'Na infância', rows: 3 },
+  { key: 'relationships_and_career', label: 'Amor e trabalho', rows: 3 },
+  { key: 'negative', label: 'Em sombra, pode…', rows: 2 },
+  { key: 'positive', label: 'Em luz, tende a…', rows: 2 },
+  { key: 'transmutation', label: 'Transmutação', rows: 3 },
+];
+
+function KarmicEditor({ row, canPublish, onClose }: { row: GenericRow; canPublish: boolean; onClose: () => void }) {
+  const save = useSaveRow('karmic_program_content');
+  const setStatus = useSetKarmicStatus();
+  const body = (row.body ?? {}) as Record<string, unknown>;
+  const [title, setTitle] = React.useState(row.title ?? '');
+  const [fields, setFields] = React.useState<Record<string, string>>(() =>
+    Object.fromEntries(KARMIC_FIELDS.map((f) => [f.key, String(body[f.key] ?? '')])),
+  );
+  const [sections, setSections] = React.useState<{ heading: string; text: string }[]>(
+    Array.isArray(body.sections) ? (body.sections as { heading: string; text: string }[]) : [],
+  );
+  const [preview, setPreview] = React.useState(false);
+
+  const submit = async (status: EditorialStatus) => {
+    try {
+      const rest = Object.fromEntries(Object.entries(body).filter(([k]) => !KARMIC_FIELDS.some((f) => f.key === k) && k !== 'sections'));
+      const id = await save.mutateAsync({
+        id: row.id,
+        code_string: row.code_string,
+        scope: row.scope,
+        revision: row.revision,
+        locale: 'pt-BR',
+        title,
+        body: { ...rest, ...fields, sections: sections.filter((s) => s.text.trim()) },
+      });
+      if (status !== row.status) await setStatus.mutateAsync({ id, status });
+      toast.success(`Programa ${STATUS_LABEL[status]} salvo.`);
+      onClose();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Erro ao salvar.');
+    }
+  };
+
+  const editorial = Object.fromEntries(KARMIC_FIELDS.map((f) => [f.key, fields[f.key] ?? '']));
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Programa {String(row.code_string)} · rev. {String(row.revision)}</DialogTitle>
+        </DialogHeader>
+        <div className="flex items-center gap-3">
+          <Badge variant={STATUS_VARIANT[row.status]} className="self-start">{STATUS_LABEL[row.status]}</Badge>
+          <button type="button" onClick={() => setPreview((v) => !v)} className="t-caption ml-auto text-gold hover:underline">
+            {preview ? '← Voltar à edição' : 'Prévia como nas Memórias'}
+          </button>
+        </div>
+        {preview ? (
+          <div className="prose-reading mt-3 max-h-[60vh] overflow-y-auto rounded-xl border border-line bg-obsidian-sunken/60 p-6 text-ivory">
+            <h2 className="t-h2">{title || 'Sem título'}</h2>
+            <h3 className="t-card mt-4">Memória simbólica</h3><p>{editorial.past_life_narrative}</p>
+            <h3 className="t-card mt-4">Na infância</h3><p>{editorial.childhood}</p>
+            <h3 className="t-card mt-4">Amor e trabalho</h3><p>{editorial.relationships_and_career}</p>
+            <h3 className="t-card mt-4">Em sombra, pode…</h3><p>{editorial.negative}</p>
+            <h3 className="t-card mt-4">Em luz, tende a…</h3><p>{editorial.positive}</p>
+            <h3 className="t-card mt-4">Transmutação</h3><p>{editorial.transmutation}</p>
+            {sections.filter((s) => s.text.trim()).map((s) => (
+              <section key={s.heading}><h3 className="t-card mt-4">{s.heading}</h3><p>{s.text}</p></section>
+            ))}
+          </div>
+        ) : (
+        <div className="mt-3 flex flex-col gap-4">
+          <label className="flex flex-col gap-1.5">
+            <span className="t-caption text-lavender">Título</span>
+            <input value={title} onChange={(e) => setTitle(e.target.value)}
+              className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold" />
+          </label>
+          {KARMIC_FIELDS.map((f) => (
+            <label key={f.key} className="flex flex-col gap-1.5">
+              <span className="t-caption text-lavender">{f.label}</span>
+              <textarea value={fields[f.key]} rows={f.rows}
+                onChange={(e) => setFields({ ...fields, [f.key]: e.target.value })}
+                className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold" />
+            </label>
+          ))}
+          <Separator />
+          <p className="t-eyebrow text-gold">Expansão editorial</p>
+          {sections.map((s, i) => (
+            <div key={i} className="flex flex-col gap-1.5">
+              <div className="flex items-center gap-2">
+                <input value={s.heading}
+                  onChange={(e) => setSections(sections.map((x, j) => j === i ? { ...x, heading: e.target.value } : x))}
+                  className="t-caption flex-1 rounded border-0 bg-transparent px-0 py-0.5 text-gold focus-visible:outline-1 focus-visible:outline-gold" />
+                <button type="button" onClick={() => setSections(sections.filter((_, j) => j !== i))}
+                  className="t-caption text-lavender/60 hover:text-lavender">remover</button>
+              </div>
+              <textarea value={s.text} rows={4}
+                onChange={(e) => setSections(sections.map((x, j) => j === i ? { ...x, text: e.target.value } : x))}
+                className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold" />
+            </div>
+          ))}
+          <button type="button" onClick={() => setSections([...sections, { heading: 'Nova seção', text: '' }])}
+            className="t-caption self-start text-gold hover:underline">
+            + adicionar seção
+          </button>
+          <Separator />
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => submit('draft')} disabled={save.isPending} variant="secondary">Salvar rascunho</Button>
+            <Button onClick={() => submit('review')} disabled={save.isPending} variant="outline">Enviar p/ revisão</Button>
+            {canPublish && (
+              <Button onClick={() => submit('published')} disabled={save.isPending}>
+                <Plus className="h-4 w-4" /> Publicar
+              </Button>
+            )}
+          </div>
+          <p className="t-caption text-lavender/70">
+            {canPublish
+              ? 'Publicar torna esta revisão a versão servida nas Memórias da Alma.'
+              : 'Publicação requer papel de revisor, admin ou owner — envie para revisão.'}
+          </p>
+        </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 
