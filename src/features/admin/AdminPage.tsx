@@ -265,20 +265,23 @@ function FichaEditor({ house, arcana, ficha, canPublish, onClose }: {
 function KarmicPanel({ canPublish }: { canPublish: boolean }) {
   const list = useKarmicContent();
   const setStatus = useSetKarmicStatus();
+  const [editing, setEditing] = React.useState<GenericRow | null>(null);
 
   if (list.isLoading) return <Skeleton className="h-64" />;
   if (list.isError) return <ErrorState onRetry={() => list.refetch()} />;
 
   return (
+    <>
     <ul className="divide-y divide-line rounded-2xl border border-line bg-plum-deep/40">
       {list.data!.map((p) => (
         <li key={p.id} className="flex items-center gap-4 p-4">
-          <span className="t-matrix-number w-20 text-gold">{p.code_string}</span>
+          <span className="t-matrix-number w-20 text-gold">{String(p.code_string)}</span>
           <div className="min-w-0 flex-1">
             <p className="t-ui text-ivory">{p.title}</p>
-            <p className="t-caption text-lavender">{p.scope === 'joint' ? 'Conjunta' : 'Individual'} · rev. {p.revision}</p>
+            <p className="t-caption text-lavender">{p.scope === 'joint' ? 'Conjunta' : 'Individual'} · rev. {String(p.revision)}</p>
           </div>
           <Badge variant={STATUS_VARIANT[p.status]}>{STATUS_LABEL[p.status]}</Badge>
+          <Button size="sm" variant="ghost" onClick={() => setEditing(p)}>Editar</Button>
           {p.status === 'draft' && (
             <Button size="sm" variant="ghost" onClick={() => setStatus.mutateAsync({ id: p.id, status: 'review' }).then(() => toast.success('Enviado p/ revisão.')).catch((e) => toast.error(e.message))}>
               Revisão
@@ -300,6 +303,8 @@ function KarmicPanel({ canPublish }: { canPublish: boolean }) {
         </li>
       ))}
     </ul>
+    {editing && <GenericEditor table="karmic_program_content" row={editing} canPublish={canPublish} onClose={() => setEditing(null)} />}
+    </>
   );
 }
 
@@ -317,6 +322,11 @@ const FIELD_DEFS: Record<GenericTable, { key: string; label: string; kind: 'numb
   purpose_interpretations: [
     { key: 'purpose_kind', label: 'Tipo', kind: 'select', options: ['pessoal', 'social', 'universal'], required: true },
     { key: 'arcana_id', label: 'Energia (1–22)', kind: 'number', required: true },
+  ],
+  karmic_program_content: [
+    { key: 'code_string', label: 'Chave J–S–D', kind: 'text', required: true },
+    { key: 'scope', label: 'Escopo', kind: 'select', options: ['individual', 'joint'], required: true },
+    { key: 'revision', label: 'Revisão', kind: 'number', required: true },
   ],
   cycle_interpretations: [
     { key: 'chapter_index', label: 'Capítulo (1–16)', kind: 'number', required: true },
