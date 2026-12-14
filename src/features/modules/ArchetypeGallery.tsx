@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, LayoutGrid, Layers } from 'lucide-react';
 import { ARCANA, arcanaRoman } from '@domain/index';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
@@ -22,11 +22,20 @@ export function ArchetypeGallery() {
   const [index, setIndex] = useState(0);
   const [mode, setMode] = useState<'gallery' | 'grid'>('gallery');
   const touch = useRef<number | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const base = pathname.startsWith('/app') ? '/app/arquetipos' : '/arquetipos';
   const count = ARCANA.length;
   const active = ARCANA[index]!;
   const advance = (delta: number) => setIndex(i => (i + delta + count) % count);
+  const scrub = (e: React.MouseEvent) => {
+    const rect = stageRef.current?.getBoundingClientRect();
+    if (!rect?.width) return;
+    const x = (e.clientX - rect.left) / rect.width;
+    const target = Math.min(count - 1, Math.max(0, Math.floor(x * count)));
+    if (target !== index) setIndex(target);
+  };
   const offset = (i: number) => {
     const d = (i - index + count) % count;
     return d > count / 2 ? d - count : d;
@@ -45,7 +54,8 @@ export function ArchetypeGallery() {
       </div>
       {mode === 'gallery' ? (
         <div className="mm-arcana-showcase">
-          <div className="mm-arcana-stage" role="group" aria-label="Galeria das energias" tabIndex={0}
+          <div ref={stageRef} className="mm-arcana-stage" role="group" aria-label="Galeria das energias" tabIndex={0}
+            onMouseMove={scrub}
             onKeyDown={e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); advance(e.key === 'ArrowLeft' ? -1 : 1); } }}
             onTouchStart={e => { touch.current = e.touches[0]?.clientX ?? null; }}
             onTouchEnd={e => { if (touch.current !== null) { const delta = (e.changedTouches[0]?.clientX ?? touch.current) - touch.current; if (Math.abs(delta) > 45) advance(delta < 0 ? 1 : -1); touch.current = null; } }}
@@ -55,7 +65,9 @@ export function ArchetypeGallery() {
               return (
                 <button key={a.id} type="button" className="mm-arcana-slide" data-offset={Math.abs(d) > 2 ? 'hidden' : d}
                   tabIndex={d === 0 ? 0 : -1} aria-hidden={Math.abs(d) > 2 || undefined}
-                  aria-label={a.name} aria-current={d === 0 ? 'true' : undefined} onClick={() => setIndex(i)}>
+                  aria-label={d === 0 ? `${a.name} — abrir perfil da energia` : a.name}
+                  aria-current={d === 0 ? 'true' : undefined}
+                  onClick={() => { if (d === 0) navigate(base + '/' + a.id); else setIndex(i); }}>
                   <ArchetypeCardFrame number={a.id} />
                 </button>
               );
