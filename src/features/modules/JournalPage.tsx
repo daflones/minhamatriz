@@ -4,6 +4,7 @@ import { BookOpen, CalendarDays, ChevronLeft, ChevronRight, Download, PenLine, S
 import { useAuth } from '@/features/auth/auth-context';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
+import { CentelhaLoading } from '@/components/ui/feedback';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 type Entry = { id: string; body: string; mood: number | null; created_at: string; updated_at: string };
@@ -15,7 +16,7 @@ const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u0
 
 export function JournalPage() {
   const { user, loading, configured } = useAuth();
-  if (loading) return <p role="status" className="t-body text-lavender">Preparando seu diário…</p>;
+  if (loading) return <CentelhaLoading message="Preparando seu diário…"/>;
   if (!user || !configured || !supabase) return <div className="mm-editorial-panel mx-auto max-w-xl rounded-2xl border p-8 text-center">
     <ShieldCheck className="mx-auto mb-4 h-8 w-8 text-gold" />
     <h1 className="t-h1 text-ivory">Seu espaço pessoal</h1>
@@ -88,6 +89,7 @@ function AccountJournal({userId}: {userId:string}) {
       const {data,error:failure}=await request.select(FIELDS).single();
       if(failure||!data)throw failure??new Error('save');
       reset();setNotice(editing?'Página atualizada.':'Sua página foi guardada.');setRevision(v=>v+1);
+      window.dispatchEvent(new CustomEvent('mm:experience-sound',{detail:'saved'}));
     }catch{setError('Não foi possível guardar a página. Seu texto continua no editor.');}
     finally{setBusy(false);}
   }
@@ -133,7 +135,7 @@ function AccountJournal({userId}: {userId:string}) {
         <p className="t-caption mt-2 text-lavender">Os pontos marcam datas das páginas carregadas.</p>
       </div>}
       {date&&<Button variant="link" size="sm" onClick={()=>setDate('')}>Limpar filtro de data ({date})</Button>}
-      <p className="t-caption my-4 text-lavender">{loading?'Carregando…':filtered.length+' de '+entries.length+' páginas carregadas'}</p>
+      {loading?<CentelhaLoading compact message="Reunindo suas páginas…"/>:<p className="t-caption my-4 text-lavender">{filtered.length+' de '+entries.length+' páginas carregadas'}</p>}
       <ul className="space-y-3">{filtered.map(e=><li key={e.id} className="mm-journal-entry rounded-xl border border-line p-4"><div className="flex flex-wrap items-center justify-between gap-2"><div><time className="t-caption text-lavender">{new Date(e.created_at).toLocaleString('pt-BR')}</time>{e.mood&&<p className="t-caption mt-1 text-gold">{MOODS[e.mood-1]}</p>}</div><div className="flex gap-1"><Button size="icon" variant="ghost" aria-label="Favoritar página" aria-pressed={favorites.includes(e.id)} onClick={()=>toggleFavorite(e.id)}><Star className={favorites.includes(e.id)?'fill-gold text-gold':'text-lavender'}/></Button><Button size="icon" variant="ghost" aria-label="Editar página" disabled={busy||!!editing||!!text.trim()} onClick={()=>{setEditing(e.id);setText(e.body);setMood(e.mood);document.getElementById('journal-body')?.focus();}}><PenLine/></Button><Button size="icon" variant="ghost" aria-label="Excluir página" disabled={busy} onClick={()=>setPendingDelete(e)}><Trash2/></Button></div></div><p className="t-body mt-3 whitespace-pre-wrap break-words text-ivory">{e.body}</p></li>)}</ul>
       {!loading&&!filtered.length&&<p className="t-body py-6 text-center text-lavender">{entries.length?'Nenhuma página corresponde aos filtros.':'A primeira página espera por você.'}</p>}
       {hasMore&&<Button className="mt-4 w-full" variant="outline" disabled={loading} onClick={()=>setLimit(v=>v+PAGE)}>Carregar mais páginas</Button>}
