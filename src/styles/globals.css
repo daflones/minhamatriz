@@ -655,3 +655,14 @@ img, svg, video {
 @media(max-width:1023px) { .mm-journey-grid { grid-template-columns:minmax(0,32rem); justify-content:center; gap:3.8rem; } .mm-journey-card-content { padding-inline:clamp(1.1rem,4vw,2rem); } .mm-journey-benefits { grid-template-columns:repeat(2,minmax(0,1fr)); } .mm-journey-benefits > div:nth-child(odd) { border-inline-start:0; } }
 @media(max-width:560px) { .mm-journeys { gap:1.6rem; } .mm-journey-page-heading .t-h1 { font-size:clamp(1.9rem,7.5vw,2.6rem); } .mm-journey-benefits > div { padding-inline:.2rem; gap:.5rem; } .mm-journey-benefits svg { width:1.3rem; height:1.3rem; } .mm-journey-universe-head { grid-template-columns:auto minmax(0,1fr); gap:.8rem; } .mm-journey-universe-head .mm-journey-medallion { width:3.5rem; } .mm-journey-universe-price { grid-column:2; } .mm-journey-action .mm-glass-button { min-width:0; font-size:.85rem; } }
 @media(prefers-reduced-motion:reduce) { .mm-journey-wave-drift,.mm-journey-medallion-orbit { animation:none!important; } }
+
+.mm-journeys { container-type:inline-size; container-name:journeys; }
+.mm-journey-connection .mm-journey-universe-head { grid-template-columns:auto minmax(0,.9fr) minmax(0,1.25fr); }
+@container journeys (max-width: 780px) {
+  .mm-journey-grid { grid-template-columns:minmax(0,32rem); justify-content:center; gap:3.8rem; }
+  .mm-journey-card-heading,.mm-journeys-public .mm-journey-card-heading { min-height:0; }
+  .mm-journey-benefits { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .mm-journey-benefits > div:nth-child(odd) { border-inline-start:0; }
+  .mm-journey-connection .mm-journey-universe-head { grid-template-columns:auto minmax(0,1fr); }
+  .mm-journey-connection .mm-journey-universe-head > p { grid-column:1/-1; }
+}
