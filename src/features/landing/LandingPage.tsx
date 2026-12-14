@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { EssenceOrb, MemoryPortal, CycleOrbit, OraclePresence } from '@/components/geometria';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronRight, CalendarDays, BookOpen, PenLine } from 'lucide-react';
 import { useMemo } from 'react';
 import {
   computeNatalMatrix, parseBirthDate, arcanaById, arcanaRoman,
@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/primitives';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
 import { InstitutionalArtwork } from './InstitutionalArtwork';
+import { ArchetypeCardFrame } from '@/features/modules/ArchetypeGallery';
 
 /** Data do mapa demonstrativo — identificada como exemplo, não dado real. */
 const DEMO_BIRTH = '1987-10-06';
@@ -60,9 +61,10 @@ export function LandingPage() {
               </Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
-              <a href="#como-funciona">Ver como funciona</a>
+              <a href="#matriz">Ver como funciona</a>
             </Button>
           </div>
+          <p className="t-caption mt-4 text-lavender">Comece pelo cálculo gratuito. Aprofunde sua jornada no seu ritmo.</p>
         </Reveal>
         <Reveal delay={0.15}>
           <div className="mx-auto w-full max-w-[30rem]"><InstitutionalArtwork kind="portal" /></div>
@@ -109,6 +111,20 @@ export function LandingPage() {
         </Reveal>
       </Section>
 
+      <Section className="mm-landing-process" id="jornada">
+        <Reveal>
+          <div className="mm-landing-divider mb-8" aria-hidden="true" />
+          <p className="t-eyebrow text-gold">Sua jornada começa aqui</p>
+          <div className="mt-6 grid gap-6 sm:grid-cols-3 sm:gap-8">
+            {[
+              {title:'Descobrir',text:'Informe sua data de nascimento e visualize sua Matriz do Destino.',Icon:CalendarDays},
+              {title:'Compreender',text:'Conheça as energias e explore os significados das suas posições.',Icon:BookOpen},
+              {title:'Integrar',text:'Escolha como aprofundar suas reflexões e descobertas.',Icon:PenLine},
+            ].map(({title,text,Icon},i)=><div key={title} className="mm-landing-process-step"><div className="flex items-center gap-3 text-gold"><Icon className="h-5 w-5"/><span className="t-eyebrow">0{i+1}</span></div><h3 className="t-h3 mt-3 text-ivory">{title}</h3><p className="t-body mt-2 text-lavender">{text}</p></div>)}
+          </div>
+        </Reveal>
+      </Section>
+
       {/* 3 — Significado das áreas */}
       <Section id="como-funciona">
         <Reveal>
@@ -134,8 +150,16 @@ export function LandingPage() {
         </Reveal>
       </Section>
 
+      {/* Coleção: molduras neutras até publicação das obras oficiais. */}
+      <Section id="arquetipos">
+        <div className="grid items-center gap-10 lg:grid-cols-2">
+          <Reveal><div className="mm-landing-collection" aria-hidden="true">{[22,1,2].map((n,i)=><div key={n} className="mm-landing-card" data-position={i}><ArchetypeCardFrame number={n}/></div>)}</div></Reveal>
+          <Reveal><p className="t-eyebrow text-gold">Conexão Arquetípica</p><h2 className="t-h2 mt-3 text-ivory">As 22 faces <em className="editorial-accent">da alma.</em></h2><p className="t-body mt-4 text-lavender">Explore a coleção de 22 perfis universais das energias — quatro manifestações artísticas por energia, 1750 e 2026 — suas expressões de luz, sombra e potencial.</p><p className="t-caption mt-3 text-lavender">Ilustrações e conteúdos editoriais em preparação.</p><Button variant="outline" className="mt-6" asChild><Link to="/arquetipos">Conhecer a coleção <ArrowRight className="h-4 w-4"/></Link></Button></Reveal>
+        </div>
+      </Section>
+
       {/* 4 — Três níveis */}
-      <Section>
+      <Section id="leituras">
         <Reveal>
           <p className="t-eyebrow text-gold">Três níveis de leitura</p>
           <h2 className="t-h2 mt-3 text-ivory">O mapa é apenas <em className="editorial-accent">o começo.</em></h2>
@@ -150,6 +174,7 @@ export function LandingPage() {
                 <p className="t-eyebrow text-[0.65rem] text-gold">{tag}</p>
                 <h3 className="t-card mt-2 text-ivory">{t}</h3>
                 <p className="t-body mt-3 flex-1 text-lavender">{d}</p>
+                <Button variant="outline" size="sm" className="mt-6" asChild><a href="#planos">Conhecer os acessos <ChevronRight className="h-4 w-4" /></a></Button>
               </div>
             ))}
           </div>
@@ -209,7 +234,7 @@ export function LandingPage() {
 
       <Section>
         <div className="grid gap-8 lg:grid-cols-2">
-          <Reveal><div className="mm-galaxy-panel h-full rounded-2xl p-7"><div className="mb-5 flex justify-center" aria-hidden="true"><EssenceOrb size={140} speed={0.55} /></div><p className="t-eyebrow text-gold">Conexão Arquetípica</p><h2 className="t-h2 mt-3 text-ivory">As 22 faces <em className="editorial-accent">da alma.</em></h2><p className="t-body mt-4 text-lavender">Uma biblioteca de 22 perfis universais das energias — quatro manifestações artísticas por energia, 1750 e 2026 — para explorar expressões de luz, sombra e potencial.</p></div></Reveal>
+          <Reveal><div className="mm-galaxy-panel h-full rounded-2xl p-7"><div className="mm-landing-journal-preview mb-6" aria-hidden="true"><div className="flex items-center gap-2 text-gold"><PenLine className="h-4 w-4"/><span className="t-eyebrow">Nova página</span></div><p className="t-card mt-4 text-ivory">O que está vivo em você hoje?</p><div className="mm-landing-paper-lines mt-3"/><span className="t-caption mt-3 block text-lavender">Prévia do espaço de escrita</span></div><p className="t-eyebrow text-gold">Meu Diário</p><h2 className="t-h2 mt-3 text-ivory">As páginas <em className="editorial-accent">da sua história.</em></h2><p className="t-body mt-4 text-lavender">Um espaço pessoal para escrever, guardar reflexões e acompanhar suas próprias descobertas.</p></div></Reveal>
           <Reveal><div className="mm-galaxy-panel h-full rounded-2xl p-7"><div className="mb-5 flex justify-center" aria-hidden="true"><MemoryPortal size={140} variant="depth" speed={0.55} /></div><p className="t-eyebrow text-gold">Templo Interior</p><h2 className="t-h2 mt-3 text-ivory">O caminho <em className="editorial-accent">de volta a si.</em></h2><p className="t-body mt-4 text-lavender">Um espaço de presença e integração, com práticas contemplativas, meditações, mantras e afirmações.</p></div></Reveal>
         </div>
       </Section>
@@ -225,7 +250,7 @@ export function LandingPage() {
               separadamente — preços serão confirmados antes do lançamento comercial.
             </p>
             <Button className="mt-6" variant="outline" asChild>
-              <Link to="/planos">Ver proposta de planos</Link>
+              <Link to="/planos">Conhecer opções de acesso</Link>
             </Button>
           </div>
         </Reveal>
@@ -235,12 +260,14 @@ export function LandingPage() {
       <Section>
         <Reveal>
           <p className="t-eyebrow text-gold">Perguntas frequentes</p>
-          <h2 className="t-h2 mt-3 text-ivory">Limites do método, <em className="editorial-accent">com clareza.</em></h2>
+          <h2 className="t-h2 mt-3 text-ivory">Antes de começar, <em className="editorial-accent">suas perguntas.</em></h2>
           <Accordion type="single" collapsible className="mt-8 max-w-3xl">
             {[
+              ['Posso começar sem pagar?', 'Sim. O cálculo e a visualização da matriz são gratuitos. As leituras aprofundadas e experiências adicionais possuem acessos próprios.'],
+              ['Preciso conhecer tarot ou numerologia?', 'Não. Você pode começar pelo mapa demonstrativo e explorar os significados no seu ritmo.'],
               ['É previsão do futuro?', 'Não. A plataforma oferece interpretação simbólica e reflexão — não previsão factual, diagnóstico ou terapia clínica.'],
               ['Como minha matriz é calculada?', 'A partir da sua data de nascimento, seguindo as regras da metodologia da Matriz do Destino. A personalização das leituras superiores considera as informações que você autorizar.'],
-              ['Meus dados ficam privados?', 'Sim. Diário, histórico e relatos são privados, com consentimentos granulares, exportação e exclusão. Data de nascimento não aparece em URLs nem analytics.'],
+              ['Como funciona o Meu Diário?', 'O Diário é vinculado à sua conta. Você pode escrever e consultar suas páginas pessoais após entrar.'],
               ['E se eu não me identificar com uma leitura?', 'A leitura é uma possibilidade de identificação, não uma definição. Você pode discordar, registrar sua percepção e seguir.'],
             ].map(([q, a]) => (
               <AccordionItem key={q} value={q}>
