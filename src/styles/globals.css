@@ -435,3 +435,20 @@ img, svg, video {
 .mm-journal-moods button:focus-visible,.mm-journal-calendar-grid button:focus-visible { outline:2px solid #bca174; outline-offset:2px; }
 @media(max-width:480px){ .mm-journal-filter > button { flex:1; } .mm-journal-moods button { padding:.5rem .65rem; } }
 @media(prefers-reduced-motion:reduce){ .mm-journal-calendar { animation:none; } }
+
+/* Refinamento visual, sem alteração da navegação e do conteúdo do Templo. */
+.mm-temple-art:not([data-kind="respiracao"]) { height:clamp(7rem,15vw,10rem); border:1px solid #a593b52b; }
+.mm-temple-landscape { display:block; width:100%; height:100%; }
+.mm-temple-mist { animation:mm-art-drift 25s ease-in-out infinite alternate; }
+.mm-temple-resonance { transform-origin:320px 120px; animation:mm-halo-breathe 9s ease-in-out infinite; }
+.mm-landing-process-step { min-width:0; padding:1.25rem 0; border-top:1px solid #a593b535; }
+.mm-landing-collection { position:relative; isolation:isolate; height:clamp(15rem,30vw,23rem); display:grid; place-items:center; perspective:900px; overflow:hidden; background:radial-gradient(ellipse,#49354f70,transparent 70%); }
+.mm-landing-card { position:absolute; width:clamp(6.5rem,16vw,12rem); }
+.mm-landing-card[data-position="0"] { transform:translateX(-72%) rotateY(20deg) rotate(-7deg) scale(.86); opacity:.75; }
+.mm-landing-card[data-position="1"] { z-index:2; animation:mm-landing-card-drift 7s ease-in-out infinite; }
+.mm-landing-card[data-position="2"] { transform:translateX(72%) rotateY(-20deg) rotate(7deg) scale(.86); opacity:.75; }
+.mm-landing-journal-preview { border:1px solid #a593b544; border-radius:.8rem; padding:1.2rem; background:linear-gradient(140deg,#49354f88,#221b2e); }
+.mm-landing-paper-lines { height:4.5rem; background:repeating-linear-gradient(transparent 0,transparent calc(1.5rem - 1px),#a593b52e calc(1.5rem - 1px),#a593b52e 1.5rem); }
+@keyframes mm-landing-card-drift { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+@media(max-width:640px) { .mm-landing-card { width:clamp(6rem,31vw,9rem); } .mm-landing-process-step { padding-block:.9rem; } }
+@media(prefers-reduced-motion:reduce) { .mm-temple-mist,.mm-temple-resonance,.mm-landing-card { animation:none!important; } }
