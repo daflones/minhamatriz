@@ -942,16 +942,22 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
               </Button>
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
-              {list.map((c) => (
-                <button
-                  key={c.id} type="button" onClick={() => pick(c.chapter_number)}
-                  className="group rounded-xl border border-line bg-plum-deep/40 p-4 text-left transition-colors hover:border-gold/50"
-                >
-                  <span className="t-matrix-number text-[0.72rem] text-gold">{String(c.chapter_number).padStart(2, '0')}</span>
-                  <span className="t-ui mt-1 block text-ivory group-hover:text-gold">{c.title}</span>
-                  {c.subtitle && <span className="t-caption mt-0.5 block text-lavender">{c.subtitle}</span>}
-                </button>
-              ))}
+              {list.map((c) => {
+                const pending = c.status === 'pending_source' || c.status === 'failed';
+                return (
+                  <button
+                    key={c.id} type="button" onClick={() => !pending && pick(c.chapter_number)}
+                    disabled={pending}
+                    className={`group rounded-xl border border-line bg-plum-deep/40 p-4 text-left transition-colors ${pending ? 'opacity-50' : 'hover:border-gold/50'}`}
+                  >
+                    <span className="t-matrix-number text-[0.72rem] text-gold">{String(c.chapter_number).padStart(2, '0')}</span>
+                    <span className="t-ui mt-1 block text-ivory group-hover:text-gold">{c.title}</span>
+                    {pending
+                      ? <span className="t-caption mt-0.5 block text-lavender">Em elaboração — será liberado em breve</span>
+                      : c.subtitle && <span className="t-caption mt-0.5 block text-lavender">{c.subtitle}</span>}
+                  </button>
+                );
+              })}
             </div>
           </>
         )}

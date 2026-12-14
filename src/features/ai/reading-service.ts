@@ -46,7 +46,7 @@ export interface ReadingChapter {
   title: string | null;
   subtitle: string | null;
   content: ChapterContent;
-  status: 'queued' | 'generated' | 'audited' | 'failed';
+  status: 'queued' | 'generated' | 'audited' | 'failed' | 'pending_source';
 }
 
 export function useMyReading(kind: ReadingKind) {

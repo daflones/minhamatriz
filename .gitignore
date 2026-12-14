@@ -48,3 +48,4 @@ comparacao/
 scripts/compare_models.py
 scripts/poll_readings.py
 model_test_readings.json
+scripts/
