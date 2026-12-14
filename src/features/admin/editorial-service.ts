@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { HouseCode } from '@domain/index';
+import type { AdminRole } from './admin-service';
 
 /**
  * Serviço editorial do CMS — opera com o JWT do usuário (RLS `is_editor()`).
@@ -26,12 +27,12 @@ export interface HouseFicha {
 export function useMyRole() {
   return useQuery({
     queryKey: ['cms', 'my-role'],
-    queryFn: async (): Promise<'user' | 'editor' | 'admin' | null> => {
+    queryFn: async (): Promise<AdminRole | null> => {
       if (!supabase) return null;
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return null;
       const { data } = await supabase.from('profiles').select('role').eq('id', user.id).single();
-      return (data?.role as 'user' | 'editor' | 'admin') ?? 'user';
+      return (data?.role as AdminRole) ?? 'user';
     },
   });
 }

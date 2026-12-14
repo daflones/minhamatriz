@@ -9,6 +9,7 @@ import {
   useEditorialRows, useSetRowStatus, useSaveRow,
   type HouseFicha, type EditorialStatus, type GenericTable, type GenericRow,
 } from './editorial-service';
+import { ADMIN_ROLES, ROLE_LABELS } from './admin-service';
 import { Button } from '@/components/ui/button';
 import { Badge, ErrorState, Skeleton } from '@/components/ui/feedback';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -35,7 +36,7 @@ export function AdminPage() {
   if (!user) {
     return <Notice title="Painel editorial" text="Entre com uma conta de editor para acessar." />;
   }
-  if (role.data !== 'editor' && role.data !== 'admin') {
+  if (!role.data || !ADMIN_ROLES.includes(role.data)) {
     return <Notice title="Acesso restrito" text="Sua conta não tem papel editorial. Peça a promoção a um administrador." />;
   }
 
@@ -43,7 +44,7 @@ export function AdminPage() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="t-eyebrow text-gold">Administração · papel {role.data}</p>
+          <p className="t-eyebrow text-gold">Administração · papel {ROLE_LABELS[role.data]}</p>
           <h1 className="t-h1 mt-2 text-ivory">Biblioteca editorial</h1>
         </div>
         <div className="flex gap-2" role="tablist" aria-label="Seções do CMS">

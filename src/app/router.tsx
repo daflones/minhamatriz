@@ -15,6 +15,12 @@ import {
   PlanosPage, PerfilPage, OnboardingPage, EssenciaPage, JornadaPage,
 } from '@/features/modules/ModulePages';
 import { AdminPage } from '@/features/admin/AdminPage';
+import { AdminLayout } from '@/features/admin/AdminLayout';
+import { AdminCardsPage } from '@/features/admin/AdminCardsPage';
+import {
+  AdminDashboardPage, AdminUsersPage, AdminSubscriptionsPage,
+  AdminOraclePage, AdminAuditPage,
+} from '@/features/admin/AdminPages';
 import { GeometriaDemoPage } from '@/features/geometria/GeometriaDemo';
 import { NotFoundPage } from '@/features/modules/NotFoundPage';
 
@@ -54,8 +60,19 @@ export const router = createBrowserRouter([
       { path: '/app/oraculo', element: <OraculoPage /> },
       { path: '/app/planos', element: <Navigate to="/planos" replace /> },
       { path: '/app/perfil', element: <PerfilPage /> },
-      { path: '/admin', element: <AdminPage /> },
       { path: '/app/geometria', element: <GeometriaDemoPage /> },
+    ],
+  },
+  {
+    element: <AdminLayout />,
+    children: [
+      { path: '/admin', element: <AdminDashboardPage /> },
+      { path: '/admin/users', element: <AdminUsersPage /> },
+      { path: '/admin/subscriptions', element: <AdminSubscriptionsPage /> },
+      { path: '/admin/content', element: <AdminPage /> },
+      { path: '/admin/assets/cards', element: <AdminCardsPage /> },
+      { path: '/admin/oracle', element: <AdminOraclePage /> },
+      { path: '/admin/audit', element: <AdminAuditPage /> },
     ],
   },
   { path: '*', element: <NotFoundPage /> },

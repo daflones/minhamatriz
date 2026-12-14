@@ -5,7 +5,7 @@ import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   Sparkles, Home, Grid3x3, Route, Hourglass, RefreshCcw,
   Users, Orbit, Church, BookOpen, MessageCircleQuestion,
-  LogOut, PanelLeftClose, PanelLeftOpen, Compass, CircleUser, Bell,
+  LogOut, PanelLeftClose, PanelLeftOpen, Compass, CircleUser, Bell, ShieldCheck,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
@@ -18,6 +18,7 @@ import { useExperience, ExperienceControls } from '@/features/app/ExperienceCont
 import { ModuleSearch } from '@/features/app/ModuleSearch';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { useAdminRole, ADMIN_ROLES } from '@/features/admin/admin-service';
 
 interface NavItem {
   to: string;
@@ -63,9 +64,17 @@ const BOTTOM_NAV: NavItem[] = [
 function NavList({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
   const indicatorId = React.useId();
   const reduced = useReducedMotion();
+  const role = useAdminRole();
+  const groups = React.useMemo(() => {
+    if (!role.data || !ADMIN_ROLES.includes(role.data)) return NAV_GROUPS;
+    return [...NAV_GROUPS, {
+      id: 'admin', label: 'Gestão',
+      items: [{ to: '/admin', label: 'Administração', icon: ShieldCheck, end: true }],
+    }];
+  }, [role.data]);
   return (
     <nav className="flex flex-col gap-6" aria-label="Navegação principal">
-      {NAV_GROUPS.map((group) => (
+      {groups.map((group) => (
         <div key={group.id}>
           {!collapsed && (
             <p className="t-eyebrow mb-2 px-3 text-[0.6rem] text-lavender/70">{group.label}</p>
