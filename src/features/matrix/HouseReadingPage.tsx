@@ -6,7 +6,7 @@ import {
 import { useMatrix } from './matrix-context';
 import { useHouseInterpretation } from '@/features/reading/content-service';
 import { Button } from '@/components/ui/button';
-import { Badge, ContentPending, ErrorState, Skeleton } from '@/components/ui/feedback';
+import { Badge, ContentPending, ErrorState, CentelhaLoading } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
 import { EmptyState } from '@/components/ui/feedback';
 
@@ -80,11 +80,7 @@ function HouseReadingBody({
       <Separator />
 
       {isLoading && (
-        <div className="space-y-3" aria-busy="true">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-5" />
-          ))}
-        </div>
+        <CentelhaLoading message="Abrindo sua leitura…"/>
       )}
 
       {isError && (
