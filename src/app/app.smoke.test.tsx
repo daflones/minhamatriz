@@ -43,9 +43,12 @@ describe('smoke — rotas renderizam sem erro', () => {
   it('landing utiliza uma única matriz e apresenta as novas experiências', () => {
     const {container}=renderRoute('/');
     expect(screen.getAllByRole('group',{name:'Diagrama da Matriz do Destino com 32 posições'})).toHaveLength(1);
-    const copy=container.cloneNode(true) as HTMLElement;
-    copy.querySelectorAll('svg').forEach((s)=>s.remove());
+    const copy = container.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll('svg').forEach(svg => svg.remove());
     expect(copy.textContent).not.toMatch(/[—–]/);
+    const diagram = screen.getByRole('group',{name:'Diagrama da Matriz do Destino com 32 posições'});
+    expect(diagram.closest('.mm-hero-free-map')).not.toBeNull();
+    expect(diagram.closest('.mm-hero-product')).toBeNull();
     fireEvent.click(screen.getByRole('button',{name:'Próximo capítulo'}));
     expect(screen.getByText('Capítulo 2')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button',{name:'Mantras'}));
