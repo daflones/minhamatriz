@@ -56,12 +56,12 @@ export function AdminPage() {
           ))}
         </div>
       </header>
-      {tab === 'coverage' && <CoveragePanel />}
-      {tab === 'karmic' && <KarmicPanel />}
-      {tab === 'arcana' && <GenericPanel table="arcana_representations" subtitle={(r) => `${arcanaRoman(r.arcana_id as number)} · ${r.representation} · ${r.collection_year}`} />}
-      {tab === 'manifestations' && <GenericPanel table="energy_manifestations" subtitle={(r) => `energia ${r.energy_id} · ${String(r.manifestation).replace(/_/g, ' ')}`} />}
-      {tab === 'cycles' && <GenericPanel table="cycle_interpretations" subtitle={(r) => `cap. ${r.chapter_index} · pos. ${r.card_index} · ${arcanaRoman(r.arcana_id as number)}`} />}
-      {tab === 'practices' && <GenericPanel table="practices" subtitle={(r) => `${r.kind}${r.arcana_id ? ` · ${arcanaRoman(r.arcana_id as number)}` : ''}`} />}
+      {tab === 'coverage' && <CoveragePanel canPublish={['owner', 'admin', 'revisor'].includes(role.data)} />}
+      {tab === 'karmic' && <KarmicPanel canPublish={['owner', 'admin', 'revisor'].includes(role.data)} />}
+      {tab === 'arcana' && <GenericPanel table="arcana_representations" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `${arcanaRoman(r.arcana_id as number)} · ${r.representation} · ${r.collection_year}`} />}
+      {tab === 'manifestations' && <GenericPanel table="energy_manifestations" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `energia ${r.energy_id} · ${String(r.manifestation).replace(/_/g, ' ')}`} />}
+      {tab === 'cycles' && <GenericPanel table="cycle_interpretations" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `cap. ${r.chapter_index} · pos. ${r.card_index} · ${arcanaRoman(r.arcana_id as number)}`} />}
+      {tab === 'practices' && <GenericPanel table="practices" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `${r.kind}${r.arcana_id ? ` · ${arcanaRoman(r.arcana_id as number)}` : ''}`} />}
     </div>
   );
 }
@@ -77,7 +77,7 @@ function Notice({ title, text }: { title: string; text: string }) {
 
 /* -------- Grade de cobertura 32×22 -------- */
 
-function CoveragePanel() {
+function CoveragePanel({ canPublish }: { canPublish: boolean }) {
   const fichas = useHouseFichas();
   const [editing, setEditing] = React.useState<{ house: HouseCode; arcana: number; ficha?: HouseFicha } | null>(null);
 
@@ -140,6 +140,7 @@ function CoveragePanel() {
           house={editing.house}
           arcana={editing.arcana}
           ficha={editing.ficha}
+          canPublish={canPublish}
           onClose={() => setEditing(null)}
         />
       )}
@@ -149,8 +150,8 @@ function CoveragePanel() {
 
 /* -------- Editor de ficha -------- */
 
-function FichaEditor({ house, arcana, ficha, onClose }: {
-  house: HouseCode; arcana: number; ficha?: HouseFicha; onClose: () => void;
+function FichaEditor({ house, arcana, ficha, canPublish, onClose }: {
+  house: HouseCode; arcana: number; ficha?: HouseFicha; canPublish: boolean; onClose: () => void;
 }) {
   const save = useSaveFicha();
   const setStatus = useSetFichaStatus();
@@ -164,6 +165,7 @@ function FichaEditor({ house, arcana, ficha, onClose }: {
       { heading: 'Aprendizado e transmutação', text: '' },
     ],
   );
+  const [preview, setPreview] = React.useState(false);
   const def = houseByCode(house);
 
   const submit = async (status: EditorialStatus) => {
@@ -190,7 +192,25 @@ function FichaEditor({ house, arcana, ficha, onClose }: {
         <DialogHeader>
           <DialogTitle>{def.code} — {def.label} × {arcanaRoman(arcana)}</DialogTitle>
         </DialogHeader>
-        {ficha && <Badge variant={STATUS_VARIANT[ficha.status]} className="self-start">{STATUS_LABEL[ficha.status]} · rev {ficha.revision}</Badge>}
+        <div className="flex items-center gap-3">
+          {ficha && <Badge variant={STATUS_VARIANT[ficha.status]} className="self-start">{STATUS_LABEL[ficha.status]} · rev {ficha.revision}</Badge>}
+          <button type="button" onClick={() => setPreview((v) => !v)} className="t-caption ml-auto text-gold hover:underline">
+            {preview ? '← Voltar à edição' : 'Prévia como na leitura'}
+          </button>
+        </div>
+        {preview ? (
+          <div className="prose-reading mt-3 max-h-[60vh] overflow-y-auto rounded-xl border border-line bg-obsidian-sunken/60 p-6 text-ivory">
+            <h2 className="t-h2">{title || 'Sem título'}</h2>
+            {summary && <p className="t-lead text-lavender">{summary}</p>}
+            {sections.filter((s) => s.text.trim()).map((s) => (
+              <section key={s.heading}>
+                <h3 className="t-card">{s.heading}</h3>
+                <p>{s.text}</p>
+              </section>
+            ))}
+            {!sections.some((s) => s.text.trim()) && <p className="t-caption text-lavender/60">Seções vazias — nada a pré-visualizar.</p>}
+          </div>
+        ) : (
         <div className="mt-3 flex flex-col gap-4">
           <label className="flex flex-col gap-1.5">
             <span className="t-caption text-lavender">Título</span>
@@ -220,12 +240,19 @@ function FichaEditor({ house, arcana, ficha, onClose }: {
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => submit('draft')} disabled={save.isPending} variant="secondary">Salvar rascunho</Button>
             <Button onClick={() => submit('review')} disabled={save.isPending} variant="outline">Enviar p/ revisão</Button>
-            <Button onClick={() => submit('published')} disabled={save.isPending}>
-              <Plus className="h-4 w-4" /> Publicar
-            </Button>
+            {canPublish && (
+              <Button onClick={() => submit('published')} disabled={save.isPending}>
+                <Plus className="h-4 w-4" /> Publicar
+              </Button>
+            )}
           </div>
-          <p className="t-caption text-lavender/70">Publicar torna a ficha visível na leitura de casas para todos.</p>
+          <p className="t-caption text-lavender/70">
+            {canPublish
+              ? 'Publicar torna a ficha visível na leitura de casas para todos.'
+              : 'Publicação requer papel de revisor, admin ou owner — envie para revisão.'}
+          </p>
         </div>
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -233,7 +260,7 @@ function FichaEditor({ house, arcana, ficha, onClose }: {
 
 /* -------- Programas kármicos -------- */
 
-function KarmicPanel() {
+function KarmicPanel({ canPublish }: { canPublish: boolean }) {
   const list = useKarmicContent();
   const setStatus = useSetKarmicStatus();
 
@@ -250,14 +277,23 @@ function KarmicPanel() {
             <p className="t-caption text-lavender">{p.scope === 'joint' ? 'Conjunta' : 'Individual'}</p>
           </div>
           <Badge variant={STATUS_VARIANT[p.status]}>{STATUS_LABEL[p.status]}</Badge>
+          {p.status === 'draft' && (
+            <Button size="sm" variant="ghost" onClick={() => setStatus.mutateAsync({ id: p.id, status: 'review' }).then(() => toast.success('Enviado p/ revisão.')).catch((e) => toast.error(e.message))}>
+              Revisão
+            </Button>
+          )}
           {p.status === 'published' ? (
-            <Button size="sm" variant="outline" onClick={() => setStatus.mutateAsync({ id: p.id, status: 'draft' }).then(() => toast.success('Despublicado.'))}>
-              Despublicar
-            </Button>
+            canPublish && (
+              <Button size="sm" variant="outline" onClick={() => setStatus.mutateAsync({ id: p.id, status: 'draft' }).then(() => toast.success('Despublicado.')).catch((e) => toast.error(e.message))}>
+                Despublicar
+              </Button>
+            )
           ) : (
-            <Button size="sm" onClick={() => setStatus.mutateAsync({ id: p.id, status: 'published' }).then(() => toast.success('Publicado.'))}>
-              Publicar
-            </Button>
+            canPublish && (
+              <Button size="sm" onClick={() => setStatus.mutateAsync({ id: p.id, status: 'published' }).then(() => toast.success('Publicado.')).catch((e) => toast.error(e.message))}>
+                Publicar
+              </Button>
+            )
           )}
         </li>
       ))}
@@ -290,7 +326,7 @@ const FIELD_DEFS: Record<GenericTable, { key: string; label: string; kind: 'numb
   ],
 };
 
-function GenericPanel({ table, subtitle }: { table: GenericTable; subtitle: (r: GenericRow) => string }) {
+function GenericPanel({ table, canPublish, subtitle }: { table: GenericTable; canPublish: boolean; subtitle: (r: GenericRow) => string }) {
   const list = useEditorialRows(table);
   const setStatus = useSetRowStatus(table);
   const [editing, setEditing] = React.useState<GenericRow | 'new' | null>(null);
@@ -315,24 +351,33 @@ function GenericPanel({ table, subtitle }: { table: GenericTable; subtitle: (r: 
             </div>
             <Badge variant={STATUS_VARIANT[r.status]}>{STATUS_LABEL[r.status]}</Badge>
             <Button size="sm" variant="ghost" onClick={() => setEditing(r)}>Editar</Button>
+            {r.status === 'draft' && (
+              <Button size="sm" variant="ghost" onClick={() => setStatus.mutateAsync({ id: r.id, status: 'review' }).then(() => toast.success('Enviado p/ revisão.')).catch((e) => toast.error(e.message))}>
+                Revisão
+              </Button>
+            )}
             {r.status === 'published' ? (
-              <Button size="sm" variant="outline" onClick={() => setStatus.mutateAsync({ id: r.id, status: 'draft' }).then(() => toast.success('Despublicado.'))}>
-                Despublicar
-              </Button>
+              canPublish && (
+                <Button size="sm" variant="outline" onClick={() => setStatus.mutateAsync({ id: r.id, status: 'draft' }).then(() => toast.success('Despublicado.')).catch((e) => toast.error(e.message))}>
+                  Despublicar
+                </Button>
+              )
             ) : (
-              <Button size="sm" onClick={() => setStatus.mutateAsync({ id: r.id, status: 'published' }).then(() => toast.success('Publicado.'))}>
-                Publicar
-              </Button>
+              canPublish && (
+                <Button size="sm" onClick={() => setStatus.mutateAsync({ id: r.id, status: 'published' }).then(() => toast.success('Publicado.')).catch((e) => toast.error(e.message))}>
+                  Publicar
+                </Button>
+              )
             )}
           </li>
         ))}
       </ul>
-      {editing && <GenericEditor table={table} row={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
+      {editing && <GenericEditor table={table} row={editing === 'new' ? null : editing} canPublish={canPublish} onClose={() => setEditing(null)} />}
     </div>
   );
 }
 
-function GenericEditor({ table, row, onClose }: { table: GenericTable; row: GenericRow | null; onClose: () => void }) {
+function GenericEditor({ table, row, canPublish, onClose }: { table: GenericTable; row: GenericRow | null; canPublish: boolean; onClose: () => void }) {
   const save = useSaveRow(table);
   const setStatus = useSetRowStatus(table);
   const [title, setTitle] = React.useState(row?.title ?? '');
@@ -344,7 +389,7 @@ function GenericEditor({ table, row, onClose }: { table: GenericTable; row: Gene
   const submit = async (status: EditorialStatus) => {
     let body: Record<string, unknown>;
     try { body = JSON.parse(bodyText); } catch { toast.error('JSON do corpo inválido.'); return; }
-    const payload: Record<string, unknown> = { title, body, locale: 'pt-BR', status };
+    const payload: Record<string, unknown> = { title, body, locale: 'pt-BR' };
     for (const f of FIELD_DEFS[table]) {
       const v = fields[f.key]?.trim();
       if (!v) {
@@ -355,7 +400,7 @@ function GenericEditor({ table, row, onClose }: { table: GenericTable; row: Gene
     }
     try {
       const id = await save.mutateAsync({ id: row?.id, ...payload });
-      if (status === 'published') await setStatus.mutateAsync({ id, status });
+      if (status !== (row?.status ?? 'draft')) await setStatus.mutateAsync({ id, status });
       toast.success(`Ficha ${STATUS_LABEL[status]} salva.`);
       onClose();
     } catch (e) {
@@ -403,10 +448,13 @@ function GenericEditor({ table, row, onClose }: { table: GenericTable; row: Gene
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => submit('draft')} disabled={save.isPending} variant="secondary">Salvar rascunho</Button>
             <Button onClick={() => submit('review')} disabled={save.isPending} variant="outline">Enviar p/ revisão</Button>
-            <Button onClick={() => submit('published')} disabled={save.isPending}>
-              <Plus className="h-4 w-4" /> Publicar
-            </Button>
+            {canPublish && (
+              <Button onClick={() => submit('published')} disabled={save.isPending}>
+                <Plus className="h-4 w-4" /> Publicar
+              </Button>
+            )}
           </div>
+          {!canPublish && <p className="t-caption text-lavender/70">Publicação requer papel de revisor, admin ou owner.</p>}
         </div>
       </DialogContent>
     </Dialog>

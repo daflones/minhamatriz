@@ -63,20 +63,20 @@ export function useSaveFicha() {
         house_code: ficha.house_code,
         arcana_id: ficha.arcana_id,
         locale: ficha.locale ?? 'pt-BR',
-        status: ficha.status ?? 'draft',
+        // status nunca é escrito aqui — transição só via editorial_set_status (auditada)
         revision: ficha.revision ?? 1,
         title: ficha.title,
         summary: ficha.summary ?? null,
         body: ficha.body ?? {},
         updated_at: new Date().toISOString(),
-        ...(ficha.status === 'published' ? { published_at: new Date().toISOString() } : {}),
       };
       if (ficha.id) {
         const { error } = await supabase.from('house_interpretations').update(payload).eq('id', ficha.id);
         if (error) throw new Error(error.message);
         return ficha.id;
       }
-      const { data, error } = await supabase.from('house_interpretations').insert(payload).select('id').single();
+      const { data, error } = await supabase.from('house_interpretations')
+        .insert({ ...payload, status: 'draft' }).select('id').single();
       if (error) throw new Error(error.message);
       return data.id as string;
     },
@@ -84,26 +84,30 @@ export function useSaveFicha() {
   });
 }
 
-export function useSetFichaStatus() {
+/**
+ * Transição auditada via RPC editorial_set_status (migration 0010):
+ * draft/review — qualquer papel editorial; published/archived — revisor, admin, owner.
+ */
+export function useEditorialStatus(table: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: EditorialStatus }) => {
+    mutationFn: async ({ id, status, reason }: { id: string; status: EditorialStatus; reason?: string }) => {
       if (!supabase) throw new Error('Backend não configurado.');
-      const { error } = await supabase
-        .from('house_interpretations')
-        .update({
-          status,
-          published_at: status === 'published' ? new Date().toISOString() : null,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', id);
+      const { error } = await supabase.rpc('editorial_set_status', {
+        p_table: table, p_id: id, p_status: status, p_reason: reason ?? null,
+      });
       if (error) throw new Error(error.message);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['cms'] });
       qc.invalidateQueries({ queryKey: ['content'] });
+      qc.invalidateQueries({ queryKey: ['admin'] });
     },
   });
+}
+
+export function useSetFichaStatus() {
+  return useEditorialStatus('house_interpretations');
 }
 
 export function useKarmicContent() {
@@ -122,18 +126,7 @@ export function useKarmicContent() {
 }
 
 export function useSetKarmicStatus() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: EditorialStatus }) => {
-      if (!supabase) throw new Error('Backend não configurado.');
-      const { error } = await supabase
-        .from('karmic_program_content')
-        .update({ status, published_at: status === 'published' ? new Date().toISOString() : null })
-        .eq('id', id);
-      if (error) throw new Error(error.message);
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['cms'] }),
-  });
+  return useEditorialStatus('karmic_program_content');
 }
 
 /* ---------- Tabelas editoriais genéricas (energias, ciclos, práticas) ---------- */
@@ -163,17 +156,7 @@ export function useEditorialRows(table: GenericTable) {
 }
 
 export function useSetRowStatus(table: GenericTable) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: EditorialStatus }) => {
-      if (!supabase) throw new Error('Backend não configurado.');
-      const { error } = await supabase.from(table)
-        .update({ status, published_at: status === 'published' ? new Date().toISOString() : null })
-        .eq('id', id);
-      if (error) throw new Error(error.message);
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['cms'] }),
-  });
+  return useEditorialStatus(table);
 }
 
 export function useSaveRow(table: GenericTable) {
@@ -181,13 +164,15 @@ export function useSaveRow(table: GenericTable) {
   return useMutation({
     mutationFn: async (row: Record<string, unknown> & { id?: string }) => {
       if (!supabase) throw new Error('Backend não configurado.');
-      const { id, ...payload } = row;
+      const { id, status: _status, published_at: _pa, ...payload } = row;
+      // status/publicado: só via editorial_set_status (auditada)
       if (id) {
         const { error } = await supabase.from(table).update(payload).eq('id', id);
         if (error) throw new Error(error.message);
         return id;
       }
-      const { data, error } = await supabase.from(table).insert(payload).select('id').single();
+      const { data, error } = await supabase.from(table)
+        .insert({ ...payload, status: 'draft' }).select('id').single();
       if (error) throw new Error(error.message);
       return data.id as string;
     },
