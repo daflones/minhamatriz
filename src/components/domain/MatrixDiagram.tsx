@@ -1,5 +1,5 @@
 import { memo, useMemo, useState } from 'react';
-import { motion, useReducedMotion, type Transition } from 'motion/react';
+import { motion, useReducedMotion, type Transition, type Variants } from 'motion/react';
 import {
   HOUSE_DEFINITIONS,
   type HouseCode,
@@ -99,11 +99,15 @@ export const MatrixDiagram = memo(function MatrixDiagram({
   const [focused, setFocused] = useState<HouseCode | null>(null);
   const reduced = useReducedMotion();
   const anim = reveal && !reduced;
-  /** Com reveal: anima ao entrar na viewport (uma vez); sem: render final direto. */
-  const rv = (from: Record<string, number>, to: Record<string, number>, transition: Transition) =>
-    anim
-      ? { initial: from, whileInView: to, viewport: { once: true, amount: 0.3 }, transition }
-      : { initial: false as const, animate: to, transition: { duration: 0 } };
+  /**
+   * Com reveal: anima ao entrar na viewport (uma vez); sem: render final direto.
+   * O whileInView fica no <svg> raiz — IntersectionObserver não dispara para
+   * elementos internos de SVG (g/line/path) no Safari/iOS, o que deixaria a
+   * matriz travada no estado inicial (invisível) em iPhones.
+   */
+  const rv = (from: Record<string, number>, to: Record<string, number>, transition: Transition): { variants: Variants } => ({
+    variants: { hidden: from, visible: { ...to, transition } },
+  });
   const coords = useMemo(
     () => new Map(HOUSE_DEFINITIONS.map((h) => [h.code, pt(h.x, h.y)])),
     [],
@@ -117,11 +121,14 @@ export const MatrixDiagram = memo(function MatrixDiagram({
   const highlight = new Set(highlightHouses ?? []);
 
   return (
-    <svg
+    <motion.svg
       viewBox={`-48 -48 ${SIZE + 96} ${SIZE + 96}`}
       role="group"
       aria-label="Diagrama da Matriz do Destino com 32 posições"
       className={cn('h-auto w-full select-none', className)}
+      {...(anim
+        ? { initial: 'hidden', whileInView: 'visible', viewport: { once: true, amount: 0.1 } }
+        : { initial: false as const })}
     >
       <defs>
         <radialGradient id={`${id}-center`} cx="50%" cy="50%" r="50%">
@@ -289,7 +296,7 @@ export const MatrixDiagram = memo(function MatrixDiagram({
           </g>
         );
       })}
-    </svg>
+    </motion.svg>
   );
 });
 
