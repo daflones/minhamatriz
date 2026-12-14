@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+supabase/.env
+supabase/.env.*
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+supabase/.storage/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+nul
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# Test artifacts
+coverage/
+playwright-report/
+test-results/
+
+# Spec package (material normativo de entrada, não é fonte do projeto)
+Minha-Matriz-Devin-Final-v1.2/
+supabase/.dev-*
