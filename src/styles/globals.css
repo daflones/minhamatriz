@@ -504,3 +504,19 @@ img, svg, video {
 @media(min-width:1024px){ .mm-landing-discovery { grid-template-columns:1.15fr 1fr 1fr; } .mm-landing-discovery .mm-discovery-feature { grid-row:span 2; } .mm-landing-discovery > div:last-child { grid-column:span 3; min-height:8rem; } }
 @media(max-width:767px){ .mm-landing-access-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .mm-landing-hero { padding-top:2.25rem; } .mm-landing-hero .t-lead { max-width:100%; } .mm-landing .mm-galaxy-panel { min-width:0; } }
 @media(max-width:420px){ .mm-landing a.mm-glass-button { max-width:100%; white-space:normal; height:auto; min-height:2.75rem; text-align:center; } .mm-demo-choice { font-size:.72rem; } .mm-landing-access-grid { grid-template-columns:minmax(0,1fr); } }
+
+/* Oráculo e integração das energias — evolução da landing existente. */
+.mm-landing-oracle-feature { position:relative; isolation:isolate; overflow:hidden; border-color:#bca17444; background:radial-gradient(ellipse at 80% 28%,#49354f88,transparent 62%),linear-gradient(145deg,#221b2e80,#19152155); box-shadow:0 16px 50px #120e1933; }
+.mm-landing-oracle-feature .mm-landing-oracle-preview { background:radial-gradient(ellipse at 50% 12%,#49354f90,transparent 70%),#191521d0; box-shadow:0 12px 32px #120e1944; min-width:0; }
+.mm-landing-oracle-presence { min-height:8rem; align-items:center; }
+.mm-landing-oracle-topics { display:flex; flex-wrap:wrap; gap:.5rem; }
+.mm-landing-oracle-topics button { border:1px solid #a593b544; border-radius:2rem; padding:.6rem .8rem; font-size:.77rem; color:#a593b5; transition:background .25s,border-color .25s; }
+.mm-landing-oracle-topics button[aria-pressed="true"] { border-color:#bca174aa; color:#f2ebdd; background:#49354f99; }
+.mm-landing-oracle-topics button:focus-visible { outline:2px solid #bca174; outline-offset:3px; }
+.mm-oracle-example-active { min-height:9rem; padding:1rem; border-left:2px solid #bca174; }
+.mm-landing-oracle-composer { display:flex; align-items:center; justify-content:space-between; gap:.65rem; }
+.mm-landing-temple-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+.mm-landing-temple-grid > div { min-width:0; }
+.mm-landing-temple-art { height:clamp(6rem,11vw,9rem); overflow:hidden; border-radius:.7rem; border:1px solid #a593b52b; }
+@media(max-width:1023px) { .mm-landing-temple-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:540px) { .mm-landing-temple-grid { grid-template-columns:minmax(0,1fr); } .mm-landing-temple-art { height:8rem; } .mm-oracle-example-active { min-height:0; } }
