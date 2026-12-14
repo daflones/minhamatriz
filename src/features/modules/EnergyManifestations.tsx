@@ -63,12 +63,12 @@ function ManifestationFrame({
 
   return (
     <figure className="flex flex-col gap-2">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-gold/25 bg-plum-deep/60">
+      <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border border-gold/25 bg-plum-deep/60">
         {url.data ? (
           <img
             src={url.data}
             alt={`${energyName} — ${label.toLowerCase()}`}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain"
             loading="lazy"
           />
         ) : (
