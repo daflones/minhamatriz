@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/feedback';
 import { formatDateBR } from '@/lib/utils';
 import { BrandEmblem } from '@/components/brand/BrandAtmosphere';
+import { InstitutionalShare } from './InstitutionalShare';
 
 /**
  * Meu Universo — hub pessoal com cartões reais que funcionam hoje
@@ -83,6 +84,11 @@ export function DashboardPage() {
         </ul>
       </section>
 
+      <section className="mm-editorial-panel rounded-2xl border p-6 flex flex-wrap items-center justify-between gap-4">
+        <div><p className="t-eyebrow text-gold">Um encontro comigo</p><h2 className="t-h3 mt-2 text-ivory">Leve um pouco deste universo com você.</h2><p className="t-caption mt-2 text-lavender">Uma mensagem institucional, sem informações da sua matriz.</p></div>
+        <InstitutionalShare />
+      </section>
+      
       {/* Módulos */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <ModuleCard to="/app/matriz" icon={<Grid3x3 className="h-5 w-5" />} title="Minha Matriz" desc="As 32 posições, propósitos, canais e chakras." available />

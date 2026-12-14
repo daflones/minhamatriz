@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { ARCANA, arcanaRoman } from '@domain/index';
 import { useMatrix } from '@/features/matrix/matrix-context';
 import { useAuth } from '@/features/auth/auth-context';
-import { persistJournalEntry } from '@/features/matrix/matrix-persistence';
 import { useArcanaRepresentation, usePublishedPractices } from '@/features/reading/content-service';
 import { EnergyManifestations } from './EnergyManifestations';
 import {
@@ -15,7 +14,7 @@ import { Separator } from '@/components/ui/primitives';
 import { useParams } from 'react-router-dom';
 import { ArchetypeGallery } from './ArchetypeGallery';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
-import { ArrowUp, BookOpen, PenLine, ShieldCheck, UserRound, Sparkles } from 'lucide-react';
+import { ArrowUp, ShieldCheck, UserRound, Sparkles } from 'lucide-react';
 
 /* ---------- Arquetipos ---------- */
 
@@ -193,82 +192,7 @@ export function TemploPage() {
 }
 
 /* ---------- Diário ---------- */
-
-interface JournalEntry { id: string; text: string; createdAt: string }
-const JOURNAL_KEY = 'mm:diario';
-
-export function DiarioPage() {
-  const { user } = useAuth();
-  const [entries, setEntries] = React.useState<JournalEntry[]>(() => {
-    try { return JSON.parse(localStorage.getItem(JOURNAL_KEY) ?? '[]'); } catch { return []; }
-  });
-  const [text, setText] = React.useState('');
-
-  // Load from journal_entries when authed; localStorage is the offline fallback.
-  React.useEffect(() => {
-    if (!user) return;
-    void (async () => {
-      const { supabase } = await import('@/lib/supabase');
-      if (!supabase) return;
-      const { data } = await supabase
-        .from('journal_entries')
-        .select('id, body, created_at')
-        .order('created_at', { ascending: false })
-        .limit(200);
-      if (data && data.length) {
-        setEntries(data.map((r) => ({ id: r.id as string, text: r.body as string, createdAt: r.created_at as string })));
-      }
-    })();
-  }, [user]);
-
-  const add = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!text.trim()) return;
-    const body = text.trim();
-    const next = [{ id: crypto.randomUUID(), text: body, createdAt: new Date().toISOString() }, ...entries];
-    setEntries(next);
-    localStorage.setItem(JOURNAL_KEY, JSON.stringify(next));
-    void persistJournalEntry(body);
-    setText('');
-  };
-
-  return (
-    <div className="mm-journal mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <header>
-        <p className="t-eyebrow text-gold">Diário da Jornada</p>
-        <h1 className="t-h1 mt-2 text-ivory">As páginas da sua história.</h1>
-        <p className="t-body mt-3 text-lavender">
-          Escreva livremente. Suas anotações são privadas por padrão e nunca
-          alimentam leituras ou anúncios sem consentimento explícito.
-          {!entries.length && ' Neste ambiente local, são guardadas apenas neste navegador.'}
-        </p>
-      </header>
-      <form onSubmit={add} className="mm-journal-paper flex flex-col gap-3 rounded-2xl border p-5 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3"><p className="t-eyebrow flex items-center gap-2 text-gold"><PenLine className="h-4 w-4" /> Nova página</p><time className="t-caption text-lavender">{new Date().toLocaleDateString("pt-BR", {day:"numeric", month:"long",year:"numeric"})}</time></div>
-        <label htmlFor="journal-entry" className="sr-only">Nova entrada do diário</label>
-        <textarea
-          id="journal-entry"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          rows={8}
-          placeholder="O que está vivo em você hoje?"
-          className="mm-journal-input w-full rounded-xl p-4 text-ivory placeholder:text-lavender/60 focus-visible:outline-2 focus-visible:outline-gold"
-        />
-        <Button type="submit" className="self-end" disabled={!text.trim()}>Guardar entrada</Button>
-      </form>
-      <h2 className="t-h3 flex items-center gap-3 text-ivory"><BookOpen className="h-5 w-5 text-gold" /> Minhas páginas</h2>
-      <ul className="mm-journal-entries space-y-3">
-        {entries.map((en) => (
-          <li key={en.id} className="mm-journal-entry mm-editorial-panel rounded-xl border p-5">
-            <p className="t-caption text-lavender/70">{new Date(en.createdAt).toLocaleString('pt-BR')}</p>
-            <p className="t-body mt-2 whitespace-pre-wrap text-ivory">{en.text}</p>
-          </li>
-        ))}
-      </ul>
-      {entries.length === 0 && <EmptyState title="O diário ainda está em branco" description="A primeira página espera por você." />}
-    </div>
-  );
-}
+export { JournalPage as DiarioPage } from './JournalPage';
 
 /* ---------- Oráculo ---------- */
 
@@ -588,20 +512,29 @@ function ConsentsPanel() {
 
 export function OnboardingPage() {
   const { result } = useMatrix();
+  const [step, setStep] = React.useState(0);
+  const stages = [
+    { pillar:'Descobrir', title:'Toda jornada começa com um encontro consigo.', text:'Bem-vinda(o) à Minha Matriz. Um espaço para explorar símbolos e novas perspectivas sobre si.' },
+    { pillar:'Compreender', title:'Existe mais em você.', text:'Conheça a linguagem da Matriz do Destino e explore seus significados no seu ritmo.' },
+    { pillar:'Integrar', title:'O caminho de volta a si.', text:'Reserve um espaço para suas perguntas, reflexões e descobertas.' },
+  ];
+  const stage = stages[step]!;
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center">
-      <p className="t-eyebrow text-gold">Boas-vindas</p>
-      <h1 className="t-h1 text-ivory">Seu universo está <em className="editorial-accent">desenhado.</em></h1>
-      <p className="t-lead text-lavender">
-        {result
-          ? 'Sua matriz foi calculada e vinculada à sua conta. Comece pela essência — e siga o mapa no seu ritmo.'
-          : 'Para completar seu universo, calcule sua matriz a partir da data de nascimento.'}
-      </p>
-      <div className="flex flex-wrap justify-center gap-3">
-        <Button size="lg" asChild>
-          <Link to={result ? '/app' : '/calcular'}>{result ? 'Ir para o Meu Universo' : 'Calcular minha matriz'}</Link>
-        </Button>
+    <div className="mm-welcome mx-auto flex max-w-2xl flex-col items-center gap-6 px-4 py-10 text-center">
+      <div className="mm-welcome-symbol" aria-hidden="true"><LogoSymbol className="h-full w-full text-gold" strokeWidth={1.1}/></div>
+      <div key={step} className="mm-welcome-copy" aria-live="polite">
+        <p className="t-eyebrow text-gold">{stage.pillar} · {step+1} de 3</p>
+        <h1 className="t-h1 mt-4 text-ivory">{stage.title}</h1>
+        <p className="t-lead mt-4 text-lavender">{stage.text}</p>
       </div>
+      <div className="flex justify-center gap-2" role="group" aria-label="Etapas da introdução">
+        {stages.map((s,i)=><button key={s.pillar} type="button" aria-label={s.pillar} aria-current={step===i?'step':undefined} onClick={()=>setStep(i)} className="mm-welcome-dot"/>)}
+      </div>
+      <div className="flex flex-wrap justify-center gap-3">
+        {step>0 && <Button variant="outline" onClick={()=>setStep(v=>v-1)}>Voltar</Button>}
+        {step<2 ? <Button size="lg" onClick={()=>setStep(v=>v+1)}>Continuar</Button> : <Button size="lg" asChild><Link to={result?'/app':'/calcular'}>{result?'Ir para o Meu Universo':'Calcular minha matriz'}</Link></Button>}
+      </div>
+      <Link to={result?'/app':'/calcular'} className="t-caption text-lavender hover:text-ivory">Pular introdução</Link>
     </div>
   );
 }
