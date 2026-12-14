@@ -486,6 +486,18 @@ export function PublicPlansPage() {
       </div>
       <JourneyBenefits/>
 
+      <section className="mm-journey-universe mm-journey-connection">
+        <JourneyWaves wide/>
+        <div className="mm-journey-universe-content mm-journey-universe-head">
+          <JourneyMark kind="universo"/>
+          <div className="min-w-0">
+            <p className="t-eyebrow text-gold">Experiência complementar</p>
+            <h2 className="t-h2 mt-1 text-ivory">Conexão de Almas</h2>
+          </div>
+          <p className="t-body text-lavender">Explore os vínculos e aprendizados compartilhados. Disponível por conexão para quem já possui uma leitura individual.</p>
+        </div>
+      </section>
+
       <div className="mm-journey-universe mm-journey-upgrade text-center"><JourneyWaves wide/><div className="mm-journey-universe-content">
         <p className="t-ui text-ivory">Já tem um nível?</p>
         <p className="t-body mt-2 text-lavender">
