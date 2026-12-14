@@ -517,8 +517,132 @@ function GenericPanel({ table, canPublish, subtitle }: { table: GenericTable; ca
           </li>
         ))}
       </ul>
-      {editing && <GenericEditor table={table} row={editing === 'new' ? null : editing} canPublish={canPublish} onClose={() => setEditing(null)} />}
+      {editing && (SECTIONS_BODY_TABLES.includes(table)
+        ? <SectionsEditor table={table} row={editing === 'new' ? null : editing} canPublish={canPublish} onClose={() => setEditing(null)} />
+        : <GenericEditor table={table} row={editing === 'new' ? null : editing} canPublish={canPublish} onClose={() => setEditing(null)} />
+      )}
     </div>
+  );
+}
+
+const SECTIONS_BODY_TABLES: GenericTable[] = ['arcana_profiles', 'purpose_interpretations'];
+
+function SectionsEditor({ table, row, canPublish, onClose }: { table: GenericTable; row: GenericRow | null; canPublish: boolean; onClose: () => void }) {
+  const save = useSaveRow(table);
+  const setStatus = useSetRowStatus(table);
+  const body = (row?.body ?? {}) as Record<string, unknown>;
+  const [title, setTitle] = React.useState(row?.title ?? '');
+  const [fields, setFields] = React.useState<Record<string, string>>(() =>
+    Object.fromEntries(FIELD_DEFS[table].map((f) => [f.key, String(row?.[f.key] ?? '')])),
+  );
+  const [sections, setSections] = React.useState<{ heading: string; text: string }[]>(
+    Array.isArray(body.sections) ? (body.sections as { heading: string; text: string }[]) : [],
+  );
+  const [preview, setPreview] = React.useState(false);
+
+  const submit = async (status: EditorialStatus) => {
+    const rest = Object.fromEntries(Object.entries(body).filter(([k]) => k !== 'sections'));
+    const payload: Record<string, unknown> = { title, locale: 'pt-BR', body: { ...rest, sections: sections.filter((s) => s.text.trim()) } };
+    for (const f of FIELD_DEFS[table]) {
+      const v = fields[f.key]?.trim();
+      if (!v) {
+        if (f.required) { toast.error(`Campo obrigatório: ${f.label}`); return; }
+        continue;
+      }
+      payload[f.key] = f.kind === 'number' ? Number(v) : v;
+    }
+    try {
+      const id = await save.mutateAsync({ id: row?.id, ...payload });
+      if (status !== (row?.status ?? 'draft')) await setStatus.mutateAsync({ id, status });
+      toast.success(`Ficha ${STATUS_LABEL[status]} salva.`);
+      onClose();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Erro ao salvar.');
+    }
+  };
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
+        <DialogHeader><DialogTitle>{row ? 'Editar ficha' : 'Nova ficha'}</DialogTitle></DialogHeader>
+        <div className="flex items-center gap-3">
+          {row && <Badge variant={STATUS_VARIANT[row.status]} className="self-start">{STATUS_LABEL[row.status]}</Badge>}
+          <button type="button" onClick={() => setPreview((v) => !v)} className="t-caption ml-auto text-gold hover:underline">
+            {preview ? '← Voltar à edição' : 'Prévia como na leitura'}
+          </button>
+        </div>
+        {preview ? (
+          <div className="prose-reading mt-3 max-h-[60vh] overflow-y-auto rounded-xl border border-line bg-obsidian-sunken/60 p-6 text-ivory">
+            <h2 className="t-h2">{title || 'Sem título'}</h2>
+            {sections.filter((s) => s.text.trim()).map((s) => (
+              <section key={s.heading}><h3 className="t-card mt-4">{s.heading}</h3><p>{s.text}</p></section>
+            ))}
+            {!sections.some((s) => s.text.trim()) && <p className="t-caption text-lavender/60">Seções vazias — nada a pré-visualizar.</p>}
+          </div>
+        ) : (
+        <div className="mt-3 flex flex-col gap-4">
+          <div className="grid gap-3 sm:grid-cols-3">
+            {FIELD_DEFS[table].map((f) => (
+              <label key={f.key} className="flex flex-col gap-1.5">
+                <span className="t-caption text-lavender">{f.label}</span>
+                {f.kind === 'select' ? (
+                  <select value={fields[f.key]} onChange={(e) => setFields({ ...fields, [f.key]: e.target.value })}
+                    className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold">
+                    <option value="">—</option>
+                    {f.options!.map((o) => <option key={o} value={o}>{o}</option>)}
+                  </select>
+                ) : f.kind === 'text' ? (
+                  <input value={fields[f.key]} onChange={(e) => setFields({ ...fields, [f.key]: e.target.value })}
+                    className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold" />
+                ) : (
+                  <input type="number" value={fields[f.key]} onChange={(e) => setFields({ ...fields, [f.key]: e.target.value })}
+                    className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold" />
+                )}
+              </label>
+            ))}
+          </div>
+          <label className="flex flex-col gap-1.5">
+            <span className="t-caption text-lavender">Título</span>
+            <input value={title} onChange={(e) => setTitle(e.target.value)}
+              className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold" />
+          </label>
+          {sections.map((s, i) => (
+            <div key={i} className="flex flex-col gap-1.5">
+              <div className="flex items-center gap-2">
+                <input value={s.heading}
+                  onChange={(e) => setSections(sections.map((x, j) => j === i ? { ...x, heading: e.target.value } : x))}
+                  className="t-caption flex-1 rounded border-0 bg-transparent px-0 py-0.5 text-gold focus-visible:outline-1 focus-visible:outline-gold" />
+                <button type="button" onClick={() => setSections(sections.filter((_, j) => j !== i))}
+                  className="t-caption text-lavender/60 hover:text-lavender">remover</button>
+              </div>
+              <textarea value={s.text} rows={4}
+                onChange={(e) => setSections(sections.map((x, j) => j === i ? { ...x, text: e.target.value } : x))}
+                className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold" />
+            </div>
+          ))}
+          <button type="button" onClick={() => setSections([...sections, { heading: 'Nova seção', text: '' }])}
+            className="t-caption self-start text-gold hover:underline">
+            + adicionar seção
+          </button>
+          <Separator />
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => submit('draft')} disabled={save.isPending} variant="secondary">Salvar rascunho</Button>
+            <Button onClick={() => submit('review')} disabled={save.isPending} variant="outline">Enviar p/ revisão</Button>
+            {canPublish && (
+              <Button onClick={() => submit('published')} disabled={save.isPending}>
+                <Plus className="h-4 w-4" /> Publicar
+              </Button>
+            )}
+          </div>
+          <p className="t-caption text-lavender/70">
+            {canPublish
+              ? 'Publicar torna a ficha visível na leitura para todos.'
+              : 'Publicação requer papel de revisor, admin ou owner — envie para revisão.'}
+          </p>
+        </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 
