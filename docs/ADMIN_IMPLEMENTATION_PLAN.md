@@ -75,10 +75,33 @@ Policies admin de leitura: profiles, subscriptions, ai_jobs, ai_usage_monthly, a
 
 ## 5. Fases seguintes (pendências registradas)
 
-- **F2**: editor de planos/preços versionados; orders quando gateway existir
+- **F2**: editor de planos/preços versionados; orders quando gateway existir ✅ (0009 — orders, price_cents, admin_update_plan auditada; /admin/orders + /admin/plans)
 - **F4**: CMS estruturado (revisões, workflow draft→review→published com papéis separados, importação JSON dry-run, prévia fiel)
-- **F5**: acervo completo (upload drag-drop, variantes, recorte não destrutivo)
+- **F5**: acervo completo ✅ parcial — upload drag-drop nos 44 slots feito; variantes/recorte não destrutivo pendente
 - **F6+**: Templo/Oráculo configs versionadas, marketing, editor da landing, suporte/LGPD
+
+## 7. Importação da base de conhecimento (14/12/2026)
+
+Fonte: `Minha-Matriz-Importacao-Consolidada-v0.26.sql` (lote editorial consolidado, ~13 MB, 1184 inserts versionados).
+
+Aplicado via Management API em lotes (inserts `on conflict do nothing` — idempotentes):
+
+| Staging `mm_editorial_staging.content_import` | Linhas | Chaves |
+|---|---|---|
+| arcana_reference | 22 | 22 (referência interna, `internal_reference_only`) |
+| house_interpretation | 999 | **604 posições** (casa × energia, multi-versão até 0.23.0) |
+| house_protocol | 39 | 32 casas (protocolo interno) |
+| karmic_reference | 78 | 26 (referência interna) |
+| purpose_interpretation | 46 | 46 (propósitos — sem tabela viva ainda) |
+
+**Promovido:** última versão de cada posição → `public.house_interpretations` como **draft**
+(604 fichas; headings "Em positivo/negativo" renomeados para "Expressão luminosa/em sombra";
+proveniência `staging_key`/`staging_version` preservada em `body`).
+
+**Pendente:**
+- Revisão editorial no CMS → draft → review → published (coverage grid já acende)
+- `purpose_interpretation`: criar tabela viva + leitura na MatrixPage (propósitos) quando decidido publicar
+- Referências internas (arcana/house/karmic): candidatas a grounding do ai-worker, não são leitura pública
 
 ## 6. Riscos e critérios de aceite
 
