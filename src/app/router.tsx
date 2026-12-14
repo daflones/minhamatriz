@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter } from 'react-router-dom';
 import { AppLayout } from './layouts/app-layout';
 import { PublicLayout } from './layouts/public-layout';
 import { LandingPage } from '@/features/landing/LandingPage';
@@ -12,7 +12,7 @@ import { DashboardPage } from '@/features/app/DashboardPage';
 import { LoginPage, RegisterPage, ForgotPasswordPage, AuthCallbackPage } from '@/features/auth/AuthPages';
 import {
   ArquetiposPage, ArcanoDetailPage, TemploPage, DiarioPage, OraculoPage,
-  PlanosPage, PerfilPage, OnboardingPage, EssenciaPage, JornadaPage,
+  PlanosPage, PublicPlansPage, PerfilPage, OnboardingPage, EssenciaPage, JornadaPage,
 } from '@/features/modules/ModulePages';
 import { AdminPage } from '@/features/admin/AdminPage';
 import { AdminLayout } from '@/features/admin/AdminLayout';
@@ -34,7 +34,7 @@ export const router = createBrowserRouter([
       { path: '/cadastro', element: <RegisterPage /> },
       { path: '/recuperar-senha', element: <ForgotPasswordPage /> },
       { path: '/auth/callback', element: <AuthCallbackPage /> },
-      { path: '/planos', element: <PlanosPage /> },
+      { path: '/planos', element: <PublicPlansPage /> },
       { path: '/arquetipos', element: <ArquetiposPage /> },
       { path: '/arquetipos/:id', element: <ArcanoDetailPage /> },
       { path: '/onboarding', element: <OnboardingPage /> },
@@ -58,7 +58,7 @@ export const router = createBrowserRouter([
       { path: '/app/templo', element: <TemploPage /> },
       { path: '/app/diario', element: <DiarioPage /> },
       { path: '/app/oraculo', element: <OraculoPage /> },
-      { path: '/app/planos', element: <Navigate to="/planos" replace /> },
+      { path: '/app/planos', element: <PlanosPage /> },
       { path: '/app/perfil', element: <PerfilPage /> },
       { path: '/app/geometria', element: <GeometriaDemoPage /> },
     ],

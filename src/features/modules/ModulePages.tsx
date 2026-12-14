@@ -222,45 +222,52 @@ function ProductCard({ product }: { product: CommerceProduct }) {
   const purchase = usePurchase();
   const [error, setError] = React.useState<string | null>(null);
   const owned = quote && !quote.eligible && quote.reason === 'você já possui este nível';
+  const recommended = product.id === 'essencia' && !owned;
 
   return (
-    <div className={`flex flex-col rounded-2xl border p-6 ${owned ? 'border-gold bg-gold/5' : 'border-line bg-plum-deep/60'}`}>
+    <div className={`mm-galaxy-panel relative flex flex-col rounded-2xl border p-6 ${owned ? 'border-gold/70' : recommended ? 'border-gold/50' : 'border-line'}`}>
       <div className="flex items-center justify-between">
         <p className="t-eyebrow text-gold">{product.pillar}</p>
-        {owned && <Badge variant="gold">seu</Badge>}
+        {owned && <Badge variant="gold">sua jornada</Badge>}
+        {recommended && <Badge variant="muted">a mais profunda escolha</Badge>}
       </div>
-      <h2 className="t-card mt-1 text-ivory">{product.name}</h2>
-      {product.copy && <p className="t-caption mt-2 text-lavender">{product.copy}</p>}
-      <ul className="t-body mt-4 flex-1 list-inside list-disc space-y-2 text-lavender">
-        {(MAIN_PRODUCT_FEATURES[product.id] ?? []).map((i) => <li key={i}>{i}</li>)}
+      <h2 className="t-h3 mt-2 text-ivory">{product.name}</h2>
+      {product.copy && <p className="t-caption mt-2 leading-relaxed text-lavender">{product.copy}</p>}
+      <ul className="t-body mt-5 flex-1 space-y-2.5 text-lavender">
+        {(MAIN_PRODUCT_FEATURES[product.id] ?? []).map((i) => (
+          <li key={i} className="flex gap-2.5"><span className="text-gold">✦</span><span>{i}</span></li>
+        ))}
       </ul>
-      <div className="mt-5">
+      <div className="mt-6 border-t border-line/60 pt-5">
         {!user ? (
           <Button className="w-full" asChild><Link to="/entrar">Entrar para adquirir</Link></Button>
         ) : !quote ? (
           <p className="t-caption text-lavender">Carregando…</p>
         ) : owned ? (
-          <Button className="w-full" variant="outline" disabled>Adquirido — acesso permanente</Button>
+          <Button className="w-full" variant="outline" disabled>Adquirido · acesso permanente</Button>
         ) : quote.eligible ? (
           <>
-            <p className="t-body text-ivory">
-              {formatBRL(quote.final_cents ?? product.price_cents)}
-              <span className="t-caption ml-2 text-lavender">pagamento único · acesso permanente</span>
+            <div className="flex items-baseline gap-2">
+              <p className="t-h3 text-ivory">{formatBRL(quote.final_cents ?? product.price_cents)}</p>
+              {quote.is_upgrade && !!quote.deduction_cents && (
+                <p className="t-caption text-lavender line-through">{formatBRL(quote.price_cents ?? 0)}</p>
+              )}
+            </div>
+            <p className="t-caption mt-0.5 text-lavender">
+              pagamento único · acesso permanente
+              {quote.is_upgrade && !!quote.deduction_cents && (
+                <span className="text-gold"> · upgrade: abatido {formatBRL(quote.deduction_cents)}</span>
+              )}
             </p>
-            {quote.is_upgrade && !!quote.deduction_cents && (
-              <p className="t-caption mt-1 text-gold">
-                Upgrade: {formatBRL(quote.price_cents ?? 0)} − {formatBRL(quote.deduction_cents)} do que você já possui
-              </p>
-            )}
             <Button
-              className="mt-3 w-full"
+              className="mt-4 w-full"
               disabled={purchase.isPending}
               onClick={() => {
                 setError(null);
                 purchase.mutate({ productId: product.id }, { onError: (e) => setError(e.message) });
               }}
             >
-              {purchase.isPending ? 'Processando…' : quote.is_upgrade ? 'Fazer upgrade' : 'Adquirir'}
+              {purchase.isPending ? 'Processando…' : quote.is_upgrade ? `Fazer upgrade · ${formatBRL(quote.final_cents ?? 0)}` : 'Adquirir'}
             </Button>
             {error && <p role="alert" className="t-caption mt-2 text-red-300">{error}</p>}
           </>
@@ -412,6 +419,88 @@ export function PlanosPage() {
         Conexões. Mesas da Vida avulsas aparecem na Roda da Vida. Memórias da Alma
         avulsas aparecem na página de Memórias.
       </p>
+    </div>
+  );
+}
+
+/* ---------- Página pública de jornadas (pré-login, sem assinatura) ---------- */
+
+const PUBLIC_FALLBACK_PRICES: Record<string, number> = {
+  matriz: 3990, essencia: 7990, jornada: 14990,
+};
+
+export function PublicPlansPage() {
+  const { data: products } = useProducts();
+  const main = (products ?? [])
+    .filter((p) => p.kind === 'one_time' && p.rank > 0)
+    .sort((a, b) => a.rank - b.rank);
+  const display = main.length
+    ? main
+    : (['matriz', 'essencia', 'jornada'] as const).map((id, i) => ({
+        id, name: ['Minha Matriz Completa', 'Minha Essência', 'Minha Jornada'][i],
+        pillar: ['Descobrir', 'Compreender', 'Integrar'][i],
+        kind: 'one_time' as const, rank: i + 1,
+        price_cents: PUBLIC_FALLBACK_PRICES[id], active: true, sort_order: i,
+        copy: [
+          'Conheça o universo que existe em você.',
+          'Descubra como todas as partes de você se conectam.',
+          'Sua Matriz encontra a história que você viveu.',
+        ][i],
+        grants: {},
+      }));
+
+  return (
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 py-8">
+      <header className="text-center">
+        <p className="t-eyebrow text-gold">Jornadas</p>
+        <h1 className="t-h1 mt-3 text-ivory">Descobrir · Compreender · <em className="editorial-accent">Integrar.</em></h1>
+        <p className="t-body mx-auto mt-4 max-w-2xl text-lavender">
+          Visualize gratuitamente as 32 posições da sua matriz. Depois, escolha a
+          profundidade da sua leitura: pagamento único, acesso permanente, e cada
+          nível contempla o anterior.
+        </p>
+      </header>
+
+      <div className="grid gap-5 lg:grid-cols-3">
+        {display.map((p) => (
+          <div
+            key={p.id}
+            className={`mm-galaxy-panel relative flex flex-col rounded-2xl border p-7 ${
+              p.id === 'essencia' ? 'border-gold/50' : 'border-line'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <p className="t-eyebrow text-gold">{p.pillar}</p>
+              {p.id === 'essencia' && (
+                <span className="t-caption rounded-full border border-gold/40 px-2.5 py-0.5 text-gold">a mais escolhida</span>
+              )}
+            </div>
+            <h2 className="t-h3 mt-3 text-ivory">{p.name}</h2>
+            {p.copy && <p className="t-caption mt-2 leading-relaxed text-lavender">{p.copy}</p>}
+            <div className="mt-5">
+              <p className="t-h2 text-ivory">{formatBRL(p.price_cents)}</p>
+              <p className="t-caption text-lavender/70">pagamento único · acesso permanente</p>
+            </div>
+            <ul className="t-body mt-5 flex-1 space-y-2.5 text-lavender">
+              {(MAIN_PRODUCT_FEATURES[p.id] ?? []).map((i) => (
+                <li key={i} className="flex gap-2.5"><span className="text-gold">✦</span><span>{i}</span></li>
+              ))}
+            </ul>
+            <Button className="mt-7" variant={p.id === 'essencia' ? 'default' : 'outline'} asChild>
+              <Link to="/calcular">Começar pela matriz</Link>
+            </Button>
+          </div>
+        ))}
+      </div>
+
+      <div className="mm-editorial-panel rounded-2xl border p-6 text-center">
+        <p className="t-ui text-ivory">Já tem um nível?</p>
+        <p className="t-body mt-2 text-lavender">
+          O upgrade abate o que você já adquiriu — você nunca paga duas vezes pela
+          mesma leitura. A assinatura Meu Universo é oferecida dentro da plataforma,
+          como continuidade da experiência.
+        </p>
+      </div>
     </div>
   );
 }

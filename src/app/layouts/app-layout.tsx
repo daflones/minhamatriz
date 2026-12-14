@@ -5,7 +5,7 @@ import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   Sparkles, Home, Grid3x3, Route, Hourglass, RefreshCcw,
   Users, Orbit, Church, BookOpen, MessageCircleQuestion,
-  LogOut, PanelLeftClose, PanelLeftOpen, Compass, CircleUser, Bell, ShieldCheck,
+  LogOut, PanelLeftClose, PanelLeftOpen, Compass, CircleUser, Bell, ShieldCheck, Gem,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
@@ -49,6 +49,14 @@ const NAV_GROUPS: { id: string; label: string; items: NavItem[] }[] = [
       { to: '/app/templo', label: 'Templo Interior', icon: Church },
       { to: '/app/diario', label: 'Meu Diário', icon: BookOpen },
       { to: '/app/oraculo', label: 'Oráculo', icon: MessageCircleQuestion },
+    ],
+  },
+  {
+    id: 'voce',
+    label: 'Você',
+    items: [
+      { to: '/app/planos', label: 'Jornadas', icon: Gem },
+      { to: '/app/perfil', label: 'Perfil', icon: CircleUser },
     ],
   },
 ];
