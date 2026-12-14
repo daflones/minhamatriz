@@ -19,6 +19,7 @@ import { Separator } from '@/components/ui/primitives';
 import { ArchetypeGallery } from './ArchetypeGallery';
 import { PersonalLibrary } from './PersonalLibrary';
 import { TempleArtwork } from './TempleArtwork';
+import { JourneyCardFrame, JourneyDivider, JourneyBenefits, JourneyWaves, JourneyMark } from './JourneyVisuals';
 import { ORACLE_QUESTIONS } from './oracle-questions';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
 import { ArrowUp, ShieldCheck, UserRound, Sparkles } from 'lucide-react';
@@ -221,61 +222,54 @@ function ProductCard({ product }: { product: CommerceProduct }) {
   const { data: quote } = useProductQuote(user ? product.id : null);
   const purchase = usePurchase();
   const [error, setError] = React.useState<string | null>(null);
-  const owned = quote && !quote.eligible && quote.reason === 'você já possui este nível';
-  const recommended = product.id === 'essencia' && !owned;
+  const owned = !!(quote && !quote.eligible && quote.reason === 'você já possui este nível');
+  const recommended = product.id === 'essencia';
 
   return (
-    <div className={`mm-galaxy-panel relative flex flex-col rounded-2xl border p-6 ${owned ? 'border-gold/70' : recommended ? 'border-gold/50' : 'border-line'}`}>
-      <div className="flex items-center justify-between">
+    <JourneyCardFrame kind={product.id} highlight={recommended} owned={owned}>
+      <div className="mm-journey-card-heading">
         <p className="t-eyebrow text-gold">{product.pillar}</p>
-        {owned && <Badge variant="gold">sua jornada</Badge>}
-        {recommended && <Badge variant="muted">a mais profunda escolha</Badge>}
+        <h2 className="t-h3 text-ivory">{product.name}</h2>
+        {owned ? <span className="mm-journey-tag">Sua jornada</span> : recommended ? <span className="mm-journey-tag">Leitura integrada</span> : null}
+        {product.copy && <p className="mm-journey-copy t-caption text-lavender">{product.copy}</p>}
       </div>
-      <h2 className="t-h3 mt-2 text-ivory">{product.name}</h2>
-      {product.copy && <p className="t-caption mt-2 leading-relaxed text-lavender">{product.copy}</p>}
-      <ul className="t-body mt-5 flex-1 space-y-2.5 text-lavender">
-        {(MAIN_PRODUCT_FEATURES[product.id] ?? []).map((i) => (
-          <li key={i} className="flex gap-2.5"><span className="text-gold">✦</span><span>{i}</span></li>
-        ))}
+      {quote?.eligible && !owned && (
+        <div className="mm-journey-price">
+          <p className="t-h2 text-ivory">{formatBRL(quote.final_cents ?? product.price_cents)}</p>
+          {quote.is_upgrade && !!quote.deduction_cents && <p className="t-caption text-lavender line-through">{formatBRL(quote.price_cents ?? 0)}</p>}
+          <p className="t-caption text-lavender">Pagamento único · acesso permanente</p>
+          {quote.is_upgrade && !!quote.deduction_cents && <p className="t-caption text-gold">Abatimento de {formatBRL(quote.deduction_cents)}</p>}
+        </div>
+      )}
+      <JourneyDivider/>
+      <ul className="mm-journey-features t-body text-lavender">
+        {(MAIN_PRODUCT_FEATURES[product.id] ?? []).map(i => <li key={i}><span aria-hidden="true">✦</span><span>{i}</span></li>)}
       </ul>
-      <div className="mt-6 border-t border-line/60 pt-5">
+      <div className="mm-journey-action">
         {!user ? (
-          <Button className="w-full" asChild><Link to="/entrar">Entrar para adquirir</Link></Button>
+          <Button className="w-full" variant={recommended?'default':'outline'} asChild><Link to="/entrar">Entrar para adquirir</Link></Button>
         ) : !quote ? (
-          <p className="t-caption text-lavender">Carregando…</p>
+          <p role="status" className="t-caption text-lavender">Carregando…</p>
         ) : owned ? (
           <Button className="w-full" variant="outline" disabled>Adquirido · acesso permanente</Button>
         ) : quote.eligible ? (
-          <>
-            <div className="flex items-baseline gap-2">
-              <p className="t-h3 text-ivory">{formatBRL(quote.final_cents ?? product.price_cents)}</p>
-              {quote.is_upgrade && !!quote.deduction_cents && (
-                <p className="t-caption text-lavender line-through">{formatBRL(quote.price_cents ?? 0)}</p>
-              )}
-            </div>
-            <p className="t-caption mt-0.5 text-lavender">
-              pagamento único · acesso permanente
-              {quote.is_upgrade && !!quote.deduction_cents && (
-                <span className="text-gold"> · upgrade: abatido {formatBRL(quote.deduction_cents)}</span>
-              )}
-            </p>
-            <Button
-              className="mt-4 w-full"
-              disabled={purchase.isPending}
-              onClick={() => {
-                setError(null);
-                purchase.mutate({ productId: product.id }, { onError: (e) => setError(e.message) });
-              }}
-            >
-              {purchase.isPending ? 'Processando…' : quote.is_upgrade ? `Fazer upgrade · ${formatBRL(quote.final_cents ?? 0)}` : 'Adquirir'}
-            </Button>
-            {error && <p role="alert" className="t-caption mt-2 text-red-300">{error}</p>}
-          </>
+          <Button
+            className="w-full"
+            variant={recommended?'default':'outline'}
+            disabled={purchase.isPending}
+            onClick={() => {
+              setError(null);
+              purchase.mutate({ productId: product.id }, { onError: (e) => setError(e.message) });
+            }}
+          >
+            {purchase.isPending ? 'Processando…' : quote.is_upgrade ? `Fazer upgrade · ${formatBRL(quote.final_cents ?? 0)}` : 'Adquirir'}
+          </Button>
         ) : (
           <p className="t-caption text-lavender">{quote.reason}</p>
         )}
+        {error && <p role="alert" className="t-caption mt-2 text-red-300">{error}</p>}
       </div>
-    </div>
+    </JourneyCardFrame>
   );
 }
 
@@ -303,16 +297,19 @@ function UniversoCard({ product }: { product: CommerceProduct }) {
   };
 
   return (
-    <div className="rounded-2xl border border-lavender/25 bg-obsidian-sunken/60 p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="t-eyebrow text-lavender">{product.pillar}</p>
-          <h2 className="t-card mt-1 text-ivory">{product.name}</h2>
+    <section className="mm-journey-universe">
+      <JourneyWaves wide/>
+      <div className="mm-journey-universe-content">
+      <div className="mm-journey-universe-head">
+        <JourneyMark kind="universo"/>
+        <div className="min-w-0">
+          <p className="t-eyebrow text-gold">{product.pillar}</p>
+          <h2 className="t-h2 mt-1 text-ivory">{product.name}</h2>
           <p className="t-body mt-2 max-w-xl text-lavender">{product.copy}</p>
         </div>
-        <p className="t-h3 text-ivory">{formatBRL(product.price_cents)}<span className="t-caption text-lavender">/mês</span></p>
+        <p className="mm-journey-universe-price t-h2 text-ivory">{formatBRL(product.price_cents)}<span className="t-caption text-lavender">/mês</span></p>
       </div>
-      <ul className="t-body mt-4 grid list-inside list-disc gap-1 text-lavender sm:grid-cols-2">
+      <ul className="mm-journey-universe-features t-body mt-5 grid gap-2 text-lavender sm:grid-cols-2">
         <li>30 créditos mensais para o Oráculo</li>
         <li>Uma Conexão de Almas por mês</li>
         <li>Catálogo exclusivo do Templo Interior</li>
@@ -320,7 +317,7 @@ function UniversoCard({ product }: { product: CommerceProduct }) {
       </ul>
       <p className="t-caption mt-3 text-lavender">
         Exige uma leitura individual (Minha Matriz Completa ou superior). Créditos e
-        conexão mensais não acumulam entre ciclos. Cancele quando quiser — suas
+        conexão mensais não acumulam entre ciclos. Cancele quando quiser. Suas
         compras permanentes e conexões geradas permanecem.
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -347,7 +344,8 @@ function UniversoCard({ product }: { product: CommerceProduct }) {
         )}
       </div>
       {error && <p role="alert" className="t-caption mt-2 text-red-300">{error}</p>}
-    </div>
+      </div>
+    </section>
   );
 }
 
@@ -391,24 +389,26 @@ export function CreditPacks() {
 export function PlanosPage() {
   const { user } = useAuth();
   const { data: products } = useProducts();
-  const main = (products ?? []).filter((p) => p.kind === 'one_time' && p.rank > 0);
+  const main = (products ?? []).filter((p) => p.kind === 'one_time' && p.rank > 0).sort((a,b)=>a.rank-b.rank);
   const universo = (products ?? []).find((p) => p.id === 'meu_universo');
 
   return (
-    <div className="flex flex-col gap-8">
-      <header className="text-center">
-        <p className="t-eyebrow text-gold">Jornadas</p>
-        <h1 className="t-h1 mt-2 text-ivory">Descobrir · Compreender · Integrar</h1>
+    <div className="mm-journeys mm-journeys-private">
+      <header className="mm-journey-page-heading text-center">
+        <p className="mm-journey-kicker t-eyebrow text-gold"><span aria-hidden="true">✦</span> Jornadas <span aria-hidden="true">✦</span></p>
+        <h1 className="t-h1 mt-2 text-ivory">Descobrir · Compreender · <em className="editorial-accent">Integrar.</em></h1>
         <p className="t-body mx-auto mt-3 max-w-xl text-lavender">
-          Três níveis cumulativos de leitura — pagamento único, acesso permanente.
+          Três níveis cumulativos de leitura. Pagamento único, acesso permanente.
           Quem já tem um nível paga só a diferença no upgrade.
         </p>
-        <p className="t-caption mt-2 text-lavender/60">Ambiente sandbox — sem cobrança real.</p>
+        <p className="t-caption mt-2 text-lavender/60">Ambiente sandbox · sem cobrança real.</p>
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="mm-journey-grid">
         {main.map((p) => <ProductCard key={p.id} product={p} />)}
       </div>
+
+      <JourneyBenefits/>
 
       {universo && <UniversoCard product={universo} />}
 
@@ -450,9 +450,9 @@ export function PublicPlansPage() {
       }));
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 py-8">
-      <header className="text-center">
-        <p className="t-eyebrow text-gold">Jornadas</p>
+    <div className="mm-journeys mm-journeys-public">
+      <header className="mm-journey-page-heading text-center">
+        <p className="mm-journey-kicker t-eyebrow text-gold"><span aria-hidden="true">✦</span> Jornadas <span aria-hidden="true">✦</span></p>
         <h1 className="t-h1 mt-3 text-ivory">Descobrir · Compreender · <em className="editorial-accent">Integrar.</em></h1>
         <p className="t-body mx-auto mt-4 max-w-2xl text-lavender">
           Visualize gratuitamente as 32 posições da sua matriz. Depois, escolha a
@@ -461,45 +461,39 @@ export function PublicPlansPage() {
         </p>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-3">
-        {display.map((p) => (
-          <div
-            key={p.id}
-            className={`mm-galaxy-panel relative flex flex-col rounded-2xl border p-7 ${
-              p.id === 'essencia' ? 'border-gold/50' : 'border-line'
-            }`}
-          >
-            <div className="flex items-center justify-between">
+      <div className="mm-journey-grid">
+        {display.map(p => (
+          <JourneyCardFrame key={p.id} kind={p.id} highlight={p.id==='essencia'}>
+            <div className="mm-journey-card-heading">
               <p className="t-eyebrow text-gold">{p.pillar}</p>
-              {p.id === 'essencia' && (
-                <span className="t-caption rounded-full border border-gold/40 px-2.5 py-0.5 text-gold">a mais escolhida</span>
-              )}
+              <h2 className="t-h3 text-ivory">{p.name}</h2>
+              {p.id==='essencia' && <span className="mm-journey-tag">Leitura integrada</span>}
+              {p.copy && <p className="mm-journey-copy t-caption text-lavender">{p.copy}</p>}
             </div>
-            <h2 className="t-h3 mt-3 text-ivory">{p.name}</h2>
-            {p.copy && <p className="t-caption mt-2 leading-relaxed text-lavender">{p.copy}</p>}
-            <div className="mt-5">
+            <div className="mm-journey-price">
               <p className="t-h2 text-ivory">{formatBRL(p.price_cents)}</p>
-              <p className="t-caption text-lavender/70">pagamento único · acesso permanente</p>
+              <p className="t-caption text-lavender">Pagamento único · acesso permanente</p>
             </div>
-            <ul className="t-body mt-5 flex-1 space-y-2.5 text-lavender">
-              {(MAIN_PRODUCT_FEATURES[p.id] ?? []).map((i) => (
-                <li key={i} className="flex gap-2.5"><span className="text-gold">✦</span><span>{i}</span></li>
-              ))}
+            <JourneyDivider/>
+            <ul className="mm-journey-features t-body text-lavender">
+              {(MAIN_PRODUCT_FEATURES[p.id] ?? []).map(i => <li key={i}><span aria-hidden="true">✦</span><span>{i}</span></li>)}
             </ul>
-            <Button className="mt-7" variant={p.id === 'essencia' ? 'default' : 'outline'} asChild>
-              <Link to="/calcular">Começar pela matriz</Link>
-            </Button>
-          </div>
+            <div className="mm-journey-action">
+              <Button className="w-full" variant={p.id==='essencia'?'default':'outline'} asChild><Link to="/calcular">Começar pela matriz</Link></Button>
+            </div>
+          </JourneyCardFrame>
         ))}
       </div>
+      <JourneyBenefits/>
 
-      <div className="mm-editorial-panel rounded-2xl border p-6 text-center">
+      <div className="mm-journey-universe mm-journey-upgrade text-center"><JourneyWaves wide/><div className="mm-journey-universe-content">
         <p className="t-ui text-ivory">Já tem um nível?</p>
         <p className="t-body mt-2 text-lavender">
-          O upgrade abate o que você já adquiriu — você nunca paga duas vezes pela
+          O upgrade abate o que você já adquiriu. Você nunca paga duas vezes pela
           mesma leitura. A assinatura Meu Universo é oferecida dentro da plataforma,
           como continuidade da experiência.
         </p>
+        </div>
       </div>
     </div>
   );
