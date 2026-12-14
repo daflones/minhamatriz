@@ -10,6 +10,7 @@ import {
   type HouseCode,
 } from '@domain/index';
 import { useMatrix } from './matrix-context';
+import { usePurposeInterpretation, type PurposeKind } from '@/features/reading/content-service';
 import { MatrixDiagram, MatrixHouseList } from '@/components/domain/MatrixDiagram';
 import { HouseDetailPanel } from './HouseDetailPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -189,9 +190,10 @@ function ChannelsCard({ positions, onSelect }: { positions: import('@domain/inde
 
 function PurposesPanel({ result }: { result: import('@domain/index').NatalMatrixResult }) {
   const p = result.purposes;
-  const items = [
+  const items: { title: string; kind: PurposeKind; value: number; detail: string; phase: string; note: string }[] = [
     {
       title: 'Propósito pessoal',
+      kind: 'pessoal',
       value: p.personal,
       detail: `Céu ${p.sky} + Terra ${p.earth}`,
       phase: `Formação ${PURPOSE_PHASES.personal.formation} · foco ${PURPOSE_PHASES.personal.focus}`,
@@ -199,6 +201,7 @@ function PurposesPanel({ result }: { result: import('@domain/index').NatalMatrix
     },
     {
       title: 'Propósito social',
+      kind: 'social',
       value: p.social,
       detail: `Linhagem masculina ${p.maleLine} + feminina ${p.femaleLine}`,
       phase: `Foco ${PURPOSE_PHASES.social.focus}`,
@@ -206,6 +209,7 @@ function PurposesPanel({ result }: { result: import('@domain/index').NatalMatrix
     },
     {
       title: 'Propósito universal',
+      kind: 'universal',
       value: p.universal,
       detail: `Pessoal ${p.personal} + Social ${p.social}`,
       phase: PURPOSE_PHASES.universal.focus,
@@ -229,13 +233,37 @@ function PurposesPanel({ result }: { result: import('@domain/index').NatalMatrix
             <Badge variant="muted" className="self-start">{item.phase}</Badge>
             <p className="t-caption text-lavender/80">{item.note}</p>
             <Separator />
-            <p className="t-caption text-lavender/70">
-              Texto editorial do propósito em preparação pela equipe.
-            </p>
+            <PurposeText kind={item.kind} arcanaId={item.value} />
           </div>
         );
       })}
     </div>
+  );
+}
+
+function PurposeText({ kind, arcanaId }: { kind: PurposeKind; arcanaId: number }) {
+  const reading = usePurposeInterpretation(kind, arcanaId);
+  if (!reading.data) {
+    return (
+      <p className="t-caption text-lavender/70">
+        Texto editorial do propósito em preparação pela equipe.
+      </p>
+    );
+  }
+  return (
+    <details className="prose-reading group">
+      <summary className="t-caption cursor-pointer text-gold hover:underline">
+        {reading.data.title} — ler interpretação
+      </summary>
+      <div className="mt-3 flex flex-col gap-3">
+        {reading.data.sections.map((s) => (
+          <div key={s.heading}>
+            <p className="t-caption font-medium text-ivory">{s.heading}</p>
+            <p className="t-caption mt-1 whitespace-pre-wrap text-lavender/85">{s.text}</p>
+          </div>
+        ))}
+      </div>
+    </details>
   );
 }
 

@@ -120,6 +120,39 @@ export function useArcanaRepresentation(arcanaId: number, representation: string
   });
 }
 
+/* ---------- Interpretações de propósito ---------- */
+
+export type PurposeKind = 'pessoal' | 'social' | 'universal';
+
+export interface PurposeReading {
+  title: string;
+  sections: { heading: string; text: string }[];
+}
+
+export function usePurposeInterpretation(kind: PurposeKind, arcanaId: number) {
+  return useQuery({
+    queryKey: ['content', 'purpose', kind, arcanaId],
+    queryFn: async (): Promise<PurposeReading | null> => {
+      if (!supabase) return null;
+      const { data, error } = await supabase
+        .from('purpose_interpretations')
+        .select('title, body')
+        .eq('purpose_kind', kind)
+        .eq('arcana_id', arcanaId)
+        .eq('locale', 'pt-BR')
+        .eq('status', 'published')
+        .order('revision', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!data) return null;
+      const body = data.body as { sections?: { heading: string; text: string }[] };
+      return { title: data.title, sections: body.sections ?? [] };
+    },
+    staleTime: 60_000,
+  });
+}
+
 /* ---------- Perfil universal da energia (fundamentos) ---------- */
 
 export interface ArcanaProfile {

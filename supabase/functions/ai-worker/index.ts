@@ -99,7 +99,40 @@ async function matrixContext(mtx: {
     if (kp) sources.push({ source: 'karmic_program_content', ref: kp.code_string, title: kp.title,
       excerpt: [kp.body?.past_life_narrative, kp.body?.transmutation].filter(Boolean).join('\n').slice(0, 1200) });
   }
-  return { prompt, sources };
+
+  // Fundamentação metodológica (uso interno — editorial_references).
+  // Não entra em `sources`: referências internas não são citáveis ao usuário.
+  const energyIds = [...new Set(
+    Object.values(pos).filter((v) => Number.isInteger(v) && v >= 1 && v <= 22),
+  )];
+  const houseCodes = keys.filter((k) => pos[k]);
+  const inList = (vals: (string | number)[]) => `in.(${vals.join(',')})`;
+  const [arcanaRefs, houseRefs, karmicRefs] = await Promise.all([
+    energyIds.length
+      ? rest(`/editorial_references?ref_kind=eq.arcana&ref_key=${inList(energyIds)}&select=ref_key,payload&limit=22`)
+      : Promise.resolve([]),
+    houseCodes.length
+      ? rest(`/editorial_references?ref_kind=eq.house_protocol&ref_key=${inList(houseCodes)}&select=ref_key,payload&limit=32`)
+      : Promise.resolve([]),
+    kk
+      ? rest(`/editorial_references?ref_kind=eq.karmic&ref_key=eq.${kk}&select=ref_key,payload&limit=1`)
+      : Promise.resolve([]),
+  ]);
+  const grounding: string[] = [];
+  for (const r of arcanaRefs ?? []) {
+    grounding.push(`Energia ${r.payload?.arcana_id} (${r.payload?.name}): ${r.payload?.central_reference}`);
+  }
+  for (const r of houseRefs ?? []) {
+    grounding.push(`Casa ${r.ref_key} (${r.payload?.name}): ${r.payload?.interpretive_focus} Limite: ${r.payload?.guardrail}`);
+  }
+  for (const r of karmicRefs ?? []) {
+    grounding.push(`Programa kármico ${r.ref_key}: ${r.payload?.source_summary}`);
+  }
+  let fullPrompt = prompt;
+  if (grounding.length) {
+    fullPrompt += '\n\nREFERÊNCIAS METODOLÓGICAS (uso interno — fundamentam o enquadramento; não liste como [FONTE]):\n' + grounding.join('\n');
+  }
+  return { prompt: fullPrompt, sources };
 }
 
 const SYSTEM_PROMPT = `Você é o motor de leitura da plataforma Minha Matriz (autoconhecimento pela Matriz do Destino).

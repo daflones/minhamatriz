@@ -48,7 +48,7 @@ export function AdminPage() {
           <h1 className="t-h1 mt-2 text-ivory">Biblioteca editorial</h1>
         </div>
         <div className="flex gap-2" role="tablist" aria-label="Seções do CMS">
-          {([['coverage', 'Fichas casa × energia'], ['karmic', 'Programas kármicos'], ['arcana', 'Energias'], ['profiles', 'Perfis das energias'], ['manifestations', 'Manifestações'], ['cycles', 'Ciclos'], ['practices', 'Práticas']] as const).map(([k, l]) => (
+          {([['coverage', 'Fichas casa × energia'], ['karmic', 'Programas kármicos'], ['arcana', 'Energias'], ['profiles', 'Perfis das energias'], ['purposes', 'Propósitos'], ['manifestations', 'Manifestações'], ['cycles', 'Ciclos'], ['practices', 'Práticas']] as const).map(([k, l]) => (
             <button
               key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
               className={`rounded-full border px-4 py-1.5 text-[0.78rem] transition-colors ${tab === k ? 'border-gold bg-gold/15 text-gold' : 'border-line text-lavender hover:border-line-strong'}`}
@@ -60,6 +60,7 @@ export function AdminPage() {
       {tab === 'karmic' && <KarmicPanel canPublish={['owner', 'admin', 'revisor'].includes(role.data)} />}
       {tab === 'arcana' && <GenericPanel table="arcana_representations" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `${arcanaRoman(r.arcana_id as number)} · ${r.representation} · ${r.collection_year}`} />}
       {tab === 'profiles' && <GenericPanel table="arcana_profiles" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `energia ${arcanaRoman(r.energy_id as number)}`} />}
+      {tab === 'purposes' && <GenericPanel table="purpose_interpretations" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `${r.purpose_kind} · ${arcanaRoman(r.arcana_id as number)}`} />}
       {tab === 'manifestations' && <GenericPanel table="energy_manifestations" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `energia ${r.energy_id} · ${String(r.manifestation).replace(/_/g, ' ')}`} />}
       {tab === 'cycles' && <GenericPanel table="cycle_interpretations" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `cap. ${r.chapter_index} · pos. ${r.card_index} · ${arcanaRoman(r.arcana_id as number)}`} />}
       {tab === 'practices' && <GenericPanel table="practices" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `${r.kind}${r.arcana_id ? ` · ${arcanaRoman(r.arcana_id as number)}` : ''}`} />}
@@ -312,6 +313,10 @@ const FIELD_DEFS: Record<GenericTable, { key: string; label: string; kind: 'numb
   ],
   arcana_profiles: [
     { key: 'energy_id', label: 'Energia (1–22)', kind: 'number', required: true },
+  ],
+  purpose_interpretations: [
+    { key: 'purpose_kind', label: 'Tipo', kind: 'select', options: ['pessoal', 'social', 'universal'], required: true },
+    { key: 'arcana_id', label: 'Energia (1–22)', kind: 'number', required: true },
   ],
   cycle_interpretations: [
     { key: 'chapter_index', label: 'Capítulo (1–16)', kind: 'number', required: true },
