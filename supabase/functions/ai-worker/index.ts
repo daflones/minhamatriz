@@ -7,8 +7,18 @@
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
-// Provider configurável via secrets: AI_PROVIDER=groq|openai
-const PROVIDERS: Record<string, { url: string; key: string; model: string }> = {
+// Provider configurável via secrets: AI_PROVIDER=openrouter|groq|openai
+// OpenRouter precisa de HTTP-Referer/X-Title opcionais para ranking — headers extra por provider.
+const PROVIDERS: Record<string, { url: string; key: string; model: string; headers?: Record<string, string> }> = {
+  openrouter: {
+    url: 'https://openrouter.ai/api/v1/chat/completions',
+    key: Deno.env.get('OPENROUTER_API_KEY') ?? '',
+    model: 'meta-llama/llama-3.3-70b-instruct',
+    headers: {
+      'HTTP-Referer': 'https://daflones.github.io/minhamatriz/',
+      'X-Title': 'Minha Matriz',
+    },
+  },
   groq: {
     url: 'https://api.groq.com/openai/v1/chat/completions',
     key: Deno.env.get('GROQ_API_KEY') ?? '',
@@ -21,7 +31,7 @@ const PROVIDERS: Record<string, { url: string; key: string; model: string }> = {
   },
 };
 const AI_PROVIDER = Deno.env.get('AI_PROVIDER') ??
-  (Deno.env.get('GROQ_API_KEY') ? 'groq' : 'openai');
+  (Deno.env.get('OPENROUTER_API_KEY') ? 'openrouter' : Deno.env.get('GROQ_API_KEY') ? 'groq' : 'openai');
 const LLM = PROVIDERS[AI_PROVIDER] ?? PROVIDERS.openai;
 const AI_MODEL = Deno.env.get('AI_MODEL') ?? LLM.model;
 
@@ -179,7 +189,7 @@ async function generate(kind: string, prompt: string, sources: Source[]) {
     `FONTE ${i + 1} [${s.ref}] ${s.title}\n${s.excerpt}`).join('\n\n---\n\n');
   const r = await fetch(LLM.url, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${LLM.key}`, 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${LLM.key}`, 'Content-Type': 'application/json', ...LLM.headers },
     body: JSON.stringify({
       model: AI_MODEL,
       temperature: 0.4,
