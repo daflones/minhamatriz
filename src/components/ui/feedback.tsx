@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
+import { LogoSymbol } from '@/components/brand/LogoSymbol';
 import { Button } from './button';
 import { MoonStar, AlertTriangle, Inbox } from 'lucide-react';
 
@@ -97,4 +98,12 @@ export function Badge({
       {...props}
     />
   );
+}
+
+/** Display only while the corresponding operation is actually pending. */
+export function CentelhaLoading({ message='Preparando seu universo…', compact=false }: {message?:string;compact?:boolean}) {
+  return <div role="status" aria-live="polite" className={cn('mm-centelha-loading',compact&&'mm-centelha-compact')}>
+    <div className="mm-centelha-mark" aria-hidden="true"><span/><LogoSymbol className="h-full w-full text-gold"/></div>
+    <p className="t-caption text-lavender">{message}</p>
+  </div>;
 }

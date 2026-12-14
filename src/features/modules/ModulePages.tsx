@@ -1,98 +1,28 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
-import { ARCANA, arcanaRoman } from '@domain/index';
+import { arcanaRoman } from '@domain/index';
 import { useMatrix } from '@/features/matrix/matrix-context';
 import { useAuth } from '@/features/auth/auth-context';
-import { persistJournalEntry } from '@/features/matrix/matrix-persistence';
-import { useArcanaRepresentation, usePublishedPractices } from '@/features/reading/content-service';
+import { usePublishedPractices } from '@/features/reading/content-service';
 import {
-  BreathingCircle, ArchetypeHalo,
+  BreathingCircle,
 } from '@/components/geometria';
 import { Button } from '@/components/ui/button';
-import { Badge, ContentPending, EmptyState, ErrorState } from '@/components/ui/feedback';
+import { Badge, ContentPending, EmptyState, ErrorState, CentelhaLoading } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
-import { useParams } from 'react-router-dom';
 import { ArchetypeGallery } from './ArchetypeGallery';
+import { PersonalLibrary } from './PersonalLibrary';
+import { TempleArtwork } from './TempleArtwork';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
-import { ArrowUp, BookOpen, PenLine, ShieldCheck, UserRound, Sparkles } from 'lucide-react';
+import { ArrowUp, ShieldCheck, UserRound, Sparkles } from 'lucide-react';
 
 /* ---------- Arquetipos ---------- */
-
-const REPRESENTATIONS: { key: 'mitologia' | 'cosmovisao' | 'indigena' | 'natureza'; label: string }[] = [
-  { key: 'mitologia', label: 'Mitologia' },
-  { key: 'cosmovisao', label: 'Cosmovisão' },
-  { key: 'indigena', label: 'Inspiração indígena' },
-  { key: 'natureza', label: 'Forças da natureza' },
-];
 
 export function ArquetiposPage() {
   return <ArchetypeGallery />;
 }
 
-export function ArcanoDetailPage() {
-  const { id } = useParams<{ id: string }>();
-  const { result } = useMatrix();
-  const arcana = ARCANA.find((a) => a.id === Number(id));
-  const [rep, setRep] = React.useState<string>('mitologia');
-
-  if (!arcana) return <EmptyState title="Arcano inexistente" />;
-
-  const myHouses = result
-    ? Object.entries(result.positions).filter(([, v]) => v === arcana.id).map(([k]) => k)
-    : [];
-
-  return (
-    <article className="mx-auto flex max-w-3xl flex-col gap-6">
-      <header className="relative text-center">
-        <ArchetypeHalo size={220} intensity={0.8} className="absolute left-1/2 top-0 -translate-x-1/2 -z-10 opacity-80" />
-        <p className="t-matrix-number text-6xl text-gold">{arcana.id}</p>
-        <h1 className="t-h1 mt-2 text-ivory">{arcanaRoman(arcana.id)} — {arcana.name}</h1>
-      </header>
-
-      {myHouses.length > 0 && (
-        <p className="t-caption rounded-lg border border-gold/25 bg-gold/5 p-3 text-center text-lavender">
-          Presente na sua matriz: {myHouses.join(' · ')}
-        </p>
-      )}
-
-      <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Representações">
-        {REPRESENTATIONS.map((r) => (
-          <button
-            key={r.key}
-            role="tab"
-            aria-selected={rep === r.key}
-            onClick={() => setRep(r.key)}
-            className={`rounded-full border px-4 py-1.5 text-[0.78rem] transition-colors ${
-              rep === r.key ? 'border-gold bg-gold/15 text-gold' : 'border-line text-lavender hover:border-line-strong'
-            }`}
-          >
-            {r.label}
-          </button>
-        ))}
-      </div>
-
-      <ArcanaRepPanel arcanaId={arcana.id} representation={rep} repLabel={REPRESENTATIONS.find((r) => r.key === rep)?.label ?? rep} arcanaName={arcana.name} />
-    </article>
-  );
-}
-
-function ArcanaRepPanel({ arcanaId, representation, repLabel, arcanaName }: { arcanaId: number; representation: string; repLabel: string; arcanaName: string }) {
-  const rep = useArcanaRepresentation(arcanaId, representation);
-  return (
-    <div className="rounded-2xl border border-line bg-plum-deep/60 p-6">
-      {rep.data ? (
-        <div className="prose-reading">
-          <h3 className="t-card text-ivory">{rep.data.title}</h3>
-          <p className="t-body mt-3 whitespace-pre-wrap text-lavender">{rep.data.bodyText}</p>
-        </div>
-      ) : (
-        <ContentPending
-          description={`A representação “${repLabel}” de ${arcanaName} está em ilustração e redação editorial. Cada arcano terá quatro versões — e a coleção completa de cartas chega em 2026.`}
-        />
-      )}
-    </div>
-  );
-}
+export { ArcanoDetailPage } from './ArcanoDetailPage';
 
 /* ---------- Templo Interior ---------- */
 
@@ -127,7 +57,7 @@ export function TemploPage() {
         const items = byKind.get(kind) ?? [];
         return (
           <section key={kind} className="mm-temple-practice mm-editorial-panel rounded-2xl border p-5">
-            <div className="mm-temple-art" data-kind={kind} aria-hidden="true"><span /><span /><span /></div>
+            <div className="mm-temple-art" data-kind={kind} aria-hidden="true">{kind !== "respiracao" && <TempleArtwork kind={kind} />}</div>
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="t-card text-ivory">{label}</h3>
@@ -164,82 +94,7 @@ export function TemploPage() {
 }
 
 /* ---------- Diário ---------- */
-
-interface JournalEntry { id: string; text: string; createdAt: string }
-const JOURNAL_KEY = 'mm:diario';
-
-export function DiarioPage() {
-  const { user } = useAuth();
-  const [entries, setEntries] = React.useState<JournalEntry[]>(() => {
-    try { return JSON.parse(localStorage.getItem(JOURNAL_KEY) ?? '[]'); } catch { return []; }
-  });
-  const [text, setText] = React.useState('');
-
-  // Load from journal_entries when authed; localStorage is the offline fallback.
-  React.useEffect(() => {
-    if (!user) return;
-    void (async () => {
-      const { supabase } = await import('@/lib/supabase');
-      if (!supabase) return;
-      const { data } = await supabase
-        .from('journal_entries')
-        .select('id, body, created_at')
-        .order('created_at', { ascending: false })
-        .limit(200);
-      if (data && data.length) {
-        setEntries(data.map((r) => ({ id: r.id as string, text: r.body as string, createdAt: r.created_at as string })));
-      }
-    })();
-  }, [user]);
-
-  const add = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!text.trim()) return;
-    const body = text.trim();
-    const next = [{ id: crypto.randomUUID(), text: body, createdAt: new Date().toISOString() }, ...entries];
-    setEntries(next);
-    localStorage.setItem(JOURNAL_KEY, JSON.stringify(next));
-    void persistJournalEntry(body);
-    setText('');
-  };
-
-  return (
-    <div className="mm-journal mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <header>
-        <p className="t-eyebrow text-gold">Diário da Jornada</p>
-        <h1 className="t-h1 mt-2 text-ivory">As páginas da sua história.</h1>
-        <p className="t-body mt-3 text-lavender">
-          Escreva livremente. Suas anotações são privadas por padrão e nunca
-          alimentam leituras ou anúncios sem consentimento explícito.
-          {!entries.length && ' Neste ambiente local, são guardadas apenas neste navegador.'}
-        </p>
-      </header>
-      <form onSubmit={add} className="mm-journal-paper flex flex-col gap-3 rounded-2xl border p-5 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3"><p className="t-eyebrow flex items-center gap-2 text-gold"><PenLine className="h-4 w-4" /> Nova página</p><time className="t-caption text-lavender">{new Date().toLocaleDateString("pt-BR", {day:"numeric", month:"long",year:"numeric"})}</time></div>
-        <label htmlFor="journal-entry" className="sr-only">Nova entrada do diário</label>
-        <textarea
-          id="journal-entry"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          rows={8}
-          placeholder="O que está vivo em você hoje?"
-          className="mm-journal-input w-full rounded-xl p-4 text-ivory placeholder:text-lavender/60 focus-visible:outline-2 focus-visible:outline-gold"
-        />
-        <Button type="submit" className="self-end" disabled={!text.trim()}>Guardar entrada</Button>
-      </form>
-      <h2 className="t-h3 flex items-center gap-3 text-ivory"><BookOpen className="h-5 w-5 text-gold" /> Minhas páginas</h2>
-      <ul className="mm-journal-entries space-y-3">
-        {entries.map((en) => (
-          <li key={en.id} className="mm-journal-entry mm-editorial-panel rounded-xl border p-5">
-            <p className="t-caption text-lavender/70">{new Date(en.createdAt).toLocaleString('pt-BR')}</p>
-            <p className="t-body mt-2 whitespace-pre-wrap text-ivory">{en.text}</p>
-          </li>
-        ))}
-      </ul>
-      {entries.length === 0 && <EmptyState title="O diário ainda está em branco" description="A primeira página espera por você." />}
-    </div>
-  );
-}
+export { JournalPage as DiarioPage } from './JournalPage';
 
 /* ---------- Oráculo ---------- */
 
@@ -261,6 +116,7 @@ export function OraculoPage() {
       const { askOracle } = await import('@/features/ai/ai-service');
       const result = await askOracle(question.trim());
       setAnswer({ text: result.text, citations: result.citations, provider: result.provider });
+      if(result.provider !== "error")window.dispatchEvent(new CustomEvent("mm:experience-sound",{detail:"oracle"}));
       setQuestion("");
     } catch (err) {
       setAnswer({ text: err instanceof Error ? err.message : 'Erro ao consultar.', citations: [], provider: 'error' });
@@ -282,7 +138,7 @@ export function OraculoPage() {
           {suggestions.map(q => <button key={q} type="button" onClick={() => setQuestion(q)} className="mm-oracle-suggestion"><Sparkles className="h-4 w-4 shrink-0 text-gold" /><span>{q}</span><ArrowUp className="ml-auto h-4 w-4 shrink-0 text-lavender" /></button>)}
         </div>}
         {asked && <div className="mm-oracle-question"><p className="t-eyebrow mb-2 text-gold">Você</p><p className="whitespace-pre-wrap break-words text-ivory">{asked}</p></div>}
-        {busy && <div className="mm-oracle-reply" role="status"><span className="mm-oracle-dot" /> Seu Oráculo está preparando a resposta…</div>}
+        {busy && <div className="mm-oracle-reply"><CentelhaLoading compact message="Seu Oráculo está preparando a resposta…"/></div>}
         {answer && <div className="mm-oracle-reply" role={answer.provider === 'error' ? 'alert' : undefined}>
           <div className="flex items-center gap-3"><LogoSymbol className="h-7 w-7 text-gold" /><p className="t-eyebrow text-gold">Seu Oráculo</p></div>
           <p className="t-body mt-3 whitespace-pre-wrap break-words text-ivory">{answer.text}</p>
@@ -403,12 +259,15 @@ export function PlanosPage() {
 
 export function PerfilPage() {
   const { user, signOut } = useAuth();
+  const [profileTab,setProfileTab]=React.useState<'account'|'library'>('account');
   return (
     <div className="mm-profile mx-auto flex w-full max-w-3xl flex-col gap-6">
       <header>
         <p className="t-eyebrow text-gold">Perfil</p>
         <h1 className="t-h1 mt-2 text-ivory">Seu espaço pessoal</h1><p className="t-body mt-3 text-lavender">Gerencie sua conta, seu acesso e suas preferências de privacidade.</p>
       </header>
+      <div className="mm-profile-tabs" role="group" aria-label="Áreas do perfil"><Button variant={profileTab==='account'?'secondary':'ghost'} aria-pressed={profileTab==='account'} onClick={()=>setProfileTab('account')}>Minha conta</Button><Button variant={profileTab==='library'?'secondary':'ghost'} aria-pressed={profileTab==='library'} onClick={()=>setProfileTab('library')}>Minha Biblioteca</Button></div>
+      {profileTab==='library'?<PersonalLibrary key={user?.id??'guest'}/>:<>
       <div className="mm-profile-card mm-editorial-panel rounded-2xl border p-6 sm:p-8">
         <div className="mb-5 flex items-center gap-3"><span className="mm-profile-avatar"><UserRound className="h-7 w-7" /></span><div><p className="t-eyebrow text-gold">Minha conta</p><p className="t-caption text-lavender">Dados de acesso</p></div></div>
         {user ? (
@@ -429,6 +288,7 @@ export function PerfilPage() {
       {user && <QuotaPanel />}
       <div className="flex items-center gap-3"><ShieldCheck className="h-5 w-5 text-gold" /><h2 className="t-h3 text-ivory">Privacidade e consentimentos</h2></div>
       <ConsentsPanel />
+      </>}
     </div>
   );
 }
@@ -559,20 +419,29 @@ function ConsentsPanel() {
 
 export function OnboardingPage() {
   const { result } = useMatrix();
+  const [step, setStep] = React.useState(0);
+  const stages = [
+    { pillar:'Descobrir', title:'Toda jornada começa com um encontro consigo.', text:'Bem-vinda(o) à Minha Matriz. Um espaço para explorar símbolos e novas perspectivas sobre si.' },
+    { pillar:'Compreender', title:'Existe mais em você.', text:'Conheça a linguagem da Matriz do Destino e explore seus significados no seu ritmo.' },
+    { pillar:'Integrar', title:'O caminho de volta a si.', text:'Reserve um espaço para suas perguntas, reflexões e descobertas.' },
+  ];
+  const stage = stages[step]!;
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center">
-      <p className="t-eyebrow text-gold">Boas-vindas</p>
-      <h1 className="t-h1 text-ivory">Seu universo está <em className="editorial-accent">desenhado.</em></h1>
-      <p className="t-lead text-lavender">
-        {result
-          ? 'Sua matriz foi calculada e vinculada à sua conta. Comece pela essência — e siga o mapa no seu ritmo.'
-          : 'Para completar seu universo, calcule sua matriz a partir da data de nascimento.'}
-      </p>
-      <div className="flex flex-wrap justify-center gap-3">
-        <Button size="lg" asChild>
-          <Link to={result ? '/app' : '/calcular'}>{result ? 'Ir para o Meu Universo' : 'Calcular minha matriz'}</Link>
-        </Button>
+    <div className="mm-welcome mx-auto flex max-w-2xl flex-col items-center gap-6 px-4 py-10 text-center">
+      <div className="mm-welcome-symbol" aria-hidden="true"><LogoSymbol className="h-full w-full text-gold" strokeWidth={1.1}/></div>
+      <div key={step} className="mm-welcome-copy" aria-live="polite">
+        <p className="t-eyebrow text-gold">{stage.pillar} · {step+1} de 3</p>
+        <h1 className="t-h1 mt-4 text-ivory">{stage.title}</h1>
+        <p className="t-lead mt-4 text-lavender">{stage.text}</p>
       </div>
+      <div className="flex justify-center gap-2" role="group" aria-label="Etapas da introdução">
+        {stages.map((s,i)=><button key={s.pillar} type="button" aria-label={s.pillar} aria-current={step===i?'step':undefined} onClick={()=>setStep(i)} className="mm-welcome-dot"/>)}
+      </div>
+      <div className="flex flex-wrap justify-center gap-3">
+        {step>0 && <Button variant="outline" onClick={()=>setStep(v=>v-1)}>Voltar</Button>}
+        {step<2 ? <Button size="lg" onClick={()=>setStep(v=>v+1)}>Continuar</Button> : <Button size="lg" asChild><Link to={result?'/app':'/calcular'}>{result?'Ir para o Meu Universo':'Calcular minha matriz'}</Link></Button>}
+      </div>
+      <Link to={result?'/app':'/calcular'} className="t-caption text-lavender hover:text-ivory">Pular introdução</Link>
     </div>
   );
 }

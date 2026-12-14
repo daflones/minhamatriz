@@ -24,10 +24,10 @@ export function PublicLayout() {
           </Link>
           <nav className="flex items-center gap-1 sm:gap-2" aria-label="Navegação pública">
             <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
-              <Link to="/planos">Planos</Link>
+              {pathname === "/" ? <a href="#planos">Leituras</a> : <Link to="/planos">Planos</Link>}
             </Button>
             <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
-              <Link to="/calcular">Calcular</Link>
+              {pathname === "/" ? <a href="#matriz">Como funciona</a> : <Link to="/calcular">Calcular</Link>}
             </Button>
             <Button variant="outline" size="sm" asChild>
               <Link to="/entrar">Entrar</Link>
@@ -42,7 +42,7 @@ export function PublicLayout() {
         <div className="mm-atmosphere pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
           <CelestialBackground variant="minimal" intensity={0.5} speed={0.6} />
           <GalaxyBackground routeKey={pathname} quiet={pathname === "/calcular"} intensity={pathname === "/" ? .9 : .48} />
-          <BrandAtmosphere showEmblem={!["/", "/entrar", "/cadastro", "/recuperar-senha", "/auth/callback", "/calcular"].includes(pathname)} />
+          <BrandAtmosphere showEmblem={!["/", "/entrar", "/cadastro", "/recuperar-senha", "/auth/callback", "/calcular", "/onboarding"].includes(pathname)} />
         </div>
         <Outlet />
       </main>
