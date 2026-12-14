@@ -12,6 +12,7 @@ import { Badge, ContentPending, EmptyState, ErrorState } from '@/components/ui/f
 import { Separator } from '@/components/ui/primitives';
 import { useParams } from 'react-router-dom';
 import { ArchetypeGallery } from './ArchetypeGallery';
+import { TempleArtwork } from './TempleArtwork';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
 import { ArrowUp, ShieldCheck, UserRound, Sparkles } from 'lucide-react';
 
@@ -126,7 +127,7 @@ export function TemploPage() {
         const items = byKind.get(kind) ?? [];
         return (
           <section key={kind} className="mm-temple-practice mm-editorial-panel rounded-2xl border p-5">
-            <div className="mm-temple-art" data-kind={kind} aria-hidden="true"><span /><span /><span /></div>
+            <div className="mm-temple-art" data-kind={kind} aria-hidden="true">{kind !== "respiracao" && <TempleArtwork kind={kind} />}</div>
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="t-card text-ivory">{label}</h3>
