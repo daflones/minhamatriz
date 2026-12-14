@@ -76,10 +76,14 @@ export function LandingPage() {
           <p className="t-caption mt-4 text-lavender">Cálculo gratuito · sem criar conta para começar.</p>
         </Reveal>
         <Reveal delay={0.15}>
-          <div className="mm-hero-product">
-            <div className="mm-hero-product-top"><div className="flex min-w-0 items-center gap-3"><LogoSymbol className="h-8 w-8 shrink-0 text-gold"/><div><p className="t-card text-ivory">Sua Matriz do Destino</p><p className="t-caption text-lavender">Mapa demonstrativo</p></div></div><span className="mm-hero-demo-label">Exemplo</span></div>
+          <div className="mm-hero-free-map">
+            <p className="t-eyebrow text-center text-gold">Mapa demonstrativo</p>
             <div className="mm-hero-map"><MatrixDiagram positions={demo.positions} wheelIntervals={demo.wheelIntervals} selectedHouse={selectedHouse} onSelectHouse={setSelectedHouse} reveal /></div>
-            <div className="mm-hero-selection" aria-live="polite"><span className="mm-hero-energy t-matrix-number">{selectedEnergy}</span><div className="min-w-0"><p className="t-caption text-gold">{landingText(selectedDefinition.label)}</p><p className="t-card text-ivory">{landingText(arcanaById(selectedEnergy).name)}</p></div><a href="#matriz" className="t-caption text-gold">Explorar <ChevronRight className="inline h-3 w-3"/></a></div>
+            <div className="mm-hero-selection" aria-live="polite">
+              <span className="mm-hero-energy t-matrix-number">{selectedEnergy}</span>
+              <div className="min-w-0"><p className="t-caption text-gold">{landingText(selectedDefinition.label)}</p><p className="t-card text-ivory">{landingText(arcanaById(selectedEnergy).name)}</p></div>
+              <a href="#matriz" className="t-caption text-gold">Explorar <ChevronRight className="inline h-3 w-3"/></a>
+            </div>
             <p className="t-caption mt-3 text-center text-lavender">Toque em uma posição para conhecer sua energia.</p>
           </div>
         </Reveal>
