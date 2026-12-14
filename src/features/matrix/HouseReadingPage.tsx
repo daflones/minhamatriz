@@ -120,7 +120,7 @@ function HouseReadingBody({
               <p>{s.text}</p>
             </section>
           ))}
-          {data.bodyMarkdown && <p>{data.bodyMarkdown}</p>}
+          {data.sections.length === 0 && data.bodyMarkdown && <p className="whitespace-pre-wrap">{data.bodyMarkdown}</p>}
         </div>
       )}
     </article>
