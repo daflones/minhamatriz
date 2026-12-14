@@ -22,29 +22,35 @@ export function ArchetypeGallery() {
   const [index, setIndex] = useState(0);
   const [mode, setMode] = useState<'gallery' | 'grid'>('gallery');
   const touch = useRef<number | null>(null);
-  const stageRef = useRef<HTMLDivElement | null>(null);
   const dragX = useRef<number | null>(null);
   const dragAcc = useRef(0);
+  const dragged = useRef(false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const base = pathname.startsWith('/app') ? '/app/arquetipos' : '/arquetipos';
   const count = ARCANA.length;
   const active = ARCANA[index]!;
   const advance = (delta: number) => setIndex(i => (i + delta + count) % count);
-  const STEP_PX = 22;
-  const scrub = (e: React.MouseEvent) => {
-    if (dragX.current !== null) {
-      dragAcc.current += e.clientX - dragX.current;
-      if (Math.abs(dragAcc.current) >= STEP_PX) {
-        const steps = Math.trunc(dragAcc.current / STEP_PX);
-        dragAcc.current -= steps * STEP_PX;
-        // arrastar p/ direita revela a carta anterior (mesmo gesto do swipe)
-        setIndex(i => (((i - steps) % count) + count) % count);
-      }
-    }
+  const STEP_PX = 28;
+  const onDragStart = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
     dragX.current = e.clientX;
+    dragAcc.current = 0;
+    dragged.current = false;
   };
-  const resetDrag = () => { dragX.current = null; dragAcc.current = 0; };
+  const onDragMove = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse' || dragX.current === null) return;
+    dragAcc.current += e.clientX - dragX.current;
+    dragX.current = e.clientX;
+    if (Math.abs(dragAcc.current) > 6) dragged.current = true;
+    if (Math.abs(dragAcc.current) >= STEP_PX) {
+      const steps = Math.trunc(dragAcc.current / STEP_PX);
+      dragAcc.current -= steps * STEP_PX;
+      // arrastar p/ direita revela a carta anterior (mesmo gesto do swipe)
+      setIndex(i => (((i - steps) % count) + count) % count);
+    }
+  };
+  const onDragEnd = () => { dragX.current = null; dragAcc.current = 0; };
   const offset = (i: number) => {
     const d = (i - index + count) % count;
     return d > count / 2 ? d - count : d;
@@ -63,10 +69,13 @@ export function ArchetypeGallery() {
       </div>
       {mode === 'gallery' ? (
         <div className="mm-arcana-showcase">
-          <div ref={stageRef} className="mm-arcana-stage" role="group" aria-label="Galeria das energias" tabIndex={0}
-            onMouseMove={scrub}
-            onMouseLeave={resetDrag}
-            style={{ cursor: 'grab' }}
+          <div className="mm-arcana-stage" role="group" aria-label="Galeria das energias" tabIndex={0}
+            onPointerDown={onDragStart}
+            onPointerMove={onDragMove}
+            onPointerUp={onDragEnd}
+            onPointerCancel={onDragEnd}
+            onPointerLeave={onDragEnd}
+            style={{ cursor: 'grab', userSelect: 'none' }}
             onKeyDown={e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); advance(e.key === 'ArrowLeft' ? -1 : 1); } }}
             onTouchStart={e => { touch.current = e.touches[0]?.clientX ?? null; }}
             onTouchEnd={e => { if (touch.current !== null) { const delta = (e.changedTouches[0]?.clientX ?? touch.current) - touch.current; if (Math.abs(delta) > 45) advance(delta < 0 ? 1 : -1); touch.current = null; } }}
@@ -78,7 +87,7 @@ export function ArchetypeGallery() {
                   tabIndex={d === 0 ? 0 : -1} aria-hidden={Math.abs(d) > 2 || undefined}
                   aria-label={d === 0 ? `${a.name} — abrir perfil da energia` : a.name}
                   aria-current={d === 0 ? 'true' : undefined}
-                  onClick={() => { if (d === 0) navigate(base + '/' + a.id); else setIndex(i); }}>
+                  onClick={() => { if (dragged.current) { dragged.current = false; return; } if (d === 0) navigate(base + '/' + a.id); else setIndex(i); }}>
                   <ArchetypeCardFrame number={a.id} />
                 </button>
               );
