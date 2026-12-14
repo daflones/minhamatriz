@@ -13,6 +13,7 @@ import { LogoSymbol } from '@/components/brand/LogoSymbol';
 import { InstitutionalArtwork } from './InstitutionalArtwork';
 import { ArchetypeCardFrame } from '@/features/modules/ArchetypeGallery';
 import { TempleArtwork } from '@/features/modules/TempleArtwork';
+import { ORACLE_QUESTIONS } from '@/features/modules/oracle-questions';
 
 /** Data do mapa demonstrativo — identificada como exemplo, não dado real. */
 const DEMO_BIRTH = '1987-10-06';
@@ -42,6 +43,7 @@ function Reveal({ children, delay = 0 }: { children: React.ReactNode; delay?: nu
 export function LandingPage() {
   const demo = useMemo(() => computeNatalMatrix(parseBirthDate(DEMO_BIRTH)), []);
   const [selectedHouse,setSelectedHouse] = useState<HouseCode>('E');
+  const [oracleQuestion,setOracleQuestion] = useState(0);
   const selectedDefinition = houseByCode(selectedHouse);
   const selectedEnergy = demo.positions[selectedHouse];
 
@@ -122,7 +124,7 @@ export function LandingPage() {
             {[
               {title:'Descobrir',text:'Informe sua data de nascimento e visualize sua Matriz do Destino.',Icon:CalendarDays},
               {title:'Compreender',text:'Conheça as energias e explore os significados das suas posições.',Icon:BookOpen},
-              {title:'Integrar',text:'Escolha como aprofundar suas reflexões e descobertas.',Icon:PenLine},
+              {title:'Integrar',text:'Leve suas descobertas para a vida por meio da contemplação, da escrita e das práticas de conexão com suas energias.',Icon:PenLine},
             ].map(({title,text,Icon},i)=><div key={title} className="mm-landing-process-step"><div className="flex items-center gap-3 text-gold"><Icon className="h-5 w-5"/><span className="t-eyebrow">0{i+1}</span></div><h3 className="t-h3 mt-3 text-ivory">{title}</h3><p className="t-body mt-2 text-lavender">{text}</p></div>)}
           </div>
         </Reveal>
@@ -157,7 +159,7 @@ export function LandingPage() {
       <Section id="arquetipos">
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <Reveal><div className="mm-landing-collection" aria-hidden="true">{[22,1,2].map((n,i)=><div key={n} className="mm-landing-card" data-position={i}><ArchetypeCardFrame number={n}/></div>)}</div></Reveal>
-          <Reveal><p className="t-eyebrow text-gold">Conexão Arquetípica</p><h2 className="t-h2 mt-3 text-ivory">As 22 faces <em className="editorial-accent">da alma.</em></h2><p className="t-body mt-4 text-lavender">Explore a coleção de 22 perfis universais das energias — quatro manifestações artísticas por energia, 1750 e 2026 — suas expressões de luz, sombra e potencial.</p><p className="t-caption mt-3 text-lavender">Ilustrações e conteúdos editoriais em preparação.</p><Button variant="outline" className="mt-6" asChild><Link to="/arquetipos">Conhecer a coleção <ArrowRight className="h-4 w-4"/></Link></Button></Reveal>
+          <Reveal><p className="t-eyebrow text-gold">Conexão Arquetípica</p><h2 className="t-h2 mt-3 text-ivory">As 22 faces <em className="editorial-accent">da alma.</em></h2><p className="t-body mt-4 text-lavender">Cada uma das 22 energias tem sua própria representação arquetípica — quatro manifestações artísticas por energia, 1750 e 2026. Contemple seus símbolos e explore suas expressões de luz, sombra e potencial, em conexão com as energias da sua matriz.</p><p className="t-caption mt-3 text-lavender">Ilustrações e conteúdos editoriais em preparação.</p><Button variant="outline" className="mt-6" asChild><Link to="/arquetipos">Conhecer a coleção <ArrowRight className="h-4 w-4"/></Link></Button></Reveal>
         </div>
       </Section>
 
@@ -214,41 +216,74 @@ export function LandingPage() {
         </div>
       </Section>
 
-      {/* 7+8 — Compatibilidade + práticas */}
-      <Section>
-        <div className="grid gap-10 lg:grid-cols-2">
+      <Section id="conexoes">
+        <div className="grid items-center gap-10 lg:grid-cols-2">
+          <Reveal><InstitutionalArtwork kind="encounter" /></Reveal>
           <Reveal>
-            <div className="mb-6"><InstitutionalArtwork kind="encounter" /></div>
             <p className="t-eyebrow text-gold">Conexão de Almas</p>
             <h2 className="t-h2 mt-3 text-ivory">Entre bilhões de pessoas, <em className="editorial-accent">nossos caminhos se cruzaram.</em></h2>
-            <p className="t-body mt-4 text-lavender">
-              Duas histórias, uma energia compartilhada. Explore o simbolismo dos encontros amorosos, familiares e de amizade. Conexão de Almas é uma leitura adicional por vínculo, exclusiva para quem adquire uma leitura individual paga.
-            </p>
-          </Reveal>
-          <Reveal>
-            <div className="mm-landing-oracle-preview mb-6">
-              <div className="flex items-center gap-3"><LogoSymbol className="h-8 w-8 text-gold"/><div><p className="t-card text-ivory">Seu Oráculo</p><p className="t-caption text-lavender">Prévia da experiência</p></div></div>
-              <div className="mt-4 flex justify-center" aria-hidden="true"><OraclePresence size={112}/></div>
-              <p className="t-caption mt-3 text-lavender">Perguntas que você pode explorar</p>
-              <div className="mm-landing-oracle-question">Como funciona a Matriz do Destino?</div>
-              <div className="mm-landing-oracle-question">Como posso explorar minha matriz?</div>
-              <div className="mm-landing-oracle-composer mt-3">Converse com seu Oráculo…</div>
-            </div>
-            <p className="t-eyebrow text-gold">Seu Oráculo</p>
-            <h2 className="t-h2 mt-3 text-ivory">Um espaço para <em className="editorial-accent">suas perguntas.</em></h2>
-            <p className="t-body mt-4 text-lavender">
-              Explore novos significados na sua Matriz, reflita sobre suas experiências e encontre novas perspectivas para sua jornada.
-            </p>
+            <p className="t-body mt-4 text-lavender">Duas histórias, uma energia compartilhada. Explore o simbolismo dos encontros amorosos, familiares e de amizade. Conexão de Almas é uma leitura adicional por vínculo, exclusiva para quem adquire uma leitura individual paga.</p>
           </Reveal>
         </div>
       </Section>
 
-      <Section>
-        <div className="grid gap-8 lg:grid-cols-2">
-          <Reveal><div className="mm-galaxy-panel h-full rounded-2xl p-7"><div className="mm-landing-journal-preview mb-6" aria-hidden="true"><div className="flex items-center gap-2 text-gold"><PenLine className="h-4 w-4"/><span className="t-eyebrow">Nova página</span></div><p className="t-card mt-4 text-ivory">O que está vivo em você hoje?</p><div className="mm-landing-paper-lines mt-3"/><span className="t-caption mt-3 block text-lavender">Prévia do espaço de escrita</span></div><p className="t-eyebrow text-gold">Meu Diário</p><h2 className="t-h2 mt-3 text-ivory">As páginas <em className="editorial-accent">da sua história.</em></h2><p className="t-body mt-4 text-lavender">Um espaço pessoal para escrever, guardar reflexões e acompanhar suas próprias descobertas.</p></div></Reveal>
-          <Reveal><div className="mm-galaxy-panel h-full rounded-2xl p-7"><div className="mm-temple-art mb-5" data-kind="meditacao" aria-hidden="true"><TempleArtwork kind="meditacao"/></div><p className="t-eyebrow text-gold">Templo Interior</p><h2 className="t-h2 mt-3 text-ivory">O caminho <em className="editorial-accent">de volta a si.</em></h2><p className="t-body mt-4 text-lavender">Um espaço de presença e integração, com práticas contemplativas, meditações, mantras e afirmações.</p></div></Reveal>
+      <Section id="oraculo">
+        <div className="mm-landing-oracle-feature rounded-2xl border p-5 sm:p-10 lg:p-12">
+          <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+            <Reveal>
+              <p className="t-eyebrow text-gold">Seu Oráculo · Direções para sua jornada</p>
+              <h2 className="t-h2 mt-3 text-ivory">Suas perguntas. Sua matriz. <em className="editorial-accent">Novos caminhos.</em></h2>
+              <p className="t-lead mt-5 text-lavender">E se você pudesse olhar para suas dúvidas mais pessoais através das energias que compõem sua matriz?</p>
+              <p className="t-body mt-4 text-lavender">Da carreira aos relacionamentos, do propósito aos padrões que se repetem: Seu Oráculo foi pensado para transformar o simbolismo do seu mapa em perspectivas e reflexões que fazem sentido para o momento que você está vivendo.</p>
+              <p className="t-body mt-4 text-ivory">Não são respostas prontas sobre o futuro. São novas formas de compreender suas possibilidades e escolher seus próximos passos.</p>
+              <Button className="mt-7" asChild><Link to="/calcular">Descobrir minha matriz <ArrowRight/></Link></Button>
+              <p className="t-caption mt-3 text-lavender">Consultas personalizadas dependem da matriz salva, do acesso e das fichas editoriais disponíveis.</p>
+            </Reveal>
+            <Reveal delay={.12}>
+              <div className="mm-landing-oracle-preview">
+                <div className="flex items-center gap-3"><LogoSymbol className="h-9 w-9 text-gold"/><div><p className="t-card text-ivory">Seu Oráculo</p><p className="t-caption text-lavender">Explore exemplos de perguntas</p></div></div>
+                <div className="mm-landing-oracle-presence flex justify-center" aria-hidden="true"><OraclePresence size={124}/></div>
+                <div className="mm-landing-oracle-topics" role="group" aria-label="Temas para consultar o Oráculo">
+                  {ORACLE_QUESTIONS.map((q,i)=><button type="button" key={q.category} aria-pressed={i===oracleQuestion} onClick={()=>setOracleQuestion(i)}>{q.category}</button>)}
+                </div>
+                <div className="mm-landing-oracle-question mm-oracle-example-active" aria-live="polite"><p className="t-caption text-gold">Sua pergunta</p><p className="t-card mt-2 text-ivory">{ORACLE_QUESTIONS[oracleQuestion]!.question}</p></div>
+                <div className="mm-landing-oracle-composer mt-3"><span>Uma perspectiva a partir da sua matriz</span><ArrowRight className="h-4 w-4 shrink-0 text-gold"/></div>
+                <p className="t-caption mt-3 text-lavender">Demonstração de perguntas. Nenhuma consulta é enviada nesta prévia.</p>
+              </div>
+            </Reveal>
+          </div>
         </div>
       </Section>
+
+      <Section id="templo-interior">
+        <Reveal>
+          <p className="t-eyebrow text-gold">Templo Interior · Integração das energias</p>
+          <h2 className="t-h2 mt-3 text-ivory">Mais do que conhecer sua energia. <em className="editorial-accent">Viver a conexão com ela.</em></h2>
+          <p className="t-lead mt-4 max-w-3xl text-lavender">Sua matriz não precisa terminar na leitura. O Templo Interior é o espaço de transformar a descoberta em vivência, explorando práticas contemplativas relacionadas às energias do seu mapa.</p>
+          <div className="mm-landing-temple-grid mt-8">
+            {[
+              {kind:'meditacao',title:'Meditações',text:'Contemple as energias das posições da sua matriz e reserve um momento de presença.'},
+              {kind:'mantra',title:'Mantras',text:'Explore sons e repetições como formas de conexão simbólica com os arcanos.'},
+              {kind:'afirmacao',title:'Afirmações',text:'Reflita sobre novas atitudes e formas de integrar suas descobertas ao cotidiano.'},
+              {kind:'conexao_arquetipica',title:'Conexão Arquetípica',text:'Aproxime-se dos símbolos e da representação artística de cada energia.'},
+              {kind:'ritual',title:'Rituais',text:'Gestos simbólicos de intenção e passagem para acompanhar sua jornada.'},
+              {kind:'respiracao',title:'Respirações',text:'Pausas conscientes para cultivar presença e contemplação.'},
+            ].map(p=><div className="mm-galaxy-panel rounded-xl p-4 sm:p-5" key={p.kind}>
+              <div className="mm-landing-temple-art" aria-hidden="true"><TempleArtwork kind={p.kind}/></div>
+              <h3 className="t-card mt-4 text-ivory">{p.title}</h3><p className="t-body mt-2 text-lavender">{p.text}</p>
+            </div>)}
+          </div>
+          <p className="t-caption mt-5 text-lavender">Práticas disponibilizadas conforme a publicação do acervo editorial.</p>
+        </Reveal>
+      </Section>
+
+      <Section id="diario">
+        <div className="grid items-center gap-8 lg:grid-cols-2">
+          <Reveal><div className="mm-galaxy-panel rounded-2xl p-6 sm:p-8"><div className="mm-landing-journal-preview"><div className="flex items-center gap-2 text-gold"><PenLine className="h-4 w-4"/><span className="t-eyebrow">Nova página</span></div><p className="t-card mt-4 text-ivory">O que está vivo em você hoje?</p><div className="mm-landing-paper-lines mt-3"/><span className="t-caption mt-3 block text-lavender">Prévia do espaço de escrita</span></div></div></Reveal>
+          <Reveal><p className="t-eyebrow text-gold">Meu Diário</p><h2 className="t-h2 mt-3 text-ivory">As páginas <em className="editorial-accent">da sua história.</em></h2><p className="t-body mt-4 text-lavender">Um espaço pessoal para escrever, guardar reflexões e acompanhar as descobertas que deseja levar consigo.</p></Reveal>
+        </div>
+      </Section>
+
       {/* 9 — Planos */}
       <Section id="planos">
         <Reveal>

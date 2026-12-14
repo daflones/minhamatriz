@@ -13,6 +13,7 @@ import { Separator } from '@/components/ui/primitives';
 import { ArchetypeGallery } from './ArchetypeGallery';
 import { PersonalLibrary } from './PersonalLibrary';
 import { TempleArtwork } from './TempleArtwork';
+import { ORACLE_QUESTIONS } from './oracle-questions';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
 import { ArrowUp, ShieldCheck, UserRound, Sparkles } from 'lucide-react';
 
@@ -104,7 +105,7 @@ export function OraculoPage() {
   const [answer, setAnswer] = React.useState<{ text: string; citations: { ref: string; title: string }[]; provider: string } | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [asked, setAsked] = React.useState('');
-  const suggestions = ['Como funciona a Matriz do Destino?', 'O que são as energias arquetípicas?', 'Como posso explorar minha matriz?'];
+  const suggestions = ORACLE_QUESTIONS;
 
   const ask = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -130,12 +131,12 @@ export function OraculoPage() {
       <header className="mm-oracle-welcome">
         <p className="t-eyebrow text-gold">Seu Oráculo</p>
         <h1 className="t-h1 mt-3 text-ivory">O que habita seus pensamentos hoje?</h1>
-        <p className="t-body mt-3 text-lavender">Um espaço para suas perguntas, descobertas e reflexões, fundamentado nas leituras publicadas.</p>
+        <p className="t-body mt-3 text-lavender">Traga as perguntas que atravessam a sua vida. Explore possíveis caminhos à luz das energias da sua matriz, das leituras publicadas e do momento que está vivendo.</p>
       </header>
       <section className="mm-oracle-surface mm-editorial-panel rounded-2xl border p-5 sm:p-7" aria-label="Conversa com seu Oráculo">
         {!asked && <div className="grid gap-2">
           <p className="t-eyebrow mb-2 text-gold">Comece por aqui</p>
-          {suggestions.map(q => <button key={q} type="button" onClick={() => setQuestion(q)} className="mm-oracle-suggestion"><Sparkles className="h-4 w-4 shrink-0 text-gold" /><span>{q}</span><ArrowUp className="ml-auto h-4 w-4 shrink-0 text-lavender" /></button>)}
+          {suggestions.map(({category,question:q}) => <button key={q} type="button" onClick={() => setQuestion(q)} className="mm-oracle-suggestion"><Sparkles className="h-4 w-4 shrink-0 text-gold" /><span className="min-w-0"><span className="t-caption block text-gold">{category}</span><span className="mt-1 block">{q}</span></span><ArrowUp className="ml-auto h-4 w-4 shrink-0 text-lavender" /></button>)}
         </div>}
         {asked && <div className="mm-oracle-question"><p className="t-eyebrow mb-2 text-gold">Você</p><p className="whitespace-pre-wrap break-words text-ivory">{asked}</p></div>}
         {busy && <div className="mm-oracle-reply"><CentelhaLoading compact message="Seu Oráculo está preparando a resposta…"/></div>}
@@ -144,6 +145,7 @@ export function OraculoPage() {
           <p className="t-body mt-3 whitespace-pre-wrap break-words text-ivory">{answer.text}</p>
           {answer.citations.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{answer.citations.map(c => <Badge key={c.ref} variant="muted">{c.ref} · {c.title}</Badge>)}</div>}
         </div>}
+        <p className="t-caption mt-3 text-lavender">O Oráculo oferece perspectivas simbólicas para refletir e escolher com autonomia, não previsões ou decisões prontas.</p>
         <form onSubmit={ask} className="mm-oracle-composer">
           <label htmlFor="oracle-q" className="sr-only">Sua pergunta</label>
           <textarea id="oracle-q" value={question} onChange={e => setQuestion(e.target.value)} rows={3} placeholder="Converse com seu Oráculo…" disabled={busy} className="w-full resize-y bg-transparent p-3 text-ivory placeholder:text-lavender/60 focus-visible:outline-2 focus-visible:outline-gold" />
@@ -153,8 +155,7 @@ export function OraculoPage() {
       {!user && (
         <aside className="rounded-xl border border-line bg-obsidian-sunken/60 p-4">
           <p className="t-caption text-lavender">
-            Sem conta conectada, o Oráculo responde apenas com a base pública.
-            Cotas, histórico e leituras personalizadas exigem login.
+            Entre na sua conta e salve sua matriz para uma consulta vinculada ao seu mapa. Sem conta, a consulta utiliza apenas a base pública.
           </p>
         </aside>
       )}
