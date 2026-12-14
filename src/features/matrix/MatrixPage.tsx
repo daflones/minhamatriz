@@ -10,7 +10,11 @@ import {
   type HouseCode,
 } from '@domain/index';
 import { useMatrix } from './matrix-context';
-import { usePurposeInterpretation, type PurposeKind } from '@/features/reading/content-service';
+import {
+  useChakraInterpretation, usePurposeInterpretation,
+  type ChakraDimension, type ChakraKey, type PurposeKind,
+} from '@/features/reading/content-service';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { MatrixDiagram, MatrixHouseList } from '@/components/domain/MatrixDiagram';
 import { HouseDetailPanel } from './HouseDetailPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -267,9 +271,17 @@ function PurposeText({ kind, arcanaId }: { kind: PurposeKind; arcanaId: number }
   );
 }
 
+const CHAKRA_DIMS: { key: ChakraDimension; label: string }[] = [
+  { key: 'psiquico', label: 'Psíquico' },
+  { key: 'energetico', label: 'Energético' },
+  { key: 'emocional', label: 'Emocional' },
+];
+
 function ChakrasPanel({ result }: { result: import('@domain/index').NatalMatrixResult }) {
   const { chakras } = result;
+  const [cell, setCell] = React.useState<{ chakra: ChakraKey; label: string; dimension: ChakraDimension; dimLabel: string; arcana: number } | null>(null);
   return (
+    <>
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
       <div className="overflow-x-auto mm-editorial-panel rounded-2xl border p-5">
         <p className="t-eyebrow mb-4 text-gold">Mapa de chakras</p>
@@ -289,14 +301,16 @@ function ChakrasPanel({ result }: { result: import('@domain/index').NatalMatrixR
             {chakras.rows.map((row) => (
               <tr key={row.name} className="border-t border-line">
                 <th scope="row" className="t-ui py-3 pr-4 font-medium text-ivory">{row.label}</th>
-                {[row.psychic, row.energetic, row.emotional].map((v, i) => (
+                {([row.psychic, row.energetic, row.emotional] as const).map((v, i) => (
                   <td key={i} className="py-3 pr-4">
-                    <span className="t-matrix-number inline-flex h-9 w-9 items-center justify-center rounded-full border border-line-strong text-ivory">
+                    <button
+                      type="button"
+                      onClick={() => setCell({ chakra: row.name, label: row.label, dimension: CHAKRA_DIMS[i]!.key, dimLabel: CHAKRA_DIMS[i]!.label, arcana: v })}
+                      aria-label={`${row.label} ${CHAKRA_DIMS[i]!.label}: energia ${v} — ${arcanaById(v).name}. Ler interpretação.`}
+                      className="t-matrix-number inline-flex h-9 w-9 items-center justify-center rounded-full border border-line-strong text-ivory transition-colors hover:border-gold hover:text-gold"
+                    >
                       {v}
-                    </span>
-                    <span className="sr-only">
-                      {` — ${arcanaById(v).name}`}
-                    </span>
+                    </button>
                   </td>
                 ))}
               </tr>
@@ -332,6 +346,43 @@ function ChakrasPanel({ result }: { result: import('@domain/index').NatalMatrixR
         </div>
       </aside>
     </div>
+    <ChakraReadingDialog cell={cell} onClose={() => setCell(null)} />
+    </>
+  );
+}
+
+function ChakraReadingDialog({ cell, onClose }: {
+  cell: { chakra: ChakraKey; label: string; dimension: ChakraDimension; dimLabel: string; arcana: number } | null;
+  onClose: () => void;
+}) {
+  const reading = useChakraInterpretation(cell?.chakra ?? 'coronario', cell?.dimension ?? 'psiquico', cell?.arcana ?? 1);
+  return (
+    <Dialog open={!!cell} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
+        {cell && (
+          <>
+            <DialogHeader>
+              <DialogTitle>{cell.label} · {cell.dimLabel} · {arcanaRoman(cell.arcana)} — {arcanaById(cell.arcana).name}</DialogTitle>
+            </DialogHeader>
+            {reading.data ? (
+              <div className="prose-reading mt-3 text-ivory">
+                <h2 className="t-h3">{reading.data.title}</h2>
+                {reading.data.sections.map((s) => (
+                  <section key={s.heading} className="mt-4">
+                    <h3 className="t-card text-gold">{s.heading}</h3>
+                    <p className="t-body mt-2 whitespace-pre-wrap text-lavender">{s.text}</p>
+                  </section>
+                ))}
+              </div>
+            ) : (
+              <p className="t-caption mt-3 text-lavender/70">
+                A interpretação desta célula está em preparação pela equipe editorial.
+              </p>
+            )}
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 

@@ -153,6 +153,41 @@ export function usePurposeInterpretation(kind: PurposeKind, arcanaId: number) {
   });
 }
 
+/* ---------- Interpretações de chakra ---------- */
+
+export type ChakraKey = 'coronario' | 'frontal' | 'laringeo' | 'cardiaco' | 'plexo' | 'sacral' | 'raiz';
+export type ChakraDimension = 'psiquico' | 'energetico' | 'emocional';
+
+export interface ChakraReading {
+  title: string;
+  sections: { heading: string; text: string }[];
+}
+
+export function useChakraInterpretation(chakra: ChakraKey, dimension: ChakraDimension, arcanaId: number) {
+  return useQuery({
+    queryKey: ['content', 'chakra', chakra, dimension, arcanaId],
+    queryFn: async (): Promise<ChakraReading | null> => {
+      if (!supabase) return null;
+      const { data, error } = await supabase
+        .from('chakra_interpretations')
+        .select('title, body')
+        .eq('chakra', chakra)
+        .eq('dimension', dimension)
+        .eq('arcana_id', arcanaId)
+        .eq('locale', 'pt-BR')
+        .eq('status', 'published')
+        .order('revision', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!data) return null;
+      const body = data.body as { sections?: { heading: string; text: string }[] };
+      return { title: data.title, sections: body.sections ?? [] };
+    },
+    staleTime: 60_000,
+  });
+}
+
 /* ---------- Perfil universal da energia (fundamentos) ---------- */
 
 export interface ArcanaProfile {

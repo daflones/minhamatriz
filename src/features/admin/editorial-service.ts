@@ -132,7 +132,7 @@ export function useSetKarmicStatus() {
 
 /* ---------- Tabelas editoriais genéricas (energias, ciclos, práticas) ---------- */
 
-export type GenericTable = 'arcana_representations' | 'arcana_profiles' | 'purpose_interpretations' | 'karmic_program_content' | 'cycle_interpretations' | 'practices' | 'energy_manifestations';
+export type GenericTable = 'arcana_representations' | 'arcana_profiles' | 'purpose_interpretations' | 'chakra_interpretations' | 'karmic_program_content' | 'cycle_interpretations' | 'practices' | 'energy_manifestations';
 
 export interface GenericRow {
   id: string;
