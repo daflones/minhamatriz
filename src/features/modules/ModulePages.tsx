@@ -1,98 +1,28 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
-import { ARCANA, arcanaRoman } from '@domain/index';
+import { arcanaRoman } from '@domain/index';
 import { useMatrix } from '@/features/matrix/matrix-context';
 import { useAuth } from '@/features/auth/auth-context';
-import { useArcanaRepresentation, usePublishedPractices } from '@/features/reading/content-service';
+import { usePublishedPractices } from '@/features/reading/content-service';
 import {
-  BreathingCircle, ArchetypeHalo,
+  BreathingCircle,
 } from '@/components/geometria';
 import { Button } from '@/components/ui/button';
-import { Badge, ContentPending, EmptyState, ErrorState } from '@/components/ui/feedback';
+import { Badge, ContentPending, EmptyState, ErrorState, CentelhaLoading } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
-import { useParams } from 'react-router-dom';
 import { ArchetypeGallery } from './ArchetypeGallery';
+import { PersonalLibrary } from './PersonalLibrary';
 import { TempleArtwork } from './TempleArtwork';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
 import { ArrowUp, ShieldCheck, UserRound, Sparkles } from 'lucide-react';
 
 /* ---------- Arquetipos ---------- */
 
-const REPRESENTATIONS: { key: 'mitologia' | 'cosmovisao' | 'indigena' | 'natureza'; label: string }[] = [
-  { key: 'mitologia', label: 'Mitologia' },
-  { key: 'cosmovisao', label: 'Cosmovisão' },
-  { key: 'indigena', label: 'Inspiração indígena' },
-  { key: 'natureza', label: 'Forças da natureza' },
-];
-
 export function ArquetiposPage() {
   return <ArchetypeGallery />;
 }
 
-export function ArcanoDetailPage() {
-  const { id } = useParams<{ id: string }>();
-  const { result } = useMatrix();
-  const arcana = ARCANA.find((a) => a.id === Number(id));
-  const [rep, setRep] = React.useState<string>('mitologia');
-
-  if (!arcana) return <EmptyState title="Arcano inexistente" />;
-
-  const myHouses = result
-    ? Object.entries(result.positions).filter(([, v]) => v === arcana.id).map(([k]) => k)
-    : [];
-
-  return (
-    <article className="mx-auto flex max-w-3xl flex-col gap-6">
-      <header className="relative text-center">
-        <ArchetypeHalo size={220} intensity={0.8} className="absolute left-1/2 top-0 -translate-x-1/2 -z-10 opacity-80" />
-        <p className="t-matrix-number text-6xl text-gold">{arcana.id}</p>
-        <h1 className="t-h1 mt-2 text-ivory">{arcanaRoman(arcana.id)} — {arcana.name}</h1>
-      </header>
-
-      {myHouses.length > 0 && (
-        <p className="t-caption rounded-lg border border-gold/25 bg-gold/5 p-3 text-center text-lavender">
-          Presente na sua matriz: {myHouses.join(' · ')}
-        </p>
-      )}
-
-      <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Representações">
-        {REPRESENTATIONS.map((r) => (
-          <button
-            key={r.key}
-            role="tab"
-            aria-selected={rep === r.key}
-            onClick={() => setRep(r.key)}
-            className={`rounded-full border px-4 py-1.5 text-[0.78rem] transition-colors ${
-              rep === r.key ? 'border-gold bg-gold/15 text-gold' : 'border-line text-lavender hover:border-line-strong'
-            }`}
-          >
-            {r.label}
-          </button>
-        ))}
-      </div>
-
-      <ArcanaRepPanel arcanaId={arcana.id} representation={rep} repLabel={REPRESENTATIONS.find((r) => r.key === rep)?.label ?? rep} arcanaName={arcana.name} />
-    </article>
-  );
-}
-
-function ArcanaRepPanel({ arcanaId, representation, repLabel, arcanaName }: { arcanaId: number; representation: string; repLabel: string; arcanaName: string }) {
-  const rep = useArcanaRepresentation(arcanaId, representation);
-  return (
-    <div className="rounded-2xl border border-line bg-plum-deep/60 p-6">
-      {rep.data ? (
-        <div className="prose-reading">
-          <h3 className="t-card text-ivory">{rep.data.title}</h3>
-          <p className="t-body mt-3 whitespace-pre-wrap text-lavender">{rep.data.bodyText}</p>
-        </div>
-      ) : (
-        <ContentPending
-          description={`A representação “${repLabel}” de ${arcanaName} está em ilustração e redação editorial. Cada arcano terá quatro versões — e a coleção completa de cartas chega em 2026.`}
-        />
-      )}
-    </div>
-  );
-}
+export { ArcanoDetailPage } from './ArcanoDetailPage';
 
 /* ---------- Templo Interior ---------- */
 
@@ -186,6 +116,7 @@ export function OraculoPage() {
       const { askOracle } = await import('@/features/ai/ai-service');
       const result = await askOracle(question.trim());
       setAnswer({ text: result.text, citations: result.citations, provider: result.provider });
+      if(result.provider !== "error")window.dispatchEvent(new CustomEvent("mm:experience-sound",{detail:"oracle"}));
       setQuestion("");
     } catch (err) {
       setAnswer({ text: err instanceof Error ? err.message : 'Erro ao consultar.', citations: [], provider: 'error' });
@@ -207,7 +138,7 @@ export function OraculoPage() {
           {suggestions.map(q => <button key={q} type="button" onClick={() => setQuestion(q)} className="mm-oracle-suggestion"><Sparkles className="h-4 w-4 shrink-0 text-gold" /><span>{q}</span><ArrowUp className="ml-auto h-4 w-4 shrink-0 text-lavender" /></button>)}
         </div>}
         {asked && <div className="mm-oracle-question"><p className="t-eyebrow mb-2 text-gold">Você</p><p className="whitespace-pre-wrap break-words text-ivory">{asked}</p></div>}
-        {busy && <div className="mm-oracle-reply" role="status"><span className="mm-oracle-dot" /> Seu Oráculo está preparando a resposta…</div>}
+        {busy && <div className="mm-oracle-reply"><CentelhaLoading compact message="Seu Oráculo está preparando a resposta…"/></div>}
         {answer && <div className="mm-oracle-reply" role={answer.provider === 'error' ? 'alert' : undefined}>
           <div className="flex items-center gap-3"><LogoSymbol className="h-7 w-7 text-gold" /><p className="t-eyebrow text-gold">Seu Oráculo</p></div>
           <p className="t-body mt-3 whitespace-pre-wrap break-words text-ivory">{answer.text}</p>
@@ -328,12 +259,15 @@ export function PlanosPage() {
 
 export function PerfilPage() {
   const { user, signOut } = useAuth();
+  const [profileTab,setProfileTab]=React.useState<'account'|'library'>('account');
   return (
     <div className="mm-profile mx-auto flex w-full max-w-3xl flex-col gap-6">
       <header>
         <p className="t-eyebrow text-gold">Perfil</p>
         <h1 className="t-h1 mt-2 text-ivory">Seu espaço pessoal</h1><p className="t-body mt-3 text-lavender">Gerencie sua conta, seu acesso e suas preferências de privacidade.</p>
       </header>
+      <div className="mm-profile-tabs" role="group" aria-label="Áreas do perfil"><Button variant={profileTab==='account'?'secondary':'ghost'} aria-pressed={profileTab==='account'} onClick={()=>setProfileTab('account')}>Minha conta</Button><Button variant={profileTab==='library'?'secondary':'ghost'} aria-pressed={profileTab==='library'} onClick={()=>setProfileTab('library')}>Minha Biblioteca</Button></div>
+      {profileTab==='library'?<PersonalLibrary key={user?.id??'guest'}/>:<>
       <div className="mm-profile-card mm-editorial-panel rounded-2xl border p-6 sm:p-8">
         <div className="mb-5 flex items-center gap-3"><span className="mm-profile-avatar"><UserRound className="h-7 w-7" /></span><div><p className="t-eyebrow text-gold">Minha conta</p><p className="t-caption text-lavender">Dados de acesso</p></div></div>
         {user ? (
@@ -354,6 +288,7 @@ export function PerfilPage() {
       {user && <QuotaPanel />}
       <div className="flex items-center gap-3"><ShieldCheck className="h-5 w-5 text-gold" /><h2 className="t-h3 text-ivory">Privacidade e consentimentos</h2></div>
       <ConsentsPanel />
+      </>}
     </div>
   );
 }
