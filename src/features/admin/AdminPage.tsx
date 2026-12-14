@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Plus } from 'lucide-react';
-import { HOUSE_DEFINITIONS, ARCANA, houseByCode, arcanaRoman, type HouseCode } from '@domain/index';
+import { HOUSE_DEFINITIONS, ARCANA, INDIVIDUAL_KARMIC_PROGRAMS, houseByCode, arcanaRoman, type HouseCode } from '@domain/index';
 import { useAuth } from '@/features/auth/auth-context';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import {
@@ -263,6 +263,16 @@ function FichaEditor({ house, arcana, ficha, canPublish, onClose }: {
 
 /* -------- Programas kármicos -------- */
 
+const KARMIC_COVERAGE: CoverageSpec = {
+  corner: 'Programa',
+  rows: [{ key: 'individual', label: 'Individual' }],
+  cols: INDIVIDUAL_KARMIC_PROGRAMS.map((p) => ({ key: p.codeString, label: p.codeString, title: p.title })),
+  rowKey: (r) => String(r.scope ?? ''),
+  colKey: (r) => String(r.code_string ?? ''),
+  defaults: (_rd, cd) => ({ code_string: cd.key, scope: 'individual', revision: 1 }),
+  cellText: (rows) => (rows.length ? `r${String(bestRow(rows).revision ?? '?')}` : ''),
+};
+
 function KarmicPanel({ canPublish }: { canPublish: boolean }) {
   const list = useKarmicContent();
   const setStatus = useSetKarmicStatus();
@@ -273,6 +283,20 @@ function KarmicPanel({ canPublish }: { canPublish: boolean }) {
 
   return (
     <>
+    <CoverageGrid
+      spec={KARMIC_COVERAGE} data={list.data!}
+      onCell={(_rd, cd, existing) => {
+        if (existing.length) {
+          setEditing(existing.slice().sort((a, b) => Number(b.revision) - Number(a.revision))[0]);
+        } else {
+          setEditing({
+            id: '', status: 'draft', title: '', body: {}, published_at: null, created_at: '',
+            code_string: cd.key, scope: 'individual', revision: 1,
+          } as GenericRow);
+        }
+      }}
+    />
+    <p className="t-eyebrow mt-2 text-lavender">Fichas cadastradas</p>
     <ul className="divide-y divide-line rounded-2xl border border-line bg-plum-deep/40">
       {list.data!.map((p) => (
         <li key={p.id} className="flex items-center gap-4 p-4">
@@ -435,6 +459,195 @@ function KarmicEditor({ row, canPublish, onClose }: { row: GenericRow; canPublis
   );
 }
 
+/* -------- Grade de cobertura genérica -------- */
+
+interface CovAxis { key: string; label: string; title?: string }
+
+interface CoverageSpec {
+  corner: string;
+  filters?: { key: string; label: string }[];
+  filterKey?: (r: GenericRow) => string;
+  rows: CovAxis[];
+  cols: CovAxis[];
+  rowKey: (r: GenericRow) => string;
+  colKey: (r: GenericRow) => string;
+  defaults: (row: CovAxis, col: CovAxis, filter?: string) => Record<string, unknown>;
+  cellText?: (rows: GenericRow[]) => string;
+}
+
+const STATUS_PRIORITY: EditorialStatus[] = ['published', 'review', 'draft', 'archived'];
+
+function bestRow(rows: GenericRow[]): GenericRow {
+  return rows.slice().sort((a, b) => STATUS_PRIORITY.indexOf(a.status) - STATUS_PRIORITY.indexOf(b.status))[0];
+}
+
+function CoverageGrid({ spec, data, filter, onFilter, onCell }: {
+  spec: CoverageSpec; data: GenericRow[];
+  filter?: string; onFilter?: (k: string) => void;
+  onCell: (row: CovAxis, col: CovAxis, existing: GenericRow[]) => void;
+}) {
+  const visible = spec.filterKey ? data.filter((r) => spec.filterKey!(r) === filter) : data;
+  const index = new Map<string, GenericRow[]>();
+  for (const r of visible) {
+    const k = `${spec.rowKey(r)}|${spec.colKey(r)}`;
+    const arr = index.get(k);
+    if (arr) arr.push(r); else index.set(k, [r]);
+  }
+  const total = spec.rows.length * spec.cols.length;
+  let published = 0, inProgress = 0;
+  for (const rd of spec.rows) for (const cd of spec.cols) {
+    const l = index.get(`${rd.key}|${cd.key}`) ?? [];
+    if (l.some((x) => x.status === 'published')) published++;
+    else if (l.length) inProgress++;
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      {spec.filters && (
+        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filtrar cobertura">
+          {spec.filters.map((f) => (
+            <button
+              key={f.key} role="tab" aria-selected={filter === f.key} onClick={() => onFilter?.(f.key)}
+              className={`rounded-full border px-3 py-1 text-[0.72rem] transition-colors ${filter === f.key ? 'border-gold bg-gold/15 text-gold' : 'border-line text-lavender hover:border-line-strong'}`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-plum-deep/60 p-4">
+        <p className="t-ui text-ivory">Cobertura: <strong className="text-gold">{published}</strong> publicadas / {total} posições</p>
+        <p className="t-caption text-lavender">{inProgress} em andamento (rascunho ou revisão) — clique numa célula para editar ou criar</p>
+      </div>
+      <div className="overflow-x-auto rounded-2xl border border-line bg-obsidian-sunken/60 p-3">
+        <table className="w-full min-w-[52rem] border-collapse" aria-label="Matriz de cobertura editorial">
+          <thead>
+            <tr>
+              <th className="t-caption sticky left-0 bg-obsidian-sunken p-1 text-left text-lavender">{spec.corner}</th>
+              {spec.cols.map((c) => (
+                <th key={c.key} className="t-caption p-1 text-center font-normal text-lavender" title={c.title}>{c.label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {spec.rows.map((rd) => (
+              <tr key={rd.key} className="border-t border-line/50">
+                <th scope="row" className="t-caption sticky left-0 bg-obsidian-sunken p-1 pr-2 text-left font-medium text-ivory" title={rd.title}>{rd.label}</th>
+                {spec.cols.map((cd) => {
+                  const list = index.get(`${rd.key}|${cd.key}`) ?? [];
+                  const top = list.length ? bestRow(list) : undefined;
+                  const st = top?.status;
+                  const cls = st === 'published' ? 'bg-gold text-obsidian'
+                    : st === 'review' ? 'bg-plum text-ivory border border-gold/40'
+                    : st ? 'bg-plum/60 text-lavender'
+                    : 'bg-transparent text-lavender/30 hover:bg-plum/40';
+                  const text = spec.cellText?.(list)
+                    ?? (list.length > 1 ? String(list.length) : st === 'published' ? '✓' : st === 'review' ? '…' : st ? '·' : '');
+                  const label = `${rd.label} × ${cd.label}: ${top ? STATUS_LABEL[top.status] : 'pendente'}${list.length > 1 ? ` (${list.length} fichas)` : ''}`;
+                  return (
+                    <td key={cd.key} className="p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => onCell(rd, cd, list)}
+                        aria-label={label} title={label}
+                        className={`h-6 w-full min-w-6 rounded text-[0.6rem] font-semibold transition-colors ${cls}`}
+                      >
+                        {text}
+                      </button>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+const ENERGY_COLS: CovAxis[] = ARCANA.map((a) => ({ key: String(a.id), label: String(a.id), title: a.name }));
+
+const CHAKRA_LABELS: Record<string, string> = {
+  coronario: 'Coronário', frontal: 'Frontal', laringeo: 'Laríngeo', cardiaco: 'Cardíaco',
+  plexo: 'Plexo solar', sacral: 'Sacral', raiz: 'Raiz',
+};
+const CHAKRA_DIMS: [string, string][] = [['psiquico', 'psíquico'], ['energetico', 'energético'], ['emocional', 'emocional']];
+
+const COVERAGE: Partial<Record<GenericTable, CoverageSpec>> = {
+  purpose_interpretations: {
+    corner: 'Propósito',
+    rows: [
+      { key: 'pessoal', label: 'Pessoal' }, { key: 'social', label: 'Social' }, { key: 'universal', label: 'Universal' },
+    ],
+    cols: ENERGY_COLS,
+    rowKey: (r) => String(r.purpose_kind ?? ''),
+    colKey: (r) => String(r.arcana_id ?? ''),
+    defaults: (rd, cd) => ({ purpose_kind: rd.key, arcana_id: Number(cd.key) }),
+  },
+  chakra_interpretations: {
+    corner: 'Chakra · dimensão',
+    rows: Object.keys(CHAKRA_LABELS).flatMap((c) =>
+      CHAKRA_DIMS.map(([dk, dl]) => ({ key: `${c}|${dk}`, label: `${CHAKRA_LABELS[c]} · ${dl}` }))),
+    cols: ENERGY_COLS,
+    rowKey: (r) => `${r.chakra}|${r.dimension}`,
+    colKey: (r) => String(r.arcana_id ?? ''),
+    defaults: (rd, cd) => {
+      const [chakra, dimension] = rd.key.split('|');
+      return { chakra, dimension, arcana_id: Number(cd.key) };
+    },
+  },
+  arcana_profiles: {
+    corner: 'Perfil',
+    rows: [{ key: 'perfil', label: 'Perfil da energia' }],
+    cols: ENERGY_COLS,
+    rowKey: () => 'perfil',
+    colKey: (r) => String(r.energy_id ?? ''),
+    defaults: (_rd, cd) => ({ energy_id: Number(cd.key) }),
+  },
+  energy_manifestations: {
+    corner: 'Manifestação',
+    rows: [{ key: 'feminina', label: 'Feminina' }, { key: 'masculina', label: 'Masculina' }],
+    cols: ENERGY_COLS,
+    rowKey: (r) => String(r.manifestation ?? ''),
+    colKey: (r) => String(r.energy_id ?? ''),
+    defaults: (rd, cd) => ({ manifestation: rd.key, energy_id: Number(cd.key) }),
+  },
+  arcana_representations: {
+    corner: 'Representação',
+    rows: [
+      { key: 'mitologia', label: 'Mitologia' }, { key: 'cosmovisao', label: 'Cosmovisão' },
+      { key: 'indigena', label: 'Indígena' }, { key: 'natureza', label: 'Natureza' },
+    ],
+    cols: ENERGY_COLS,
+    rowKey: (r) => String(r.representation ?? ''),
+    colKey: (r) => String(r.arcana_id ?? ''),
+    defaults: (rd, cd) => ({ representation: rd.key, arcana_id: Number(cd.key), collection_year: new Date().getFullYear() }),
+  },
+  cycle_interpretations: {
+    corner: 'Posição',
+    filters: Array.from({ length: 16 }, (_, i) => ({ key: String(i + 1), label: `${i + 1}ª` })),
+    filterKey: (r) => String(r.chapter_index ?? ''),
+    rows: [1, 2, 3, 4, 5].map((n) => ({ key: String(n), label: `pos. ${n}` })),
+    cols: ENERGY_COLS,
+    rowKey: (r) => String(r.card_index ?? ''),
+    colKey: (r) => String(r.arcana_id ?? ''),
+    defaults: (rd, cd, filter) => ({ chapter_index: Number(filter), card_index: Number(rd.key), arcana_id: Number(cd.key) }),
+  },
+  practices: {
+    corner: 'Prática',
+    rows: [
+      { key: 'meditacao', label: 'Meditação' }, { key: 'mantra', label: 'Mantra' },
+      { key: 'afirmacao', label: 'Afirmação' }, { key: 'conexao_arquetipica', label: 'Conexão arquetípica' },
+      { key: 'ritual', label: 'Ritual' }, { key: 'respiracao', label: 'Respiração' },
+    ],
+    cols: [...ENERGY_COLS, { key: 'geral', label: '—', title: 'Sem energia vinculada' }],
+    rowKey: (r) => String(r.kind ?? ''),
+    colKey: (r) => (r.arcana_id ? String(r.arcana_id) : 'geral'),
+    defaults: (rd, cd) => ({ kind: rd.key, ...(cd.key === 'geral' ? {} : { arcana_id: Number(cd.key) }) }),
+  },
+};
+
 /* -------- Tabelas genéricas: energias, ciclos, práticas -------- */
 
 const FIELD_DEFS: Record<GenericTable, { key: string; label: string; kind: 'number' | 'select' | 'text'; options?: string[]; required?: boolean }[]> = {
@@ -481,18 +694,33 @@ function GenericPanel({ table, canPublish, subtitle }: { table: GenericTable; ca
   const list = useEditorialRows(table);
   const setStatus = useSetRowStatus(table);
   const [editing, setEditing] = React.useState<GenericRow | 'new' | null>(null);
+  const spec = COVERAGE[table];
+  const [covFilter, setCovFilter] = React.useState<string | undefined>(undefined);
+  const activeFilter = spec?.filters ? (covFilter ?? spec.filters[0].key) : undefined;
 
   if (list.isLoading) return <Skeleton className="h-64" />;
   if (list.isError) return <ErrorState onRetry={() => list.refetch()} />;
 
+  const openCell = (rd: CovAxis, cd: CovAxis, existing: GenericRow[]) => {
+    if (existing.length) { setEditing(bestRow(existing)); return; }
+    setEditing({
+      id: '', status: 'draft', title: '', body: {}, published_at: null, created_at: '',
+      ...spec!.defaults(rd, cd, activeFilter),
+    } as GenericRow);
+  };
+
   return (
     <div className="flex flex-col gap-3">
+      {spec && (
+        <CoverageGrid spec={spec} data={list.data!} filter={activeFilter} onFilter={setCovFilter} onCell={openCell} />
+      )}
       <Button className="self-start" variant="outline" size="sm" onClick={() => setEditing('new')}>
         <Plus className="h-4 w-4" /> Nova ficha
       </Button>
       {list.data!.length === 0 && (
         <p className="t-caption text-lavender">Nenhuma ficha nesta coleção — o conteúdo chegará pelo importador editorial.</p>
       )}
+      {list.data!.length > 0 && <p className="t-eyebrow mt-2 text-lavender">Fichas cadastradas</p>}
       <ul className="divide-y divide-line rounded-2xl border border-line bg-plum-deep/40">
         {list.data!.map((r) => (
           <li key={r.id} className="flex items-center gap-4 p-4">
@@ -570,9 +798,9 @@ function SectionsEditor({ table, row, canPublish, onClose }: { table: GenericTab
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
-        <DialogHeader><DialogTitle>{row ? 'Editar ficha' : 'Nova ficha'}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{row?.id ? 'Editar ficha' : 'Nova ficha'}</DialogTitle></DialogHeader>
         <div className="flex items-center gap-3">
-          {row && <Badge variant={STATUS_VARIANT[row.status]} className="self-start">{STATUS_LABEL[row.status]}</Badge>}
+          {row?.id && <Badge variant={STATUS_VARIANT[row.status]} className="self-start">{STATUS_LABEL[row.status]}</Badge>}
           <button type="button" onClick={() => setPreview((v) => !v)} className="t-caption ml-auto text-gold hover:underline">
             {preview ? '← Voltar à edição' : 'Prévia como na leitura'}
           </button>
@@ -686,8 +914,8 @@ function GenericEditor({ table, row, canPublish, onClose }: { table: GenericTabl
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
-        <DialogHeader><DialogTitle>{row ? 'Editar ficha' : 'Nova ficha'}</DialogTitle></DialogHeader>
-        {row && <Badge variant={STATUS_VARIANT[row.status]} className="self-start">{STATUS_LABEL[row.status]}</Badge>}
+        <DialogHeader><DialogTitle>{row?.id ? 'Editar ficha' : 'Nova ficha'}</DialogTitle></DialogHeader>
+        {row?.id && <Badge variant={STATUS_VARIANT[row.status]} className="self-start">{STATUS_LABEL[row.status]}</Badge>}
         <div className="mt-3 flex flex-col gap-4">
           <div className="grid gap-3 sm:grid-cols-3">
             {FIELD_DEFS[table].map((f) => (
