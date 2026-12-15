@@ -125,12 +125,58 @@ function HouseReadingBody({
           {data.sections.map((s) => (
             <section key={s.heading}>
               <h3 className="t-card">{s.heading}</h3>
-              <p>{s.text}</p>
+              <SectionBody text={s.text} />
             </section>
           ))}
-          {data.sections.length === 0 && data.bodyMarkdown && <p className="whitespace-pre-wrap">{data.bodyMarkdown}</p>}
+          {data.sections.length === 0 && data.bodyMarkdown && <SectionBody text={data.bodyMarkdown} />}
         </div>
       )}
     </article>
   );
+}
+
+/* Renderiza o texto de uma seção da ficha: parágrafos, **negrito**, listas "- " e subtítulos ###/#### */
+function renderInline(text: string): React.ReactNode {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**')
+      ? <strong key={i} className="font-medium text-ivory">{part.slice(2, -2)}</strong>
+      : <React.Fragment key={i}>{part}</React.Fragment>
+  );
+}
+
+function SectionBody({ text }: { text: string }) {
+  const nodes: React.ReactNode[] = [];
+  let list: string[] | null = null;
+  let para: string[] = [];
+  const flush = () => {
+    if (list?.length) {
+      const items = list;
+      nodes.push(<ul key={nodes.length} className="list-disc space-y-1 pl-5">{items.map((li, j) => <li key={j}>{renderInline(li)}</li>)}</ul>);
+      list = null;
+    }
+    if (para.length) {
+      const t = para.join(' ');
+      nodes.push(<p key={nodes.length}>{renderInline(t)}</p>);
+      para = [];
+    }
+  };
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (!line) { flush(); continue; }
+    const head = line.match(/^#{2,4}\s+(.+)$/);
+    if (head) {
+      flush();
+      nodes.push(<h4 key={nodes.length} className="t-card mt-2 text-gold">{renderInline(head[1])}</h4>);
+      continue;
+    }
+    if (line.startsWith('- ')) {
+      if (para.length) flush();
+      (list ??= []).push(line.slice(2));
+      continue;
+    }
+    if (list) flush();
+    para.push(line);
+  }
+  flush();
+  return <div className="flex flex-col gap-3">{nodes}</div>;
 }
