@@ -208,6 +208,9 @@ export interface AdminOrder {
   user_id: string;
   display_name: string | null;
   plan_id: string;
+  product_id: string | null;
+  scope: string | null;
+  condition: string | null;
   status: string;
   provider: string;
   amount_cents: number;

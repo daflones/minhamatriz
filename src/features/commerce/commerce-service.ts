@@ -66,6 +66,7 @@ export interface ProductQuote {
   owned_rank?: number;
   needs_scope?: boolean;
   missing?: string[];
+  condition?: 'standard' | 'standalone' | 'special';
 }
 
 const EMPTY_ENTITLEMENTS: Entitlement[] = [];

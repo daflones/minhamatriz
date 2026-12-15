@@ -307,11 +307,14 @@ export function AdminOrdersPage() {
         ))}
         <span className="t-caption ml-auto text-lavender/60">{rows.length} pedido(s) · {formatBRL(revenue)}</span>
       </div>
-      <AdminTable head={['Cliente', 'Plano', 'Valor', 'Status', 'Origem', 'Data']}>
+      <AdminTable head={['Cliente', 'Produto', 'Condição', 'Valor', 'Status', 'Origem', 'Data']}>
         {rows.map((o) => (
           <tr key={o.id}>
             <td className={tdStrong}>{o.display_name ?? o.user_id.slice(0, 8)}</td>
-            <td className={td}>{o.plan_id}</td>
+            <td className={td}>{o.product_id ?? o.plan_id}{o.scope ? <span className="t-caption ml-1 text-lavender/50">·{o.scope.slice(0, 8)}</span> : null}</td>
+            <td className={td}>
+              {o.condition === 'special' ? 'especial' : o.condition === 'standalone' ? 'avulsa' : o.condition ?? '—'}
+            </td>
             <td className={td}>{formatBRL(o.amount_cents)}</td>
             <td className={td}><StatusBadge status={o.status} /></td>
             <td className={td}>{o.provider}</td>
@@ -636,11 +639,33 @@ function ProductEditor({ product, onClose }: { product: CommerceProduct; onClose
   const [grants, setGrants] = React.useState(() => JSON.stringify(product.grants ?? {}, null, 2));
   const [saving, setSaving] = React.useState(false);
 
+  // Compra avulsa (addons): duas condições de preço para o mesmo direito
+  const sa0 = (product.grants as { standalone?: {
+    active?: boolean; price_cents?: number;
+    special?: { requires_any_of?: string[]; price_cents?: number } } } | undefined)?.standalone;
+  const [saActive, setSaActive] = React.useState(sa0?.active === true);
+  const [saPrice, setSaPrice] = React.useState(sa0?.price_cents != null ? (sa0.price_cents / 100).toFixed(2).replace('.', ',') : '');
+  const [saSpecialPrice, setSaSpecialPrice] = React.useState(
+    sa0?.special?.price_cents != null ? (sa0.special.price_cents / 100).toFixed(2).replace('.', ',') : '');
+  const [saRequires, setSaRequires] = React.useState((sa0?.special?.requires_any_of ?? []).join(', '));
+
   const submit = async () => {
     const cents = Math.round(Number(price.replace(/\./g, '').replace(',', '.')) * 100);
     if (!Number.isFinite(cents) || cents < 0) { toast.error('Preço inválido.'); return; }
-    let g: unknown;
+    let g: Record<string, unknown>;
     try { g = JSON.parse(grants); } catch { toast.error('JSON de grants inválido.'); return; }
+    if (product.kind === 'addon') {
+      const saCents = saPrice.trim() ? Math.round(Number(saPrice.replace(/\./g, '').replace(',', '.')) * 100) : null;
+      const spCents = saSpecialPrice.trim() ? Math.round(Number(saSpecialPrice.replace(/\./g, '').replace(',', '.')) * 100) : null;
+      if (saCents === null || !Number.isFinite(saCents) || saCents < 0) { toast.error('Preço avulso inválido.'); return; }
+      const reqs = saRequires.split(',').map((s) => s.trim()).filter(Boolean);
+      g.standalone = {
+        active: saActive,
+        price_cents: saCents,
+        ...(reqs.length && spCents !== null && Number.isFinite(spCents) && spCents >= 0
+          ? { special: { requires_any_of: reqs, price_cents: spCents } } : {}),
+      };
+    }
     setSaving(true);
     const { error } = await supabase!.rpc('admin_update_product', {
       p_product_id: product.id, p_name: name.trim(), p_price_cents: cents,
@@ -680,6 +705,40 @@ function ProductEditor({ product, onClose }: { product: CommerceProduct; onClose
             <textarea value={copy} onChange={(e) => setCopy(e.target.value)} rows={3}
               className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory" />
           </label>
+          {product.kind === 'addon' && (
+            <div className="flex flex-col gap-3 rounded-xl border border-gold/25 bg-gold/5 p-4">
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={saActive} onChange={(e) => setSaActive(e.target.checked)} />
+                <span className="t-ui text-ivory">Compra avulsa ativa</span>
+              </label>
+              <p className="t-caption text-lavender/70">
+                Quando ativa, ignora os requisitos de leitura individual. Se desativada,
+                volta a valer o campo <code>requires</code> do JSON abaixo.
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="flex flex-col gap-1.5">
+                  <span className="t-caption text-lavender">Preço avulso (R$)</span>
+                  <input value={saPrice} onChange={(e) => setSaPrice(e.target.value)} inputMode="decimal"
+                    className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory" />
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className="t-caption text-lavender">Preço especial (R$) — opcional</span>
+                  <input value={saSpecialPrice} onChange={(e) => setSaSpecialPrice(e.target.value)} inputMode="decimal"
+                    className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory" />
+                </label>
+              </div>
+              <label className="flex flex-col gap-1.5">
+                <span className="t-caption text-lavender">Elegibilidade do especial (entitlements, vírgula)</span>
+                <input value={saRequires} onChange={(e) => setSaRequires(e.target.value)}
+                  placeholder="matrix.full, essence.report, journey.report"
+                  className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 font-mono text-xs text-ivory" />
+              </label>
+              <p className="t-caption text-lavender/70">
+                Prévia: sem leitura individual paga {saPrice || '—'} · com leitura elegível paga {saSpecialPrice || '—'}.
+                O servidor resolve a condição a cada checkout.
+              </p>
+            </div>
+          )}
           <label className="flex flex-col gap-1.5">
             <span className="t-caption text-lavender">Grants (JSON) — entitlements, créditos, benefícios, requisitos</span>
             <textarea value={grants} onChange={(e) => setGrants(e.target.value)} rows={8}

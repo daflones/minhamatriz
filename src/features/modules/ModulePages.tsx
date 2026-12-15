@@ -459,13 +459,53 @@ export function PlanosPage() {
 
       {universo && <UniversoCard product={universo} />}
 
+      <SoulConnectionCard products={products} />
+
       {user && <CreditPacks />}
 
       <p className="t-caption mx-auto max-w-2xl text-center text-lavender/70">
-        Produtos relacionais (Conexão de Almas, Nossa Conexão…) aparecem dentro de
+        Produtos relacionais (Nossa Conexão, Nossa Essência…) aparecem dentro de
         Conexões. Mesas da Vida avulsas aparecem na Roda da Vida. Memórias da Alma
         avulsas aparecem na página de Memórias.
       </p>
+    </div>
+  );
+}
+
+/**
+ * Card da compra avulsa da Conexão de Almas — porta de entrada independente,
+ * sem exigência de leitura individual. O preço exibido vem do quote do
+ * servidor (condição especial para quem já tem leitura individual).
+ */
+function SoulConnectionCard({ products }: { products: CommerceProduct[] | undefined }) {
+  const { user } = useAuth();
+  const product = (products ?? []).find((p) => p.id === 'conexao_almas');
+  const standalone = product?.grants?.standalone as
+    { active?: boolean; price_cents?: number; special?: { price_cents?: number } } | undefined;
+  const { data: quote } = useProductQuote(user && standalone?.active ? 'conexao_almas' : null, null);
+  if (!product || !standalone?.active) return null;
+  const price = quote?.price_cents ?? standalone.price_cents ?? product.price_cents;
+  const special = quote?.condition === 'special';
+  return (
+    <div className="mm-galaxy-panel flex flex-col items-center gap-3 rounded-2xl border border-gold/25 p-7 text-center">
+      <p className="t-eyebrow text-gold">Conexão de Almas</p>
+      <p className="t-body mx-auto max-w-xl text-lavender">
+        Compreenda os aprendizados, desafios e potenciais que emergem do encontro
+        entre duas almas. Uma leitura dedicada a um vínculo específico —
+        aquisição avulsa, sem exigir outra leitura.
+      </p>
+      <p className="t-ui text-ivory">
+        {formatBRL(price)}
+        {special && <span className="t-caption ml-2 text-gold">valor especial — você já tem sua leitura individual</span>}
+        {!special && standalone.special?.price_cents != null && (
+          <span className="t-caption ml-2 text-lavender/70">
+            {formatBRL(standalone.special.price_cents)} para quem já tem leitura individual
+          </span>
+        )}
+      </p>
+      <Button asChild>
+        <Link to={user ? '/app/conexoes' : '/entrar'}>Descobrir nossa conexão</Link>
+      </Button>
     </div>
   );
 }
@@ -539,6 +579,8 @@ export function PublicPlansPage() {
           </div>
         ))}
       </div>
+
+      <SoulConnectionCard products={products} />
 
       <div className="mm-editorial-panel rounded-2xl border p-6 text-center">
         <p className="t-ui text-ivory">Já tem um nível?</p>

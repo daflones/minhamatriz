@@ -314,7 +314,8 @@ export function ConexaoDetailPage() {
 
 /**
  * Portão da Conexão de Almas: usuário com benefício disponível resgata;
- * sem benefício compra avulso (R$ 9,90) — exige Minha Matriz Completa.
+ * sem benefício compra avulso — quem já tem leitura individual recebe a
+ * condição especial resolvida no servidor (quote.condition = 'special').
  */
 function SoulConnectionGate({ connectionId, children }: { connectionId: string; children: React.ReactNode }) {
   const { user } = useAuth();
@@ -346,7 +347,7 @@ function SoulConnectionGate({ connectionId, children }: { connectionId: string; 
       <h3 className="t-card mt-3 text-ivory">Conexão de Almas</h3>
       <p className="t-body mx-auto mt-2 max-w-md text-lavender">
         A leitura da essência deste vínculo — nove pontos, bagagem compartilhada e
-        matriz conjunta. Disponível para quem possui a Minha Matriz Completa.
+        matriz conjunta. Aquisição avulsa, válida só para esta conexão.
       </p>
       {!user ? (
         <Button className="mt-5" asChild><Link to="/entrar">Entrar para continuar</Link></Button>
@@ -358,17 +359,22 @@ function SoulConnectionGate({ connectionId, children }: { connectionId: string; 
             </Button>
           )}
           {quote?.eligible ? (
-            <Button
-              variant={available ? 'outline' : 'default'}
-              disabled={purchase.isPending}
-              onClick={() => {
-                setError(null);
-                purchase.mutate({ productId: 'conexao_almas', scope: connectionId },
-                  { onError: (e) => setError(e.message) });
-              }}
-            >
-              {purchase.isPending ? 'Processando…' : `Adquirir por ${formatBRL(quote.final_cents ?? 990)}`}
-            </Button>
+            <>
+              {quote.condition === 'special' && (
+                <p className="t-caption text-gold">Valor especial — você já tem sua leitura individual.</p>
+              )}
+              <Button
+                variant={available ? 'outline' : 'default'}
+                disabled={purchase.isPending}
+                onClick={() => {
+                  setError(null);
+                  purchase.mutate({ productId: 'conexao_almas', scope: connectionId },
+                    { onError: (e) => setError(e.message) });
+                }}
+              >
+                {purchase.isPending ? 'Processando…' : `Adquirir por ${formatBRL(quote.final_cents ?? 0)}`}
+              </Button>
+            </>
           ) : quote ? (
             <p className="t-caption text-lavender">
               {quote.reason}{' '}
