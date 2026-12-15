@@ -136,20 +136,48 @@ function HouseReadingBody({
   );
 }
 
-/* Renderiza o texto de uma seção da ficha: parágrafos, **negrito**, listas "- " e subtítulos ###/#### */
+/* Renderiza o texto de uma seção da ficha: parágrafos, **negrito**, *itálico*,
+   listas "- "/"* ", subtítulos ###/#### e tabelas markdown "| a | b |" */
 function renderInline(text: string): React.ReactNode {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith('**') && part.endsWith('**')
-      ? <strong key={i} className="font-medium text-ivory">{part.slice(2, -2)}</strong>
-      : <React.Fragment key={i}>{part}</React.Fragment>
-  );
+  return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={i} className="font-medium text-ivory">{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return <em key={i}>{part.slice(1, -1)}</em>;
+    }
+    return <React.Fragment key={i}>{part}</React.Fragment>;
+  });
+}
+
+function splitRow(line: string): string[] {
+  return line.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
 }
 
 function SectionBody({ text }: { text: string }) {
   const nodes: React.ReactNode[] = [];
   let list: string[] | null = null;
   let para: string[] = [];
+  let table: string[][] | null = null;
   const flush = () => {
+    if (table) {
+      const [head, ...bodyRows] = table;
+      nodes.push(
+        <div key={nodes.length} className="overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr>{head.map((c, j) => <th key={j} className="t-caption border-b border-line pb-2 pr-4 text-gold">{renderInline(c)}</th>)}</tr>
+            </thead>
+            <tbody>
+              {bodyRows.map((r, j) => (
+                <tr key={j}>{r.map((c, k) => <td key={k} className="border-b border-line/50 py-2 pr-4 align-top">{renderInline(c)}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+      table = null;
+    }
     if (list?.length) {
       const items = list;
       nodes.push(<ul key={nodes.length} className="list-disc space-y-1 pl-5">{items.map((li, j) => <li key={j}>{renderInline(li)}</li>)}</ul>);
@@ -170,7 +198,14 @@ function SectionBody({ text }: { text: string }) {
       nodes.push(<h4 key={nodes.length} className="t-card mt-2 text-gold">{renderInline(head[1])}</h4>);
       continue;
     }
-    if (line.startsWith('- ')) {
+    if (line.startsWith('|')) {
+      if (para.length || list) flush();
+      // linha separadora |---|---| não entra como dado
+      if (!/^\|[\s:|-]+\|$/.test(line)) (table ??= []).push(splitRow(line));
+      continue;
+    }
+    if (table) flush();
+    if (line.startsWith('- ') || line.startsWith('* ')) {
       if (para.length) flush();
       (list ??= []).push(line.slice(2));
       continue;
