@@ -157,9 +157,15 @@ function splitRow(line: string): string[] {
 function SectionBody({ text }: { text: string }) {
   const nodes: React.ReactNode[] = [];
   let list: string[] | null = null;
+  let olist: string[] | null = null;
   let para: string[] = [];
   let table: string[][] | null = null;
   const flush = () => {
+    if (olist?.length) {
+      const items = olist;
+      nodes.push(<ol key={nodes.length} className="list-decimal space-y-1 pl-5">{items.map((li, j) => <li key={j}>{renderInline(li)}</li>)}</ol>);
+      olist = null;
+    }
     if (table) {
       const [head, ...bodyRows] = table;
       nodes.push(
@@ -199,7 +205,7 @@ function SectionBody({ text }: { text: string }) {
       continue;
     }
     if (line.startsWith('|')) {
-      if (para.length || list) flush();
+      if (para.length || list || olist) flush();
       // linha separadora |---|---| não entra como dado
       if (!/^\|[\s:|-]+\|$/.test(line)) (table ??= []).push(splitRow(line));
       continue;
@@ -210,7 +216,13 @@ function SectionBody({ text }: { text: string }) {
       (list ??= []).push(line.slice(2));
       continue;
     }
-    if (list) flush();
+    const num = line.match(/^\d+\.\s+(.+)$/);
+    if (num) {
+      if (para.length) flush();
+      (olist ??= []).push(num[1]);
+      continue;
+    }
+    if (list || olist) flush();
     para.push(line);
   }
   flush();
