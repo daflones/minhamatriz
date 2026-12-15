@@ -720,7 +720,14 @@ function GenericPanel({ table, canPublish, subtitle }: { table: GenericTable; ca
       {list.data!.length === 0 && (
         <p className="t-caption text-lavender">Nenhuma ficha nesta coleção — o conteúdo chegará pelo importador editorial.</p>
       )}
-      {list.data!.length > 0 && <p className="t-eyebrow mt-2 text-lavender">Fichas cadastradas</p>}
+      {list.data!.length > 0 && (
+        <p className="t-eyebrow mt-2 text-lavender">
+          Fichas cadastradas
+          <span className="ml-3 text-gold">
+            versão correta: {list.data!.filter((r) => !!r.canon_version).length}/{list.data!.length}
+          </span>
+        </p>
+      )}
       <ul className="divide-y divide-line rounded-2xl border border-line bg-plum-deep/40">
         {list.data!.map((r) => (
           <li key={r.id} className="flex items-center gap-4 p-4">
@@ -728,6 +735,9 @@ function GenericPanel({ table, canPublish, subtitle }: { table: GenericTable; ca
               <p className="t-ui text-ivory">{r.title || 'Sem título'}</p>
               <p className="t-caption text-lavender">{subtitle(r)}</p>
             </div>
+            {typeof r.canon_version === 'string' && r.canon_version
+              ? <Badge variant="gold">{r.canon_version}</Badge>
+              : <Badge variant="muted">legado</Badge>}
             <Badge variant={STATUS_VARIANT[r.status]}>{STATUS_LABEL[r.status]}</Badge>
             <Button size="sm" variant="ghost" onClick={() => setEditing(r)}>Editar</Button>
             {r.status === 'draft' && (
