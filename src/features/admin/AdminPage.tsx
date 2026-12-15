@@ -48,7 +48,7 @@ export function AdminPage() {
           <h1 className="t-h1 mt-2 text-ivory">Biblioteca editorial</h1>
         </div>
         <div className="flex gap-2" role="tablist" aria-label="Seções do CMS">
-          {([['coverage', 'Fichas casa × energia'], ['karmic', 'Programas kármicos'], ['arcana', 'Energias'], ['profiles', 'Perfis das energias'], ['purposes', 'Propósitos'], ['chakras', 'Chakras'], ['manifestations', 'Manifestações'], ['cycles', 'Ciclos'], ['practices', 'Práticas']] as const).map(([k, l]) => (
+          {([['coverage', 'Fichas casa × energia'], ['karmic', 'Programas kármicos'], ['arcana', 'Energias'], ['profiles', 'Perfis das energias'], ['purposes', 'Propósitos'], ['chakras', 'Chakras'], ['manifestations', 'Manifestações'], ['cycles', 'Ciclos'], ['cycle-energies', 'Ciclos × energia'], ['mesas', 'Mesas da Roda'], ['nucleos', 'Núcleos rel.'], ['practices', 'Práticas']] as const).map(([k, l]) => (
             <button
               key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
               className={`rounded-full border px-4 py-1.5 text-[0.78rem] transition-colors ${tab === k ? 'border-gold bg-gold/15 text-gold' : 'border-line text-lavender hover:border-line-strong'}`}
@@ -64,6 +64,9 @@ export function AdminPage() {
       {tab === 'chakras' && <GenericPanel table="chakra_interpretations" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `${r.chakra} · ${r.dimension} · ${arcanaRoman(r.arcana_id as number)}`} />}
       {tab === 'manifestations' && <GenericPanel table="energy_manifestations" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `energia ${r.energy_id} · ${String(r.manifestation).replace(/_/g, ' ')}`} />}
       {tab === 'cycles' && <GenericPanel table="cycle_interpretations" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `cap. ${r.chapter_index} · pos. ${r.card_index} · ${arcanaRoman(r.arcana_id as number)}`} />}
+      {tab === 'cycle-energies' && <GenericPanel table="cycle_energies" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `energia ${arcanaRoman(r.energy_id as number)}`} />}
+      {tab === 'mesas' && <GenericPanel table="mesa_protocols" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `mesa ${r.chapter_index}`} />}
+      {tab === 'nucleos' && <GenericPanel table="relationship_cores" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `${r.position} · ${arcanaRoman(r.arcana_id as number)}`} />}
       {tab === 'practices' && <GenericPanel table="practices" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `${r.kind}${r.arcana_id ? ` · ${arcanaRoman(r.arcana_id as number)}` : ''}`} />}
     </div>
   );
@@ -688,6 +691,16 @@ const FIELD_DEFS: Record<GenericTable, { key: string; label: string; kind: 'numb
     { key: 'caption', label: 'Legenda', kind: 'text' },
     { key: 'image_path', label: 'Caminho da imagem', kind: 'text' },
   ],
+  cycle_energies: [
+    { key: 'energy_id', label: 'Energia (1–22)', kind: 'number', required: true },
+  ],
+  mesa_protocols: [
+    { key: 'chapter_index', label: 'Mesa (1–16)', kind: 'number', required: true },
+  ],
+  relationship_cores: [
+    { key: 'position', label: 'Posição conjunta', kind: 'text', required: true },
+    { key: 'arcana_id', label: 'Energia (1–22)', kind: 'number', required: true },
+  ],
 };
 
 function GenericPanel({ table, canPublish, subtitle }: { table: GenericTable; canPublish: boolean; subtitle: (r: GenericRow) => string }) {
@@ -769,7 +782,7 @@ function GenericPanel({ table, canPublish, subtitle }: { table: GenericTable; ca
   );
 }
 
-const SECTIONS_BODY_TABLES: GenericTable[] = ['arcana_profiles', 'purpose_interpretations', 'chakra_interpretations'];
+const SECTIONS_BODY_TABLES: GenericTable[] = ['arcana_profiles', 'purpose_interpretations', 'chakra_interpretations', 'cycle_energies', 'mesa_protocols', 'relationship_cores'];
 
 function SectionsEditor({ table, row, canPublish, onClose }: { table: GenericTable; row: GenericRow | null; canPublish: boolean; onClose: () => void }) {
   const save = useSaveRow(table);

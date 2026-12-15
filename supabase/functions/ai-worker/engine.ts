@@ -233,19 +233,31 @@ export function createReadingEngine(d: EngineDeps) {
           prev ? `Mesa anterior (${prev.ageStart}–${prev.ageEnd} anos): energias ${(prev.values ?? []).join(', ')}` : '',
           next ? `Próxima mesa (${next.ageStart}–${next.ageEnd} anos): energias ${(next.values ?? []).join(', ')}` : '',
         ].filter(Boolean).join('\n');
-        // Fichas de ciclo por posição na mesa × energia
-        const cyc = await rest(`/cycle_interpretations?status=eq.published&locale=eq.pt-BR&chapter_index=eq.${cur.chapterIndex}&select=card_index,arcana_id,title,body&limit=10`);
-        const cycSet = new Set((cyc ?? []).map((c: { card_index: number; arcana_id: number }) => c.card_index));
+        // Fontes da mesa: protocolo editorial da mesa + interpretação temporal por energia
+        const [mesaProto, cycE] = await Promise.all([
+          rest(`/mesa_protocols?status=eq.published&locale=eq.pt-BR&chapter_index=eq.${cur.chapterIndex}&select=title,body&limit=1`),
+          rest(`/cycle_energies?status=eq.published&locale=eq.pt-BR&select=energy_id,title,body&limit=30`),
+        ]);
+        const cycMap = new Map((cycE ?? []).map((c: { energy_id: number }) => [c.energy_id, c]));
+        coverage.cycle.total++;
+        if (mesaProto?.length) coverage.cycle.found++;
+        else coverage.cycle.missing.push(`mesa-protocolo|${cur.chapterIndex}`);
         (cur.values ?? []).forEach((v: number, i: number) => {
           coverage.cycle.total++;
-          if (cycSet.has(i + 1)) coverage.cycle.found++;
-          else coverage.cycle.missing.push(`mesa${cur.chapterIndex}|pos${i + 1}|${v}`);
+          if (cycMap.has(v)) coverage.cycle.found++;
+          else coverage.cycle.missing.push(`ciclo-energia|pos${i + 1}|${v}`);
         });
-        if (cyc?.length) {
-          extras.cycle += '\n\nFichas do ciclo (posição na mesa — energia — interpretação):\n' + (cyc ?? [])
-            .sort((a: { card_index: number }, b: { card_index: number }) => a.card_index - b.card_index)
-            .map((c: { card_index: number; arcana_id: number; title: string; body?: { sections?: { text: string }[] } }) =>
-              `posição ${c.card_index} · energia ${c.arcana_id} — ${c.title}: ${(c.body?.sections ?? []).map((s) => s.text).join(' ').slice(0, 500)}`).join('\n');
+        if (mesaProto?.length) {
+          const mb = mesaProto[0].body ?? {};
+          extras.cycle += `\n\nProtocolo editorial da mesa ${cur.chapterIndex} — ${mesaProto[0].title}:\n` +
+            (mb.common_protocol_markdown ? `${mb.common_protocol_markdown.slice(0, 400)}\n` : '') +
+            (mb.sections ?? []).map((s: { heading: string; text: string }) => `${s.heading}: ${s.text}`).join('\n').slice(0, 1200);
+        }
+        const cycFichas = (cur.values ?? []).map((v: number, i: number) => cycMap.get(v) && { pos: i + 1, ...cycMap.get(v) }).filter(Boolean);
+        if (cycFichas.length) {
+          extras.cycle += '\n\nFichas de ciclo por energia (posição na mesa — energia — interpretação):\n' + cycFichas
+            .map((c: { pos: number; energy_id: number; title: string; body?: { sections?: { text: string }[]; body_markdown?: string } }) =>
+              `posição ${c.pos} · energia ${c.energy_id} — ${c.title}: ${(c.body?.sections ?? []).map((s) => s.text).join(' ').slice(0, 500)}`).join('\n');
         }
       }
     }
