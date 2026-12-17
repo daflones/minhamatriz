@@ -284,8 +284,9 @@ export function AppLayout() {
                 <UserMenu />
               </SheetContent>
             </Sheet>
-            <NavLink to="/app" className="lg:hidden" aria-label="Minha Matriz">
-              <LogoSymbol className="h-8 w-8 text-gold" />
+            <NavLink to="/app" className="flex items-center gap-2.5 lg:hidden" aria-label="Minha Matriz">
+              <LogoSymbol className="h-9 w-9 text-gold" />
+              <LogoWordmark className="h-[1.05rem] text-ivory" />
             </NavLink>
           </div>
           <div className="flex items-center gap-1">
