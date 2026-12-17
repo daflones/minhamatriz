@@ -724,5 +724,3 @@ img, svg, video {
 .mm-soul-price { background:linear-gradient(150deg, rgba(201,162,39,.09), rgba(73,53,79,.35)); }
 
 @media(prefers-reduced-motion:reduce){ .mm-stagger-word{opacity:1;transform:none;} .mm-magnetic{transition:none;} .mm-border-flow::after{animation:none;} }
-
- }
