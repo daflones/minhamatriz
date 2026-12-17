@@ -170,6 +170,11 @@ export const MatrixDiagram = memo(function MatrixDiagram({
           <path d={octagonD} fill="none" stroke="#A593B5" strokeOpacity="0.35" strokeWidth="1" />
           {Array.from({ length: 8 }, (_, i) => i).flatMap((seg) => {
             const marks = [];
+            const aP = wheelPoint(seg);
+            const bP = wheelPoint(seg + 1);
+            const tLen = Math.hypot(bP.x - aP.x, bP.y - aP.y) || 1;
+            const tux = (bP.x - aP.x) / tLen;
+            const tuy = (bP.y - aP.y) / tLen;
             for (let j = 0; j < 9; j++) {
               const p = edgePoint(seg, j / 8);
               const isAnchor = j === 0;
@@ -220,10 +225,10 @@ export const MatrixDiagram = memo(function MatrixDiagram({
                       >
                         {iv.arcanaId}
                       </text>
-                      {/* intervalo de anos — dentro da aresta, colado no ponto */}
+                      {/* intervalo de anos — dentro da aresta, deslocado ao longo dela para longe das âncoras */}
                       <text
-                        x={radialOffset(p, -9.5).x}
-                        y={radialOffset(p, -9.5).y}
+                        x={radialOffset(p, -10).x + tux * (j < 4 ? 6 : j > 4 ? -6 : 0)}
+                        y={radialOffset(p, -10).y + tuy * (j < 4 ? 6 : j > 4 ? -6 : 0)}
                         textAnchor="middle"
                         dominantBaseline="middle"
                         fontSize={6.5}
