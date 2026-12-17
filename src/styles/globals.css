@@ -469,8 +469,8 @@ img, svg, video {
 .mm-library-item a { display:flex; justify-content:space-between; align-items:center; gap:.5rem; flex:1; min-width:0; padding:.65rem .5rem; color:#f2ebdd; }
 .mm-library-item a:hover { color:#bca174; }
 .mm-arcano-detail-grid { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); align-items:start; gap:clamp(1.5rem,4vw,3rem); }
-.mm-arcano-display { display:flex; justify-content:center; min-width:0; padding:1.5rem; border:1px solid #a593b52b; border-radius:1.25rem; background:radial-gradient(ellipse,#49354f80,transparent 70%); }
-.mm-arcano-art-button { width:min(100%,16rem); color:#bca174; transition:transform .3s; }
+.mm-arcano-display { display:flex; justify-content:center; min-width:0; }
+.mm-arcano-art-button { width:min(100%,21rem); color:#bca174; transition:transform .3s; }
 .mm-arcano-art-button:hover { transform:translateY(-3px); }
 .mm-arcano-art-button > span { display:flex; align-items:center; justify-content:center; gap:.5rem; margin-top:1rem; font-size:.8rem; }
 .mm-arcano-enlarged { width:min(100%,32rem,calc(78dvh * 2 / 3)); margin:1.25rem auto .25rem; }
