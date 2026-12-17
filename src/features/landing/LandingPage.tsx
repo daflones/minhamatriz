@@ -80,6 +80,33 @@ function ArcanaCarousel() {
     return () => el.removeEventListener('wheel', onWheel);
   }, []);
 
+  useEffect(() => {
+    const el = stripRef.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    let hovering = false;
+    let dragging = false;
+    const tick = () => {
+      if (!dragging) el.scrollLeft += 0.4;
+      if (hovering) raf = requestAnimationFrame(tick);
+    };
+    const enter = () => { hovering = true; raf = requestAnimationFrame(tick); };
+    const leave = () => { hovering = false; dragging = false; cancelAnimationFrame(raf); };
+    const down = () => { dragging = true; };
+    const up = () => { dragging = false; };
+    el.addEventListener('pointerenter', enter);
+    el.addEventListener('pointerleave', leave);
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointerup', up);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener('pointerenter', enter);
+      el.removeEventListener('pointerleave', leave);
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointerup', up);
+    };
+  }, []);
+
   const arts = (n: number) => {
     const list = (rows ?? []).filter((r) => r.energy_id === n && r.image_path);
     return {
@@ -114,8 +141,8 @@ function ArcanaCarousel() {
           <div key={n} role="listitem" className="mm-landing-card mm-arcana-slide">
             {femUrl && masUrl ? (
               <div className="mm-arcana-flip" style={{ animationDelay: `${i * 0.45}s` }}>
-                <img className="mm-arcana-art" src={femUrl} alt={`${name} — manifestação feminina`} loading="lazy" draggable={false} />
-                <img className="mm-arcana-art" src={masUrl} alt={`${name} — manifestação masculina`} loading="lazy" draggable={false} />
+                <img className="mm-arcana-art" src={n % 2 ? femUrl : masUrl} alt={`${name} — manifestação ${n % 2 ? 'feminina' : 'masculina'}`} loading="lazy" draggable={false} />
+                <img className="mm-arcana-art" src={n % 2 ? masUrl : femUrl} alt={`${name} — manifestação ${n % 2 ? 'masculina' : 'feminina'}`} loading="lazy" draggable={false} />
               </div>
             ) : single ? (
               <img className="mm-arcana-art" src={single} alt={name} loading="lazy" draggable={false} />
