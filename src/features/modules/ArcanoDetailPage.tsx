@@ -11,7 +11,7 @@ import { useArcanaProfile, useArcanaRepresentation, usePublishedPractices, useEn
 import { Button } from '@/components/ui/button';
 import { ContentPending, EmptyState } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 const REPRESENTATIONS: { key: 'mitologia' | 'cosmovisao' | 'natureza'; label: string }[] = [
   { key: 'mitologia', label: 'Mitologia' },
@@ -83,12 +83,16 @@ export function ArcanoDetailPage() {
                 <span><Maximize2 className="h-4 w-4" /> Ampliar arte</span>
               </button>
             </DialogTrigger>
-            <DialogContent className="w-[min(94vw,54rem)]">
+            <DialogContent className="w-[min(94vw,54rem)] border-transparent bg-transparent p-0 shadow-none">
               <DialogHeader>
-                <DialogTitle>{arcana.name}</DialogTitle>
-                <DialogDescription>Manifestações feminina e masculina da energia.</DialogDescription>
+                <DialogTitle className="sr-only">{arcana.name}</DialogTitle>
+                <DialogDescription className="sr-only">Manifestações feminina e masculina da energia.</DialogDescription>
               </DialogHeader>
-              <div className="mm-arcano-enlarged"><ArcanaFlipArt arcanaId={arcana.id} arcanaName={arcana.name} /></div>
+              <DialogClose asChild>
+                <button type="button" className="mm-arcano-enlarged block" aria-label="Fechar ampliação">
+                  <ArcanaFlipArt arcanaId={arcana.id} arcanaName={arcana.name} />
+                </button>
+              </DialogClose>
             </DialogContent>
           </Dialog>
         </div>
