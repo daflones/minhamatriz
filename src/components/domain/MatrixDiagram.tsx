@@ -176,8 +176,8 @@ export const MatrixDiagram = memo(function MatrixDiagram({
             const tux = (bP.x - aP.x) / tLen;
             const tuy = (bP.y - aP.y) / tLen;
             for (let j = 0; j < 9; j++) {
-              // Marcos uniformes recuados das âncoras (15%–85% da aresta), como a referência
-              const tMid = j === 0 ? 0 : j === 8 ? 1 : 0.15 + (j - 1) * (0.7 / 6);
+              // Marcos uniformes bem recuados das âncoras (20%–80% da aresta), como a referência
+              const tMid = j === 0 ? 0 : j === 8 ? 1 : 0.2 + (j - 1) * 0.1;
               const p = edgePoint(seg, tMid);
               const isAnchor = j === 0;
               const isMarco = j === 4;
@@ -212,9 +212,9 @@ export const MatrixDiagram = memo(function MatrixDiagram({
               marks.push(
                 <g key={`${seg}-${j}`}>
                   {isMarco ? (
-                    <circle cx={p.x} cy={p.y} r="7" fill="#191521" stroke="#BCA174" strokeWidth="1.6" />
+                    <circle cx={p.x} cy={p.y} r="5.2" fill="#191521" stroke="#BCA174" strokeWidth="1.4" />
                   ) : (
-                    <circle cx={p.x} cy={p.y} r="3.4" fill="#A593B5" />
+                    <circle cx={p.x} cy={p.y} r="2.6" fill="#A593B5" />
                   )}
                   {iv && (
                     <>
