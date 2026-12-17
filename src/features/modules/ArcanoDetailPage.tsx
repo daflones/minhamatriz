@@ -106,26 +106,29 @@ export function ArcanoDetailPage() {
             </p>
           )}
           <div className="mt-5"><ArcanoLibraryActions number={arcana.id} /></div>
+
+          <div className="mt-7">
+            <p className="t-eyebrow text-lavender">Simbolismo arquetípico</p>
+            <div className="mt-3 grid grid-cols-3 gap-2" role="tablist" aria-label="Lentes de contemplação">
+              {[...PROFILE_TABS, ...REPRESENTATIONS].map((r) => (
+                <button
+                  key={r.key}
+                  role="tab"
+                  aria-selected={rep === r.key}
+                  onClick={() => setRep(r.key)}
+                  className={`rounded-full border px-3 py-1.5 text-[0.72rem] leading-tight transition-colors ${
+                    rep === r.key ? 'border-gold bg-gold/15 text-gold' : 'border-line text-lavender hover:border-line-strong'
+                  }`}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
       <section className="flex flex-col gap-4">
-        <p className="t-eyebrow text-center text-lavender">Simbolismo arquetípico</p>
-        <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Lentes de contemplação">
-          {[...PROFILE_TABS, ...REPRESENTATIONS].map((r) => (
-            <button
-              key={r.key}
-              role="tab"
-              aria-selected={rep === r.key}
-              onClick={() => setRep(r.key)}
-              className={`rounded-full border px-4 py-1.5 text-[0.78rem] transition-colors ${
-                rep === r.key ? 'border-gold bg-gold/15 text-gold' : 'border-line text-lavender hover:border-line-strong'
-              }`}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
         {PROFILE_TABS.some((t) => t.key === rep) ? (
           <ArcanaProfilePanel
             title={rep === 'fundamentos' ? profile.data?.title : undefined}
