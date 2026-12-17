@@ -808,7 +808,7 @@ img, svg, video {
 .mm-arcana-carousel { scrollbar-width:none; }
 .mm-arcana-carousel::-webkit-scrollbar { display:none; }
 .mm-arcana-flip { position:relative; width:100%; aspect-ratio:2/3; transform-style:preserve-3d;
-  animation:mm-arcana-flip 10s cubic-bezier(.4,0,.2,1) infinite; }
+  animation:mm-arcana-flip 6.5s cubic-bezier(.4,0,.2,1) infinite; }
 .mm-arcana-flip .mm-arcana-art { position:absolute; inset:0; height:100%; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
 .mm-arcana-flip .mm-arcana-art:last-child { transform:rotateY(180deg); }
 @keyframes mm-arcana-flip {
