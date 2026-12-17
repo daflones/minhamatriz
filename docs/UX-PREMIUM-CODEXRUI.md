@@ -46,7 +46,10 @@
 - **Lote 2 (app)**: nav flutuante/dock mobile, glass panels, tilt cards — _status: ✅ topbar pública afina no scroll (`.mm-topbar-slim`), dock mobile com indicador-lamparina deslizante (`.mm-dock-indicator/.mm-dock-dot`, layoutId `mm-dock-glow`), `TiltCard` nos cards de jornada, utilitário `.mm-glass-panel` no plano destaque_
 - **Lote 3 (polish)**: loading screen, SVG draw-in, search bar animada — _status: ✅ `LogoSymbol draw` prop (`.mm-logo-draw`, stroke-dash tracejado + estrela pop), CentelhaLoading com anel cônico + mensagem shimmer, `.mm-module-search-input` foco luminoso + resultados em cascata_
 - **Lote 4**: botão magnético, stagger de títulos, contadores, carrossel 22, borda animada, card avulso — _status: ✅ `Magnetic`, `StaggerWords` (h1 hero), `Counter` (32/22/16), `.mm-arcana-carousel` (snap + máscara), `.mm-border-flow` (conic gradient via @property), `.mm-soul-price` (Conexão de Almas R$ 9,90/vínculo na seção #conexoes); dock app com ícones místicos (Sun/símbolo/Orbit/Eye/Moon); sheet mobile com scroll + UserMenu_
-- **Mobile-first**: menu hambúrguer público (sheet direito com âncoras), `overflow-x:clip` no body, título hero fluido <420px
+- **Mobile-first**: menu hambúrguer público (sheet direito com âncoras), `overflow-x:clip` no body, título hero fluido <420px; menu do app = **bottom sheet com grade 4col** (`.mm-nav-tile`, `.mm-nav-tile-active`)
+- **Efeitos de navegação**: `sparkBurst`/`sparkTravel`/`sparkCelebration` em `effects.tsx` — centelhas viajam do item ativo ao novo (sidebar+dock, evento `mm:spark-travel`), burst no clique (`mm:spark-burst`), confete em conquistas (matriz calculada, leitura publicada)
+- **Lote 5**: transição de página com blur+dissolve no AppLayout, aurora de fundo (`.mm-aurora` em essencia/jornada/memorias/templo), capítulos `.mm-chapter-tile` hover dourado, `.mm-skeleton` shimmer dourado, `StaggerWords` em todos os h2 da landing — _dock scroll-aware descartado pelo usuário_
+- **Cursor customizado**: implementado e **revertido a pedido do usuário** — não recriar
 
 ## Notas técnicas
 
