@@ -803,3 +803,17 @@ img, svg, video {
 .mm-arcana-slide-name { font-family:var(--font-ui); font-size:.68rem; letter-spacing:.04em; color:#f2ebdd; }
 .mm-arcana-slide-manif { font-family:var(--font-ui); font-size:.55rem; letter-spacing:.14em; text-transform:uppercase; color:var(--color-lavender); opacity:.8; }
 .mm-arcana-carousel { cursor:grab; }
+
+/* Arcana carousel: flip feminina/masculina + scrollbar oculta */
+.mm-arcana-carousel { scrollbar-width:none; }
+.mm-arcana-carousel::-webkit-scrollbar { display:none; }
+.mm-arcana-flip { position:relative; width:100%; aspect-ratio:2/3; transform-style:preserve-3d;
+  animation:mm-arcana-flip 10s cubic-bezier(.4,0,.2,1) infinite; }
+.mm-arcana-flip .mm-arcana-art { position:absolute; inset:0; height:100%; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.mm-arcana-flip .mm-arcana-art:last-child { transform:rotateY(180deg); }
+@keyframes mm-arcana-flip {
+  0%, 38% { transform:rotateY(0deg); }
+  50%, 88% { transform:rotateY(180deg); }
+  100% { transform:rotateY(360deg); }
+}
+@media(prefers-reduced-motion:reduce){ .mm-arcana-flip{animation:none;} .mm-arcana-flip .mm-arcana-art:last-child{display:none;} }

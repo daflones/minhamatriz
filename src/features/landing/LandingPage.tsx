@@ -80,12 +80,12 @@ function ArcanaCarousel() {
     return () => el.removeEventListener('wheel', onWheel);
   }, []);
 
-  const art = (n: number) => {
+  const arts = (n: number) => {
     const list = (rows ?? []).filter((r) => r.energy_id === n && r.image_path);
-    if (!list.length) return null;
-    const want = n % 2 ? 'feminina' : 'masculina';
-    const hit = list.find((r) => r.manifestation === want) ?? list[0];
-    return { path: hit.image_path!, manifestation: hit.manifestation };
+    return {
+      fem: list.find((r) => r.manifestation === 'feminina')?.image_path ?? null,
+      mas: list.find((r) => r.manifestation === 'masculina')?.image_path ?? null,
+    };
   };
 
   return (
@@ -104,26 +104,27 @@ function ArcanaCarousel() {
       onPointerUp={() => (drag.current = null)}
       onPointerCancel={() => (drag.current = null)}
     >
-      {Array.from({ length: 22 }, (_, i) => i + 1).map((n) => {
-        const a = art(n);
-        const url = a ? urlMap?.get(a.path) : null;
+      {Array.from({ length: 22 }, (_, i) => i + 1).map((n, i) => {
+        const { fem, mas } = arts(n);
+        const femUrl = fem ? urlMap?.get(fem) : null;
+        const masUrl = mas ? urlMap?.get(mas) : null;
+        const single = femUrl ?? masUrl;
+        const name = landingText(arcanaById(n).name);
         return (
           <div key={n} role="listitem" className="mm-landing-card mm-arcana-slide">
-            {url ? (
-              <img
-                className="mm-arcana-art"
-                src={url}
-                alt={`${landingText(arcanaById(n).name)} — manifestação ${a!.manifestation}`}
-                loading="lazy"
-                draggable={false}
-              />
+            {femUrl && masUrl ? (
+              <div className="mm-arcana-flip" style={{ animationDelay: `${i * 0.45}s` }}>
+                <img className="mm-arcana-art" src={femUrl} alt={`${name} — manifestação feminina`} loading="lazy" draggable={false} />
+                <img className="mm-arcana-art" src={masUrl} alt={`${name} — manifestação masculina`} loading="lazy" draggable={false} />
+              </div>
+            ) : single ? (
+              <img className="mm-arcana-art" src={single} alt={name} loading="lazy" draggable={false} />
             ) : (
               <ArchetypeCardFrame number={n} />
             )}
             <div className="mm-arcana-slide-label">
               <span className="mm-arcana-slide-num">{arcanaRoman(n)}</span>
-              <span className="mm-arcana-slide-name">{landingText(arcanaById(n).name)}</span>
-              {a && <span className="mm-arcana-slide-manif">{a.manifestation}</span>}
+              <span className="mm-arcana-slide-name">{name}</span>
             </div>
           </div>
         );
