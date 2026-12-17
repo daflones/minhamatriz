@@ -17,7 +17,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { useExperience, ExperienceControls } from '@/features/app/ExperienceControls';
 import { ModuleSearch } from '@/features/app/ModuleSearch';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useAdminRole, ADMIN_ROLES } from '@/features/admin/admin-service';
 import { SparkBurstLayer, sparkBurst, sparkTravel } from '@/components/effects/effects';
 
