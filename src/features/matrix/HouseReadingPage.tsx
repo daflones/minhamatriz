@@ -127,25 +127,27 @@ function HouseReadingBody({
             <h2 className="mm-reading-title-text"><StaggerWords>{data.title}</StaggerWords></h2>
           </TiltCard>
           {data.summary && <p className="t-lead text-lavender">{data.summary}</p>}
-          {data.sections.map((s, i) => (
-            <section key={s.heading} className={`mm-reading-acc${openSection === i ? ' is-open' : ''}`}>
-              <button
-                type="button"
-                className="mm-reading-acc-head"
-                aria-expanded={openSection === i}
-                onClick={() => setOpenSection(openSection === i ? -1 : i)}
-              >
-                <span className="t-card">{s.heading}</span>
-                <ChevronDown className="mm-reading-acc-icon h-4 w-4 shrink-0" aria-hidden="true" />
-              </button>
-              {openSection === i && (
-                <div className="mm-reading-acc-body">
-                  <SectionBody text={s.text} />
-                </div>
-              )}
-            </section>
-          ))}
-          {data.sections.length === 0 && data.bodyMarkdown && <SectionBody text={data.bodyMarkdown} />}
+          <div className="mm-reading-panel rounded-2xl border border-line bg-plum-deep/60 p-6 sm:p-8">
+            {data.sections.map((s, i) => (
+              <section key={s.heading} className={`mm-reading-acc${openSection === i ? ' is-open' : ''}`}>
+                <button
+                  type="button"
+                  className="mm-reading-acc-head"
+                  aria-expanded={openSection === i}
+                  onClick={() => setOpenSection(openSection === i ? -1 : i)}
+                >
+                  <span className="t-eyebrow text-gold">{s.heading}</span>
+                  <ChevronDown className="mm-reading-acc-icon h-4 w-4 shrink-0" aria-hidden="true" />
+                </button>
+                {openSection === i && (
+                  <div className="mm-reading-acc-body t-body text-lavender">
+                    <SectionBody text={s.text} />
+                  </div>
+                )}
+              </section>
+            ))}
+            {data.sections.length === 0 && data.bodyMarkdown && <SectionBody text={data.bodyMarkdown} />}
+          </div>
         </div>
       )}
     </article>

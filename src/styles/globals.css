@@ -864,3 +864,9 @@ img, svg, video {
   background:linear-gradient(90deg,#49354f2b,transparent 70%);
   font-style:italic; color:#efe9dc; }
 .mm-quote-block p { margin:0; }
+
+/* Ficha de casa: painel estilo Memorias da Alma */
+.mm-reading-panel { box-shadow:0 18px 44px -26px rgba(0,0,0,.7); }
+.mm-reading-panel .mm-reading-acc-head .t-eyebrow { transition:color .25s; }
+.mm-reading-acc-body { padding:0 .2rem .6rem; }
+.mm-reading-acc-body > * + * { margin-top:.8rem; }
