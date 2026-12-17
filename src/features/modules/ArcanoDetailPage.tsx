@@ -109,7 +109,7 @@ export function ArcanoDetailPage() {
 
           <div className="mt-7">
             <p className="t-eyebrow text-lavender">Simbolismo arquetípico</p>
-            <div className="mt-3 grid grid-cols-2 gap-2" role="tablist" aria-label="Lentes de contemplação">
+            <div className="mt-3 grid grid-cols-1 gap-2" role="tablist" aria-label="Lentes de contemplação">
               {[...PROFILE_TABS, ...REPRESENTATIONS].map((r) => (
                 <button
                   key={r.key}
