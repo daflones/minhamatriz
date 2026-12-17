@@ -181,6 +181,11 @@ export const MatrixDiagram = memo(function MatrixDiagram({
               const isMarco = j === 4;
               const iv = wheelIntervals.find((w) => w.segmentIndex === seg && w.pointIndex === j);
               if (j === 8) continue; // âncora compartilhada: desenhada como j=0 do segmento seguinte
+              // Intervalo fica no vão entre este ponto e o próximo, dentro da aresta
+              const gap = edgePoint(seg, Math.min(j / 8 + 1 / 16, 15 / 16));
+              let inx = tuy;
+              let iny = -tux;
+              if (inx * (C - gap.x) + iny * (C - gap.y) < 0) { inx = -inx; iny = -iny; }
               if (isAnchor) {
                 marks.push(
                   <g key={`${seg}-${j}`}>
@@ -225,10 +230,10 @@ export const MatrixDiagram = memo(function MatrixDiagram({
                       >
                         {iv.arcanaId}
                       </text>
-                      {/* intervalo de anos — dentro da aresta, deslocado ao longo dela para longe das âncoras */}
+                      {/* intervalo de anos — no vão entre pontos, perpendicular dentro da aresta */}
                       <text
-                        x={radialOffset(p, -10).x + tux * (j < 4 ? 6 : j > 4 ? -6 : 0)}
-                        y={radialOffset(p, -10).y + tuy * (j < 4 ? 6 : j > 4 ? -6 : 0)}
+                        x={gap.x + inx * 11}
+                        y={gap.y + iny * 11}
                         textAnchor="middle"
                         dominantBaseline="middle"
                         fontSize={6.5}
