@@ -83,7 +83,7 @@ export function ArcanoDetailPage() {
                 <span><Maximize2 className="h-4 w-4" /> Ampliar arte</span>
               </button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="w-[min(94vw,54rem)]">
               <DialogHeader>
                 <DialogTitle>{arcana.name}</DialogTitle>
                 <DialogDescription>Manifestações feminina e masculina da energia.</DialogDescription>
