@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Menu } from 'lucide-react';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
 import { BrandAtmosphere } from '@/components/brand/BrandAtmosphere';
 import { LogoWordmark } from '@/components/brand/LogoWordmark';
@@ -10,6 +12,8 @@ import { GalaxyBackground } from '@/components/ui/galaxy-background';
 export function PublicLayout() {
   const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => setMobileOpen(false), [pathname]);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
@@ -37,12 +41,63 @@ export function PublicLayout() {
             <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
               {pathname === "/" ? <a href="#matriz">Como funciona</a> : <Link to="/calcular">Calcular</Link>}
             </Button>
-            <Button variant="outline" size="sm" asChild>
+            <Button variant="outline" size="sm" asChild className="hidden sm:inline-flex">
               <Link to="/entrar">Entrar</Link>
             </Button>
             <Button size="sm" asChild>
               <Link to="/calcular">Começar agora</Link>
             </Button>
+            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+              <SheetTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Abrir menu"
+                  className="rounded-md p-2 text-lavender transition-colors hover:bg-plum/50 hover:text-ivory sm:hidden"
+                >
+                  <Menu className="h-5 w-5" />
+                </button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-80 max-w-[88vw] p-6">
+                <SheetHeader>
+                  <SheetTitle className="flex items-center gap-3">
+                    <LogoSymbol className="h-8 w-8 text-gold" />
+                    <LogoWordmark className="h-4 text-ivory" />
+                  </SheetTitle>
+                </SheetHeader>
+                <nav className="mt-8 flex flex-col gap-1" aria-label="Menu móvel">
+                  {(pathname === '/' ? [
+                    ['Mapa demonstrativo', '#matriz'],
+                    ['Sua jornada', '#jornada'],
+                    ['O que você descobre', '#como-funciona'],
+                    ['Arquétipos', '#arquetipos'],
+                    ['Leituras', '#leituras'],
+                    ['Jornadas e planos', '#planos'],
+                    ['Perguntas frequentes', '#faq'],
+                  ] : [
+                    ['Início', '/'],
+                    ['Planos', '/planos'],
+                    ['Arquétipos', '/arquetipos'],
+                    ['Calcular', '/calcular'],
+                  ] as [string, string][]).map(([label, href]) => (
+                    href.startsWith('#') ? (
+                      <a key={href} href={href} onClick={() => setMobileOpen(false)}
+                        className="mm-mobile-link t-ui rounded-lg px-3 py-3 text-ivory transition-colors hover:bg-plum/50 hover:text-gold">
+                        {label}
+                      </a>
+                    ) : (
+                      <Link key={href} to={href} onClick={() => setMobileOpen(false)}
+                        className="mm-mobile-link t-ui rounded-lg px-3 py-3 text-ivory transition-colors hover:bg-plum/50 hover:text-gold">
+                        {label}
+                      </Link>
+                    )
+                  ))}
+                </nav>
+                <div className="mt-8 flex flex-col gap-3 border-t border-line pt-6">
+                  <Button asChild><Link to="/calcular" onClick={() => setMobileOpen(false)}>Começar agora</Link></Button>
+                  <Button variant="outline" asChild><Link to="/entrar" onClick={() => setMobileOpen(false)}>Entrar</Link></Button>
+                </div>
+              </SheetContent>
+            </Sheet>
           </nav>
         </div>
       </header>

@@ -26,6 +26,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  overflow-x: clip;
   font-family: var(--font-ui);
   font-size: 1rem;
   line-height: 1.6;
@@ -678,4 +679,18 @@ img, svg, video {
 @media(prefers-reduced-motion:reduce){
   .mm-logo-draw circle,.mm-logo-draw ellipse,.mm-logo-draw path{animation:none!important;stroke-dashoffset:0;opacity:1!important;}
   .mm-centelha-mark::after,.mm-centelha-msg,.mm-centelha-loading,.mm-module-search-results li{animation:none!important;-webkit-text-fill-color:#a593b5;}
+}
+
+/* ── Menu móvel público + responsivo extra ─────────────────────────── */
+.mm-mobile-link { animation:mm-rise-in .3s cubic-bezier(.22,1,.36,1) backwards; }
+.mm-mobile-link:nth-child(1){animation-delay:.04s} .mm-mobile-link:nth-child(2){animation-delay:.07s}
+.mm-mobile-link:nth-child(3){animation-delay:.1s}  .mm-mobile-link:nth-child(4){animation-delay:.13s}
+.mm-mobile-link:nth-child(5){animation-delay:.16s} .mm-mobile-link:nth-child(6){animation-delay:.19s}
+.mm-mobile-link:nth-child(n+7){animation-delay:.22s}
+.mm-mobile-link:active { background:rgba(73,53,79,.6); }
+
+/* Melhorias mobile-first: alvos de toque maiores e tipos fluidos */
+@media(max-width:420px){
+  .mm-landing-hero .t-display { font-size:clamp(2rem,11vw,2.6rem); }
+  .mm-mobile-nav .mm-bottom-link span { font-size:.62rem; }
 }
