@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { EssenceOrb, MemoryPortal, OraclePresence } from '@/components/geometria';
-import { ConstellationField, Counter, LampGlow, Magnetic, SparkleCursor, StaggerWords, TiltCard } from '@/components/effects/effects';
+import { ConstellationField, Counter, LampGlow, Magnetic, StaggerWords, TiltCard } from '@/components/effects/effects';
 import { ArrowRight, ChevronRight, CalendarDays, BookOpen, PenLine, Gem } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
@@ -53,7 +53,6 @@ export function LandingPage() {
 
   return (
     <div className="mm-landing overflow-hidden">
-      <SparkleCursor />
       {/* 1: Hero */}
       <Section className="mm-landing-hero relative grid min-w-0 items-center gap-8 lg:min-h-[min(44rem,85vh)] lg:grid-cols-[1fr_1fr] lg:gap-16">
         <ConstellationField />
