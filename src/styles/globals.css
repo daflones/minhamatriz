@@ -770,3 +770,12 @@ img, svg, video {
   border-top:1px solid rgba(212,178,106,.14); position:relative; }
 .mm-reading-flow section + section::before { content:'✦'; position:absolute; top:-.62em; left:50%; translate:-50% 0;
   font-size:.6rem; color:rgba(212,178,106,.6); background:var(--color-obsidian,#191521); padding:0 .6rem; }
+
+/* ── Acordeão de leitura (fichas de casa) ──────────────────────────── */
+.mm-reading-acc-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; width:100%;
+  padding:.9rem 0; text-align:left; color:var(--color-ivory,#f2ebdd); transition:color .25s; }
+.mm-reading-acc-head:hover { color:#d4b26a; }
+.mm-reading-acc-icon { color:rgba(212,178,106,.75); transition:transform .3s cubic-bezier(.22,1,.36,1); }
+.mm-reading-acc.is-open .mm-reading-acc-icon { transform:rotate(180deg); }
+.mm-reading-acc-body { animation:mm-rise-in .35s cubic-bezier(.22,1,.36,1); }
+@media(prefers-reduced-motion:reduce){ .mm-reading-acc-icon{transition:none;} .mm-reading-acc-body{animation:none;} }

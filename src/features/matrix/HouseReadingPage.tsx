@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
 import {
   houseByCode, arcanaById, arcanaRoman, HOUSE_CODES, type HouseCode,
 } from '@domain/index';
@@ -19,6 +19,7 @@ export function HouseReadingPage() {
   const { code } = useParams<{ code: string }>();
   const { result } = useMatrix();
   const navigate = useNavigate();
+  const [openSection, setOpenSection] = React.useState(0);
 
   if (!result) {
     return (
@@ -124,10 +125,22 @@ function HouseReadingBody({
           )}
           <h2 className="t-h2">{data.title}</h2>
           {data.summary && <p className="t-lead text-lavender">{data.summary}</p>}
-          {data.sections.map((s) => (
-            <section key={s.heading}>
-              <h3 className="t-card">{s.heading}</h3>
-              <SectionBody text={s.text} />
+          {data.sections.map((s, i) => (
+            <section key={s.heading} className={`mm-reading-acc${openSection === i ? ' is-open' : ''}`}>
+              <button
+                type="button"
+                className="mm-reading-acc-head"
+                aria-expanded={openSection === i}
+                onClick={() => setOpenSection(openSection === i ? -1 : i)}
+              >
+                <span className="t-card">{s.heading}</span>
+                <ChevronDown className="mm-reading-acc-icon h-4 w-4 shrink-0" aria-hidden="true" />
+              </button>
+              {openSection === i && (
+                <div className="mm-reading-acc-body">
+                  <SectionBody text={s.text} />
+                </div>
+              )}
             </section>
           ))}
           {data.sections.length === 0 && data.bodyMarkdown && <SectionBody text={data.bodyMarkdown} />}
