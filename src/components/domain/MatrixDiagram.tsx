@@ -2,7 +2,6 @@ import { memo, useMemo, useState } from 'react';
 import { motion, useReducedMotion, type Transition, type Variants } from 'motion/react';
 import {
   HOUSE_DEFINITIONS,
-  WHEEL_INTERVAL_BOUNDS,
   type HouseCode,
   type MatrixPositions,
   type WheelIntervalRow,
@@ -177,9 +176,8 @@ export const MatrixDiagram = memo(function MatrixDiagram({
             const tux = (bP.x - aP.x) / tLen;
             const tuy = (bP.y - aP.y) / tLen;
             for (let j = 0; j < 9; j++) {
-              // Marco no PONTO MÉDIO do próprio intervalo → espaçamento proporcional à idade
-              const [bs, be] = WHEEL_INTERVAL_BOUNDS[j]!;
-              const tMid = j === 0 ? 0 : (bs + be) / 20;
+              // Marcos uniformes recuados das âncoras (15%–85% da aresta), como a referência
+              const tMid = j === 0 ? 0 : j === 8 ? 1 : 0.15 + (j - 1) * (0.7 / 6);
               const p = edgePoint(seg, tMid);
               const isAnchor = j === 0;
               const isMarco = j === 4;
