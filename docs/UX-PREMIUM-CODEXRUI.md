@@ -45,6 +45,8 @@
 - **Lote 1 (landing + global)**: constelação de partículas no hero, lamp-glow sob CTA, trilha de centelha no cursor, pricing cards premium — _status: ✅ implementado (`src/components/effects/effects.tsx`, classes `.mm-constellation/.mm-lamp-glow/.mm-sparkle-cursor/.mm-plan-featured`)_
 - **Lote 2 (app)**: nav flutuante/dock mobile, glass panels, tilt cards — _status: ✅ topbar pública afina no scroll (`.mm-topbar-slim`), dock mobile com indicador-lamparina deslizante (`.mm-dock-indicator/.mm-dock-dot`, layoutId `mm-dock-glow`), `TiltCard` nos cards de jornada, utilitário `.mm-glass-panel` no plano destaque_
 - **Lote 3 (polish)**: loading screen, SVG draw-in, search bar animada — _status: ✅ `LogoSymbol draw` prop (`.mm-logo-draw`, stroke-dash tracejado + estrela pop), CentelhaLoading com anel cônico + mensagem shimmer, `.mm-module-search-input` foco luminoso + resultados em cascata_
+- **Lote 4**: botão magnético, stagger de títulos, contadores, carrossel 22, borda animada, card avulso — _status: ✅ `Magnetic`, `StaggerWords` (h1 hero), `Counter` (32/22/16), `.mm-arcana-carousel` (snap + máscara), `.mm-border-flow` (conic gradient via @property), `.mm-soul-price` (Conexão de Almas R$ 9,90/vínculo na seção #conexoes); dock app com ícones místicos (Sun/símbolo/Orbit/Eye/Moon); sheet mobile com scroll + UserMenu_
+- **Mobile-first**: menu hambúrguer público (sheet direito com âncoras), `overflow-x:clip` no body, título hero fluido <420px
 
 ## Notas técnicas
 
