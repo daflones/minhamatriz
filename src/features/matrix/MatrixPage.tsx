@@ -21,6 +21,7 @@ import { Gate } from '@/features/commerce/Gate';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
+import { CentelhaLoading } from '@/components/ui/feedback';
 import { EmptyState, Badge } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
 import { Grid3x3, ArrowRight } from 'lucide-react';

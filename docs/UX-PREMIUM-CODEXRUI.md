@@ -42,7 +42,7 @@
 
 ## Lotes de implementação
 
-- **Lote 1 (landing + global)**: constelação de partículas no hero, lamp-glow sob CTA, trilha de centelha no cursor, pricing cards premium — _status: pendente_
+- **Lote 1 (landing + global)**: constelação de partículas no hero, lamp-glow sob CTA, trilha de centelha no cursor, pricing cards premium — _status: ✅ implementado (`src/components/effects/effects.tsx`, classes `.mm-constellation/.mm-lamp-glow/.mm-sparkle-cursor/.mm-plan-featured`)_
 - **Lote 2 (app)**: nav flutuante/dock mobile, glass panels, tilt cards
 - **Lote 3 (polish)**: loading screen, SVG draw-in, search bar animada
 

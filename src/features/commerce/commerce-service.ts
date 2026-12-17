@@ -27,6 +27,7 @@ export interface CommerceProduct {
     courtesy_credits?: number;
     soul_benefits?: number;
     requires?: string[];
+    standalone?: { active?: boolean; price_cents?: number; special?: { price_cents?: number } };
   };
 }
 

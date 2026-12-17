@@ -27,7 +27,7 @@ const STATUS_VARIANT: Record<EditorialStatus, 'muted' | 'gold'> = {
 export function AdminPage() {
   const { user, loading } = useAuth();
   const role = useMyRole();
-  const [tab, setTab] = React.useState<'coverage' | 'karmic' | 'arcana' | 'profiles' | 'purposes' | 'chakras' | 'cycles' | 'practices' | 'manifestations'>('coverage');
+  const [tab, setTab] = React.useState<'coverage' | 'karmic' | 'arcana' | 'profiles' | 'purposes' | 'chakras' | 'cycles' | 'practices' | 'manifestations' | 'cycle-energies' | 'mesas' | 'nucleos'>('coverage');
 
   if (!isSupabaseConfigured) {
     return <Notice title="Painel editorial" text="Backend não configurado — defina as variáveis do Supabase para usar o CMS." />;
