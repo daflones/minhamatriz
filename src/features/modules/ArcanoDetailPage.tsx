@@ -37,7 +37,7 @@ function groupProfileSections(sections: { heading: string; text: string }[] | un
     const h = norm(s.heading);
     if (/medita|pratic|ritual|leve esta energia|consigo|respirac/.test(h)) g.praticas.push(s);
     else if (/luz|sombra|luminos/.test(h)) g.luz_sombra.push(s);
-    else if (/aprendiz|integra|contempor|caminho|padrao/.test(h)) g.integracao.push(s);
+    else if (/aprendiz|integra|caminho|padrao/.test(h)) g.integracao.push(s);
     else g.fundamentos.push(s);
   }
   return g;

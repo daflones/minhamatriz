@@ -155,15 +155,43 @@ function HouseReadingBody({
 /* Renderiza o texto de uma seção da ficha: parágrafos, **negrito**, *itálico*,
    listas "- "/"* ", subtítulos ###/#### e tabelas markdown "| a | b |" */
 function renderInline(text: string): React.ReactNode {
-  return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((part, i) => {
+  return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|\u201c[^\u201d]+\u201d)/g).map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**')) {
       return <strong key={i} className="font-medium text-ivory">{part.slice(2, -2)}</strong>;
     }
     if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
       return <em key={i}>{part.slice(1, -1)}</em>;
     }
+    if (part.startsWith('\u201c') && part.endsWith('\u201d')) {
+      return <span key={i} className="mm-say">{part}</span>;
+    }
     return <React.Fragment key={i}>{part}</React.Fragment>;
   });
+}
+
+/* Parágrafo com termos "**Citrino:** texto" vira lista de definições com o termo em dourado. */
+function renderPara(t: string, key: number): React.ReactNode {
+  const segs = t.split(/(\*\*[^*]+?:\*\*)/g);
+  if (!segs.some((s) => /^\*\*[^*]+?:\*\*$/.test(s))) return <p key={key}>{renderInline(t)}</p>;
+  const rows: { term: string; body: string }[] = [];
+  let lead = '';
+  for (const s of segs) {
+    const m = s.match(/^\*\*([^*]+?):\*\*$/);
+    if (m) rows.push({ term: m[1]!, body: '' });
+    else if (rows.length) rows[rows.length - 1]!.body += s;
+    else lead += s;
+  }
+  return (
+    <div key={key} className="mm-def-list">
+      {lead.trim() && <p>{renderInline(lead.trim())}</p>}
+      {rows.map((r, i) => (
+        <p key={i} className="mm-def-row">
+          <strong className="mm-def-term">{r.term}</strong>
+          {r.body.trim() && <span> {renderInline(r.body.trim())}</span>}
+        </p>
+      ))}
+    </div>
+  );
 }
 
 function splitRow(line: string): string[] {
@@ -175,11 +203,16 @@ export function SectionBody({ text }: { text: string }) {
   let list: string[] | null = null;
   let olist: string[] | null = null;
   let para: string[] = [];
+  let quote: string[] | null = null;
   let table: string[][] | null = null;
   const flush = () => {
+    if (quote?.length) {
+      nodes.push(<blockquote key={nodes.length} className="mm-quote-block">{quote.map((q, j) => <p key={j}>{renderInline(q)}</p>)}</blockquote>);
+      quote = null;
+    }
     if (olist?.length) {
       const items = olist;
-      nodes.push(<ol key={nodes.length} className="list-decimal space-y-1 pl-5">{items.map((li, j) => <li key={j}>{renderInline(li)}</li>)}</ol>);
+      nodes.push(<ol key={nodes.length} className="mm-md-ol">{items.map((li, j) => <li key={j}>{renderInline(li)}</li>)}</ol>);
       olist = null;
     }
     if (table) {
@@ -202,12 +235,12 @@ export function SectionBody({ text }: { text: string }) {
     }
     if (list?.length) {
       const items = list;
-      nodes.push(<ul key={nodes.length} className="list-disc space-y-1 pl-5">{items.map((li, j) => <li key={j}>{renderInline(li)}</li>)}</ul>);
+      nodes.push(<ul key={nodes.length} className="mm-md-ul">{items.map((li, j) => <li key={j}>{renderInline(li)}</li>)}</ul>);
       list = null;
     }
     if (para.length) {
       const t = para.join(' ');
-      nodes.push(<p key={nodes.length}>{renderInline(t)}</p>);
+      nodes.push(renderPara(t, nodes.length));
       para = [];
     }
   };
@@ -217,16 +250,22 @@ export function SectionBody({ text }: { text: string }) {
     const head = line.match(/^#{2,4}\s+(.+)$/);
     if (head) {
       flush();
-      nodes.push(<h4 key={nodes.length} className="t-card mt-2 text-gold">{renderInline(head[1])}</h4>);
+      nodes.push(<h4 key={nodes.length} className="mm-md-h4">{renderInline(head[1])}</h4>);
       continue;
     }
     if (line.startsWith('|')) {
-      if (para.length || list || olist) flush();
+      if (para.length || list || olist || quote) flush();
       // linha separadora |---|---| não entra como dado
       if (!/^\|[\s:|-]+\|$/.test(line)) (table ??= []).push(splitRow(line));
       continue;
     }
     if (table) flush();
+    if (line.startsWith('> ')) {
+      if (para.length || list || olist) flush();
+      (quote ??= []).push(line.slice(2));
+      continue;
+    }
+    if (quote) flush();
     if (line.startsWith('- ') || line.startsWith('* ')) {
       if (para.length) flush();
       (list ??= []).push(line.slice(2));
