@@ -177,15 +177,15 @@ export const MatrixDiagram = memo(function MatrixDiagram({
             const tux = (bP.x - aP.x) / tLen;
             const tuy = (bP.y - aP.y) / tLen;
             for (let j = 0; j < 9; j++) {
-              // Posição proporcional à idade real: marco no fim do intervalo (marco central no meio)
+              // Marco no PONTO MÉDIO do próprio intervalo → espaçamento proporcional à idade
               const [bs, be] = WHEEL_INTERVAL_BOUNDS[j]!;
-              const p = edgePoint(seg, j === 4 ? (bs + be) / 20 : be / 10);
+              const tMid = j === 0 ? 0 : (bs + be) / 20;
+              const p = edgePoint(seg, tMid);
               const isAnchor = j === 0;
               const isMarco = j === 4;
               const iv = wheelIntervals.find((w) => w.segmentIndex === seg && w.pointIndex === j);
               if (j === 8) continue; // âncora compartilhada: desenhada como j=0 do segmento seguinte
-              // Rótulo do intervalo no ponto médio do próprio intervalo, dentro da aresta
-              const gap = edgePoint(seg, (bs + be) / 20);
+              const gap = p; // rótulo logo dentro da aresta, alinhado ao seu marco
               let inx = tuy;
               let iny = -tux;
               if (inx * (C - gap.x) + iny * (C - gap.y) < 0) { inx = -inx; iny = -iny; }

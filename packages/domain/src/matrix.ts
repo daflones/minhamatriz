@@ -251,7 +251,8 @@ export function computeWheelIntervals(p: MatrixPositions): WheelIntervalRow[] {
       rows.push({
         segmentIndex: i,
         pointIndex: j,
-        label: isAnchor ? `${base + s} anos` : formatAgeLabel(base + s, base + e),
+        // o marco (j=4) rotula o PONTO MÉDIO do intervalo (ex.: [44,46) -> "45 anos")
+        label: isAnchor ? `${base + (j === 4 ? (s + e) / 2 : s)} anos` : formatAgeLabel(base + s, base + e),
         ageStart: base + s,
         ageEnd: base + e,
         arcanaId: seg.values[j],
