@@ -123,7 +123,7 @@ function HouseReadingBody({
           {data.testFixture && (
             <Badge variant="gold">Conteúdo técnico de teste — não editorial</Badge>
           )}
-          <h2 className="mm-reading-title">{data.title}</h2>
+          <h2 className="mm-reading-title"><StaggerWords>{data.title}</StaggerWords></h2>
           {data.summary && <p className="t-lead text-lavender">{data.summary}</p>}
           {data.sections.map((s, i) => (
             <section key={s.heading} className={`mm-reading-acc${openSection === i ? ' is-open' : ''}`}>
