@@ -781,7 +781,7 @@ img, svg, video {
 @media(prefers-reduced-motion:reduce){ .mm-reading-acc-icon{transition:none;} .mm-reading-acc-body{animation:none;} }
 
 /* Titulo de leitura em destaque dourado + filete separador */
-.mm-reading-title { position:relative; margin:.15em 0 .9em; border-radius:1.25rem;
+.mm-reading-title { position:relative; margin:-.8em 0 .9em; border-radius:1.25rem;
   padding:clamp(1.2rem,2.6vw,1.9rem) clamp(1.4rem,3vw,2.4rem);
   background:linear-gradient(160deg, rgba(35,26,46,.5), rgba(19,14,28,.58));
   backdrop-filter:blur(18px) saturate(1.15); -webkit-backdrop-filter:blur(18px) saturate(1.15);
