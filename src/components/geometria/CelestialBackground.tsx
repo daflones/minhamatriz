@@ -39,16 +39,16 @@ export function CelestialBackground({
       {/* halos atmosféricos */}
       <div
         className="absolute -left-1/3 -top-1/4 h-[70%] w-[90%] rounded-full"
-        style={{ background: `radial-gradient(circle, ${color}14 0%, transparent 62%)`, opacity: intensity }}
+        style={{ background: `radial-gradient(circle, ${color}14 0%, transparent 100%)`, opacity: intensity }}
       />
       <div
         className="absolute -bottom-1/3 -right-1/3 h-[80%] w-[95%] rounded-full"
-        style={{ background: `radial-gradient(circle, ${accent}22 0%, transparent 58%)`, opacity: intensity }}
+        style={{ background: `radial-gradient(circle, ${accent}22 0%, transparent 100%)`, opacity: intensity }}
       />
       {variant === 'auth' && (
         <div
           className="absolute left-1/2 top-1/2 h-[90%] w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full"
-          style={{ background: `radial-gradient(circle, ${GV.lavender}10 0%, transparent 55%)`, opacity: intensity }}
+          style={{ background: `radial-gradient(circle, ${GV.lavender}10 0%, transparent 100%)`, opacity: intensity }}
         />
       )}
 
