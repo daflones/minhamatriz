@@ -19,7 +19,6 @@ export function HouseReadingPage() {
   const { code } = useParams<{ code: string }>();
   const { result } = useMatrix();
   const navigate = useNavigate();
-  const [openSection, setOpenSection] = React.useState(0);
 
   if (!result) {
     return (
@@ -68,6 +67,7 @@ function HouseReadingBody({
 }) {
   const house = houseByCode(houseCode);
   const { data, isLoading, isError, refetch } = useHouseInterpretation(houseCode, arcanaId);
+  const [openSection, setOpenSection] = React.useState(0);
   const idx = order.indexOf(houseCode);
 
   return (

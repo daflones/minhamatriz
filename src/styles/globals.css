@@ -707,7 +707,7 @@ img, svg, video {
   scrollbar-width:thin; scrollbar-color:#bca17455 transparent;
   -webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent); mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent); }
 .mm-arcana-carousel > * { scroll-snap-align:center; flex-shrink:0; }
-.mm-arcana-carousel .mm-landing-card { transition:transform .4s cubic-bezier(.22,1,.36,1), opacity .4s, box-shadow .4s; opacity:.55; }
+.mm-arcana-carousel .mm-landing-card { position:relative; transform:none; transition:transform .4s cubic-bezier(.22,1,.36,1), opacity .4s, box-shadow .4s; opacity:.55; }
 .mm-arcana-carousel .mm-landing-card:hover, .mm-arcana-carousel .mm-landing-card:focus-within { opacity:1; transform:translateY(-6px);
   box-shadow:0 18px 44px -16px rgba(0,0,0,.75), 0 0 0 1px rgba(212,178,106,.3); }
 
