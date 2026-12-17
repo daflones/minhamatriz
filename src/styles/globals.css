@@ -820,5 +820,7 @@ img, svg, video {
 
 /* Lightbox da arte: sem moldura do dialogo, so a imagem */
 .mm-arcano-lightbox { background:transparent!important; border:none!important; box-shadow:none!important;
-  padding:0!important; backdrop-filter:none!important; }
-.mm-arcano-lightbox .mm-arcano-enlarged { margin:0 auto; width:min(100%,34rem,calc(88dvh * 2 / 3)); }
+  padding:0!important; backdrop-filter:none!important; max-height:none!important; overflow:visible!important; }
+.mm-arcano-lightbox [aria-label="Fechar"] { display:none; }
+.mm-arcano-lightbox .mm-arcano-enlarged { margin:0 auto; width:min(92vw,34rem,calc(90dvh * 2 / 3)); }
+.mm-arcano-lightbox .mm-arcana-art { border:1px solid rgba(212,178,106,.35); }
