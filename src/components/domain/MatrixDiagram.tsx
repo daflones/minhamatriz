@@ -233,8 +233,8 @@ export const MatrixDiagram = memo(function MatrixDiagram({
                       </text>
                       {/* intervalo de anos — no vão entre pontos, perpendicular dentro da aresta */}
                       <text
-                        x={gap.x + inx * 15}
-                        y={gap.y + iny * 15}
+                        x={gap.x + inx * 17}
+                        y={gap.y + iny * 17}
                         textAnchor="middle"
                         dominantBaseline="middle"
                         fontSize={6.5}
