@@ -759,3 +759,14 @@ img, svg, video {
 @keyframes mm-skeleton-shimmer { to { transform:translateX(100%); } }
 
 @media(prefers-reduced-motion:reduce){ .mm-aurora::before,.mm-aurora::after,.mm-skeleton::after{animation:none;} .mm-chapter-tile{transition:none;} .mm-chapter-tile:not(:disabled):hover{transform:none;} }
+
+/* ── Leitura premium: capitular + filete entre seções ──────────────── */
+.mm-drop-cap .prose-reading > section:first-of-type > p:first-of-type::first-letter,
+.mm-drop-cap.prose-reading > section:first-of-type > p:first-of-type::first-letter,
+.mm-drop-cap.prose-reading > p:first-of-type::first-letter { initial-letter:2; float:left;
+  font-family:var(--font-editorial); font-size:3.4em; line-height:.82; padding:.06em .12em 0 0;
+  color:#d4b26a; text-shadow:0 0 18px rgba(212,178,106,.4); }
+.mm-reading-flow section + section { margin-top:1.6rem; padding-top:1.4rem;
+  border-top:1px solid rgba(212,178,106,.14); position:relative; }
+.mm-reading-flow section + section::before { content:'✦'; position:absolute; top:-.62em; left:50%; translate:-50% 0;
+  font-size:.6rem; color:rgba(212,178,106,.6); background:var(--color-obsidian,#191521); padding:0 .6rem; }

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { arcanaRoman } from '@domain/index';
 import { useMatrix } from '@/features/matrix/matrix-context';
-import { sparkCelebration } from '@/components/effects/effects';
+import { sparkCelebration, StaggerWords } from '@/components/effects/effects';
 import { useAuth } from '@/features/auth/auth-context';
 import { usePublishedPractices } from '@/features/reading/content-service';
 import { supabase } from '@/lib/supabase';
@@ -801,7 +801,7 @@ function ChapterView({ chapter, onBack, onPrev, onNext }: {
       </div>
       <header>
         <p className="t-eyebrow text-gold">{chapter.subtitle || `Capítulo ${chapter.chapter_number}`}</p>
-        <h2 className="t-h1 mt-2 text-ivory">{chapter.title}</h2>
+        <h2 className="t-h1 mt-2 text-ivory"><StaggerWords>{chapter.title}</StaggerWords></h2>
       </header>
       {c.introduction && (
         <div className="prose-reading">{md(c.introduction).map((p, i) => <p key={i} className="t-body text-ivory">{p}</p>)}</div>
@@ -977,7 +977,7 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
           </div>
         ) : (
           <>
-            <div className="rounded-2xl border border-gold/25 bg-gradient-to-br from-plum-deep to-obsidian-sunken p-8 text-center">
+            <div className="mm-border-flow rounded-2xl border border-gold/25 bg-gradient-to-br from-plum-deep to-obsidian-sunken p-8 text-center">
               <p className="t-eyebrow text-gold">{kind === 'minha_essencia' ? 'Leitura integrada' : 'Leitura integrada à sua história'}</p>
               <h2 className="t-h1 mt-3 text-ivory">{list[0]?.title ?? 'Sua leitura'}</h2>
               {list[0]?.subtitle && <p className="t-body mt-2 text-lavender">{list[0].subtitle}</p>}

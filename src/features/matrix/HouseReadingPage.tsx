@@ -6,6 +6,7 @@ import {
 } from '@domain/index';
 import { useMatrix } from './matrix-context';
 import { useHouseInterpretation } from '@/features/reading/content-service';
+import { StaggerWords } from '@/components/effects/effects';
 import { Gate } from '@/features/commerce/Gate';
 import { Button } from '@/components/ui/button';
 import { Badge, ContentPending, ErrorState, CentelhaLoading } from '@/components/ui/feedback';
@@ -82,7 +83,7 @@ function HouseReadingBody({
       <header className="flex flex-col gap-3">
         <p className="t-eyebrow text-lavender">Casa {houseCode} · {house.label}</p>
         <h1 className="t-h1 text-ivory">
-          {arcanaRoman(arcanaId)} — {arcanaName}
+          <StaggerWords>{arcanaRoman(arcanaId)} — {arcanaName}</StaggerWords>
         </h1>
         <p className="t-caption text-gold">{arcanaById(arcanaId).essence}</p>
         <p className="t-lead text-lavender">{house.meaning}</p>
@@ -117,7 +118,7 @@ function HouseReadingBody({
       )}
 
       {data && (
-        <div className="prose-reading text-ivory">
+        <div className="prose-reading mm-drop-cap mm-reading-flow text-ivory">
           {data.testFixture && (
             <Badge variant="gold">Conteúdo técnico de teste — não editorial</Badge>
           )}
