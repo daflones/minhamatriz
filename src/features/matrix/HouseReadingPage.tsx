@@ -128,7 +128,7 @@ function HouseReadingBody({
           </TiltCard>
           {data.summary && <p className="t-lead text-lavender">{data.summary}</p>}
           <div className="mm-reading-panel rounded-2xl border border-line bg-plum-deep/60 p-6 sm:p-8">
-            {data.sections.map((s, i) => (
+            {orderSections(data.sections).map((s, i) => (
               <section key={s.heading} className={`mm-reading-acc${openSection === i ? ' is-open' : ''}`}>
                 <button
                   type="button"
@@ -136,7 +136,7 @@ function HouseReadingBody({
                   aria-expanded={openSection === i}
                   onClick={() => setOpenSection(openSection === i ? -1 : i)}
                 >
-                  <span className="t-eyebrow text-gold">{s.heading}</span>
+                  <span className="t-eyebrow text-gold">{displayHeading(s.heading)}</span>
                   <ChevronDown className="mm-reading-acc-icon h-4 w-4 shrink-0" aria-hidden="true" />
                 </button>
                 {openSection === i && (
@@ -153,6 +153,34 @@ function HouseReadingBody({
     </article>
   );
 }
+
+/* Ordem editorial das seções da ficha de casa. */
+const SECTION_ORDER: RegExp[] = [
+  /significado central/,
+  /positivo/,
+  /negativo/,
+  /comportamental|experiencia/,
+  /aprendiz|transmut/,
+  /psicolog|emocional/,
+  /padro|cren/,
+  /espiritual/,
+  /pergunta|reflex/,
+  /cruzamento/,
+];
+
+function orderSections(sections: { heading: string; text: string }[]) {
+  return [...sections]
+    .map((s, i) => {
+      const h = normTxt(s.heading);
+      const rank = SECTION_ORDER.findIndex((re) => re.test(h));
+      return { s, rank: rank === -1 ? SECTION_ORDER.length : rank, i };
+    })
+    .sort((a, b) => a.rank - b.rank || a.i - b.i)
+    .map((x) => x.s);
+}
+
+const normTxt = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const displayHeading = (s: string) => s.replace(/\s+poss[ií]veis$/i, '');
 
 /* Renderiza o texto de uma seção da ficha: parágrafos, **negrito**, *itálico*,
    listas "- "/"* ", subtítulos ###/#### e tabelas markdown "| a | b |" */
