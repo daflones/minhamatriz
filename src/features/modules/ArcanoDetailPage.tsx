@@ -6,6 +6,7 @@ import { ArchetypeCardFrame } from './ArchetypeGallery';
 import { ArcanoLibraryActions } from './PersonalLibrary';
 import { EnergyManifestations } from './EnergyManifestations';
 import { useMatrix } from '@/features/matrix/matrix-context';
+import { SectionBody } from '@/features/matrix/HouseReadingPage';
 import { useArcanaProfile, useArcanaRepresentation, usePublishedPractices } from '@/features/reading/content-service';
 import { Button } from '@/components/ui/button';
 import { ContentPending, EmptyState } from '@/components/ui/feedback';
@@ -149,7 +150,7 @@ function ArcanaProfilePanel({ title, sections, arcanaName }: { title?: string; s
       {sections.map((s) => (
         <section key={s.heading} className="mt-4">
           <h4 className="t-ui text-gold">{s.heading}</h4>
-          <p className="t-body mt-2 whitespace-pre-wrap text-lavender">{s.text}</p>
+          <div className="t-body mt-2 text-lavender"><SectionBody text={s.text} /></div>
         </section>
       ))}
     </div>
@@ -163,7 +164,7 @@ function ArcanaRepPanel({ arcanaId, representation, repLabel, arcanaName }: { ar
       {rep.data ? (
         <div className="prose-reading">
           <h3 className="t-card text-ivory">{rep.data.title}</h3>
-          <p className="t-body mt-3 whitespace-pre-wrap text-lavender">{rep.data.bodyText}</p>
+          <div className="t-body mt-3 text-lavender"><SectionBody text={rep.data.bodyText} /></div>
         </div>
       ) : (
         <ContentPending

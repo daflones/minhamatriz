@@ -170,7 +170,7 @@ function splitRow(line: string): string[] {
   return line.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
 }
 
-function SectionBody({ text }: { text: string }) {
+export function SectionBody({ text }: { text: string }) {
   const nodes: React.ReactNode[] = [];
   let list: string[] | null = null;
   let olist: string[] | null = null;
