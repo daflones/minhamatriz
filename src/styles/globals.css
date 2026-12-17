@@ -707,9 +707,8 @@ img, svg, video {
   scrollbar-width:thin; scrollbar-color:#bca17455 transparent;
   -webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent); mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent); }
 .mm-arcana-carousel > * { flex-shrink:0; }
-.mm-arcana-carousel .mm-landing-card { position:relative; transform:none; transition:transform .4s cubic-bezier(.22,1,.36,1), opacity .4s, box-shadow .4s; opacity:.55; }
-.mm-arcana-carousel .mm-landing-card:hover, .mm-arcana-carousel .mm-landing-card:focus-within { opacity:1; transform:translateY(-6px);
-  box-shadow:0 18px 44px -16px rgba(0,0,0,.75), 0 0 0 1px rgba(212,178,106,.3); }
+.mm-arcana-carousel .mm-marquee-card:hover, .mm-arcana-carousel .mm-marquee-card:focus-within {
+  box-shadow:0 18px 44px -16px rgba(0,0,0,.75); }
 
 /* Borda de gradiente animada (filete dourado que corre) */
 @property --mm-bf { syntax:'<angle>'; inherits:false; initial-value:0deg; }
@@ -794,14 +793,16 @@ img, svg, video {
 .mm-reading-title + .t-lead { margin-top:.9em; }
 
 /* Arcana carousel: arte real + rotulo sob cada carta */
-.mm-arcana-slide { display:flex; flex-direction:column; gap:.5rem; cursor:grab; user-select:none; touch-action:pan-y; }
-.mm-arcana-slide:active { cursor:grabbing; }
+.mm-marquee-card { position:relative; display:flex; flex-direction:column; gap:.5rem; width:clamp(6.5rem,15vw,11rem);
+  cursor:grab; user-select:none; touch-action:pan-y;
+  transition:transform .4s cubic-bezier(.22,1,.36,1), opacity .4s; opacity:.6; }
+.mm-marquee-card:hover { opacity:1; transform:translateY(-6px); }
+.mm-marquee-card:active { cursor:grabbing; }
 .mm-arcana-art { width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:1rem;
   border:1px solid #bca17485; background:#191521; box-shadow:0 14px 32px #120e1970; }
-.mm-arcana-slide-label { display:flex; flex-direction:column; align-items:center; gap:.1rem; text-align:center; }
-.mm-arcana-slide-num { font-family:var(--font-editorial); font-size:.95rem; color:var(--color-gold); }
-.mm-arcana-slide-name { font-family:var(--font-ui); font-size:.68rem; letter-spacing:.04em; color:#f2ebdd; }
-.mm-arcana-slide-manif { font-family:var(--font-ui); font-size:.55rem; letter-spacing:.14em; text-transform:uppercase; color:var(--color-lavender); opacity:.8; }
+.mm-marquee-card-label { display:flex; flex-direction:column; align-items:center; gap:.1rem; text-align:center; }
+.mm-marquee-card-num { font-family:var(--font-editorial); font-size:.95rem; color:var(--color-gold); }
+.mm-marquee-card-name { font-family:var(--font-ui); font-size:.68rem; letter-spacing:.04em; color:#f2ebdd; }
 .mm-arcana-carousel { cursor:grab; }
 
 /* Arcana carousel: flip feminina/masculina + scrollbar oculta */

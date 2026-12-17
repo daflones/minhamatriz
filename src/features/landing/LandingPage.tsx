@@ -142,7 +142,7 @@ function ArcanaCarousel() {
         const single = femUrl ?? masUrl;
         const name = landingText(arcanaById(n).name);
         return (
-          <div key={i} role="listitem" aria-hidden={i >= 22 || undefined} className="mm-landing-card mm-arcana-slide">
+          <div key={i} role="listitem" aria-hidden={i >= 22 || undefined} className="mm-marquee-card">
             {femUrl && masUrl ? (
               <div className="mm-arcana-flip" style={{ animationDelay: `${i * 0.45}s` }}>
                 <img className="mm-arcana-art" src={n % 2 ? femUrl : masUrl} alt={`${name} — manifestação ${n % 2 ? 'feminina' : 'masculina'}`} loading="lazy" draggable={false} />
@@ -153,9 +153,9 @@ function ArcanaCarousel() {
             ) : (
               <ArchetypeCardFrame number={n} />
             )}
-            <div className="mm-arcana-slide-label">
-              <span className="mm-arcana-slide-num">{arcanaRoman(n)}</span>
-              <span className="mm-arcana-slide-name">{name}</span>
+            <div className="mm-marquee-card-label">
+              <span className="mm-marquee-card-num">{arcanaRoman(n)}</span>
+              <span className="mm-marquee-card-name">{name}</span>
             </div>
           </div>
         );
