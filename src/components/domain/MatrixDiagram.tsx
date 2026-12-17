@@ -212,7 +212,7 @@ export const MatrixDiagram = memo(function MatrixDiagram({
               marks.push(
                 <g key={`${seg}-${j}`}>
                   {isMarco ? (
-                    <circle cx={p.x} cy={p.y} r="5.2" fill="#191521" stroke="#BCA174" strokeWidth="1.4" />
+                    <circle cx={p.x} cy={p.y} r="4" fill="#191521" stroke="#BCA174" strokeWidth="1.4" />
                   ) : (
                     <circle cx={p.x} cy={p.y} r="2.6" fill="#A593B5" />
                   )}
@@ -233,8 +233,8 @@ export const MatrixDiagram = memo(function MatrixDiagram({
                       </text>
                       {/* intervalo de anos — no vão entre pontos, perpendicular dentro da aresta */}
                       <text
-                        x={gap.x + inx * 11}
-                        y={gap.y + iny * 11}
+                        x={gap.x + inx * 15}
+                        y={gap.y + iny * 15}
                         textAnchor="middle"
                         dominantBaseline="middle"
                         fontSize={6.5}
