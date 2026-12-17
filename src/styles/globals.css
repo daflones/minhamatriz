@@ -788,7 +788,7 @@ img, svg, video {
   border:1px solid rgba(201,162,39,.24);
   box-shadow:0 24px 60px -25px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.04) inset; }
 .mm-reading-title .mm-reading-title-text { font-family:var(--font-editorial); font-weight:100; margin:0;
-  font-size:clamp(1.65rem,3vw,2.6rem); line-height:1.22; letter-spacing:-.005em;
+  font-size:clamp(1.55rem,2.6vw,2.2rem); line-height:1.22; letter-spacing:-.005em;
   color:var(--color-ivory,#f2ebdd); text-align:center; }
 .prose-reading > .mm-reading-title { margin-top:.15em; }
 .mm-reading-title + .t-lead { margin-top:.9em; }
