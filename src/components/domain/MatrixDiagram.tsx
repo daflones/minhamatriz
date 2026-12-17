@@ -23,7 +23,6 @@ const SIZE = 800;
 const C = SIZE / 2;
 const R_NODE = 300; // raio da estrela interna
 const R_WHEEL = 356; // raio do anel de idades
-const R_LABEL = 392; // raio dos rótulos de idade
 const R_ANCHOR = 414; // raio dos marcos (0,10,...,80 anos)
 
 interface Point {
