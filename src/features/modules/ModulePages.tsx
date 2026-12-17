@@ -57,7 +57,7 @@ export function TemploPage() {
   }
   return (
     <div className="mm-temple flex flex-col gap-6">
-      <header className="mm-temple-hero mm-editorial-panel rounded-2xl border p-7 sm:p-12">
+      <header className="mm-temple-hero mm-editorial-panel rounded-2xl border p-7 sm:p-12" data-tilt={4}>
         <p className="t-eyebrow text-gold">Templo Interior</p>
         <h1 className="t-h1 mt-2 text-ivory">O caminho de volta a si.</h1>
         <p className="t-body mt-3 max-w-2xl text-lavender">
@@ -69,7 +69,7 @@ export function TemploPage() {
       {PRACTICE_KINDS.map(({ kind, label, desc }) => {
         const items = byKind.get(kind) ?? [];
         return (
-          <section key={kind} className="mm-temple-practice mm-editorial-panel rounded-2xl border p-5">
+          <section key={kind} className="mm-temple-practice mm-editorial-panel rounded-2xl border p-5" data-tilt={4}>
             <div className="mm-temple-art" data-kind={kind} aria-hidden="true">{kind !== "respiracao" && <TempleArtwork kind={kind} />}</div>
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -81,7 +81,7 @@ export function TemploPage() {
             {items.length > 0 ? (
               <ul className="mt-4 flex flex-col gap-3">
                 {items.map((p) => (
-                  <li key={p!.id} className="rounded-lg border border-line bg-obsidian-sunken/60 p-4">
+                  <li key={p!.id} className="rounded-lg border border-line bg-obsidian-sunken/60 p-4" data-tilt={4}>
                     <div className="flex items-center justify-between gap-2">
                       <p className="t-ui text-ivory">{p!.title}</p>
                       {p!.arcanaId && <Badge variant="muted">{arcanaRoman(p!.arcanaId)}</Badge>}
@@ -149,7 +149,7 @@ export function OraculoPage() {
         <h1 className="t-h1 mt-3 text-ivory">O que habita seus pensamentos hoje?</h1>
         <p className="t-body mt-3 text-lavender">Traga as perguntas que atravessam a sua vida. Explore possíveis caminhos à luz das energias da sua matriz, das leituras publicadas e do momento que está vivendo.</p>
       </header>
-      <section className="mm-oracle-surface mm-editorial-panel rounded-2xl border p-5 sm:p-7" aria-label="Conversa com seu Oráculo">
+      <section className="mm-oracle-surface mm-editorial-panel rounded-2xl border p-5 sm:p-7" aria-label="Conversa com seu Oráculo" data-tilt={4}>
         {!asked && <div className="grid gap-2">
           <p className="t-eyebrow mb-2 text-gold">Comece por aqui</p>
           {suggestions.map(({category,question:q}) => <button key={q} type="button" onClick={() => setQuestion(q)} className="mm-oracle-suggestion"><Sparkles className="h-4 w-4 shrink-0 text-gold" /><span className="min-w-0"><span className="t-caption block text-gold">{category}</span><span className="mt-1 block">{q}</span></span><ArrowUp className="ml-auto h-4 w-4 shrink-0 text-lavender" /></button>)}
@@ -273,7 +273,7 @@ function ProductCard({ product }: { product: CommerceProduct }) {
   const recommended = product.id === 'essencia' && !owned;
 
   return (
-    <div className={`mm-galaxy-panel relative flex flex-col rounded-2xl border p-6 ${owned ? 'border-gold/70' : recommended ? 'border-gold/50' : 'border-line'}`}>
+    <div className={`mm-galaxy-panel relative flex flex-col rounded-2xl border p-6 ${owned ? 'border-gold/70' : recommended ? 'border-gold/50' : 'border-line'}`} data-tilt={6}>
       <div className="flex items-center justify-between">
         <p className="t-eyebrow text-gold">{product.pillar}</p>
         {owned && <Badge variant="gold">sua jornada</Badge>}
@@ -488,7 +488,7 @@ function SoulConnectionCard({ products }: { products: CommerceProduct[] | undefi
   const price = quote?.price_cents ?? standalone.price_cents ?? product.price_cents;
   const special = quote?.condition === 'special';
   return (
-    <div className="mm-galaxy-panel flex flex-col items-center gap-3 rounded-2xl border border-gold/25 p-7 text-center">
+    <div className="mm-galaxy-panel flex flex-col items-center gap-3 rounded-2xl border border-gold/25 p-7 text-center" data-tilt={5}>
       <p className="t-eyebrow text-gold">Conexão de Almas</p>
       <p className="t-body mx-auto max-w-xl text-lavender">
         Compreenda os aprendizados, desafios e potenciais que emergem do encontro
@@ -553,6 +553,7 @@ export function PublicPlansPage() {
         {display.map((p) => (
           <div
             key={p.id}
+            data-tilt={6}
             className={`mm-galaxy-panel relative flex flex-col rounded-2xl border p-7 ${
               p.id === 'essencia' ? 'border-gold/50' : 'border-line'
             }`}
@@ -583,7 +584,7 @@ export function PublicPlansPage() {
 
       <SoulConnectionCard products={products} />
 
-      <div className="mm-editorial-panel rounded-2xl border p-6 text-center">
+      <div className="mm-editorial-panel rounded-2xl border p-6 text-center" data-tilt={4}>
         <p className="t-ui text-ivory">Já tem um nível?</p>
         <p className="t-body mt-2 text-lavender">
           O upgrade abate o que você já adquiriu — você nunca paga duas vezes pela
@@ -608,7 +609,7 @@ export function PerfilPage() {
       </header>
       <div className="mm-profile-tabs" role="group" aria-label="Áreas do perfil"><Button variant={profileTab==='account'?'secondary':'ghost'} aria-pressed={profileTab==='account'} onClick={()=>setProfileTab('account')}>Minha conta</Button><Button variant={profileTab==='library'?'secondary':'ghost'} aria-pressed={profileTab==='library'} onClick={()=>setProfileTab('library')}>Minha Biblioteca</Button></div>
       {profileTab==='library'?<PersonalLibrary key={user?.id??'guest'}/>:<>
-      <div className="mm-profile-card mm-editorial-panel rounded-2xl border p-6 sm:p-8">
+      <div className="mm-profile-card mm-editorial-panel rounded-2xl border p-6 sm:p-8" data-tilt={4}>
         <div className="mb-5 flex items-center gap-3"><span className="mm-profile-avatar"><UserRound className="h-7 w-7" /></span><div><p className="t-eyebrow text-gold">Minha conta</p><p className="t-caption text-lavender">Dados de acesso</p></div></div>
         {user ? (
           <>
@@ -818,7 +819,7 @@ function ChapterView({ chapter, onBack, onPrev, onNext }: {
         <div className="flex flex-col gap-3">
           <p className="t-eyebrow text-gold">Conexões energéticas</p>
           {c.energy_connections!.map((conn, i) => (
-            <div key={i} className="rounded-xl border border-line bg-plum-deep/50 p-4">
+            <div key={i} className="rounded-xl border border-line bg-plum-deep/50 p-4" data-tilt={5}>
               <div className="flex flex-wrap items-center gap-2">
                 <p className="t-card text-ivory">{conn.title}</p>
                 {connType[conn.type] && <Badge variant="muted">{connType[conn.type]}</Badge>}

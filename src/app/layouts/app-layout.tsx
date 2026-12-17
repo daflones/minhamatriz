@@ -19,7 +19,7 @@ import { ModuleSearch } from '@/features/app/ModuleSearch';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useAdminRole, ADMIN_ROLES } from '@/features/admin/admin-service';
-import { SparkBurstLayer, SparkleCursor, sparkBurst, sparkTravel } from '@/components/effects/effects';
+import { SparkBurstLayer, SparkleCursor, TiltDelegate, sparkBurst, sparkTravel } from '@/components/effects/effects';
 
 interface NavItem {
   to: string;
@@ -221,6 +221,7 @@ export function AppLayout() {
     <div className={cn("mm-app-shell flex min-h-screen", experience.immersive && "mm-immersive", !protectedMatrix && experience.prefs.reading === "large" && "mm-reading-large")}>
       <SparkBurstLayer />
       <SparkleCursor />
+      <TiltDelegate />
       <a href="#conteudo" className="skip-link">Ir para o conteúdo</a>
 
       {/* Sidebar desktop */}

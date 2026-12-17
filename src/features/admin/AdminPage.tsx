@@ -74,7 +74,7 @@ export function AdminPage() {
 
 function Notice({ title, text }: { title: string; text: string }) {
   return (
-    <div className="mx-auto max-w-md rounded-2xl border border-line bg-plum-deep/60 p-8 text-center">
+    <div className="mx-auto max-w-md rounded-2xl border border-line bg-plum-deep/60 p-8 text-center" data-tilt={2}>
       <h1 className="t-h2 text-ivory">{title}</h1>
       <p className="t-body mt-3 text-lavender">{text}</p>
     </div>
@@ -96,7 +96,7 @@ function CoveragePanel({ canPublish }: { canPublish: boolean }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-plum-deep/60 p-4">
+      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-plum-deep/60 p-4" data-tilt={2}>
         <p className="t-ui text-ivory">Cobertura: <strong className="text-gold">{published}</strong> publicadas / {total} posições</p>
         <p className="t-caption text-lavender">{fichas.data!.length} ficha(s) em qualquer status — clique numa célula para editar</p>
       </div>
@@ -518,7 +518,7 @@ function CoverageGrid({ spec, data, filter, onFilter, onCell }: {
           ))}
         </div>
       )}
-      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-plum-deep/60 p-4">
+      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-plum-deep/60 p-4" data-tilt={2}>
         <p className="t-ui text-ivory">Cobertura: <strong className="text-gold">{published}</strong> publicadas / {total} posições</p>
         <p className="t-caption text-lavender">{inProgress} em andamento (rascunho ou revisão) — clique numa célula para editar ou criar</p>
       </div>

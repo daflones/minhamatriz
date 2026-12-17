@@ -627,11 +627,15 @@ img, svg, video {
 .mm-dock-dot { position:absolute; top:.14rem; left:50%; translate:-50% 0; width:.3rem; height:.3rem; border-radius:999px;
   background:#d4b26a; box-shadow:0 0 8px rgba(212,178,106,.9); opacity:0; transform:scale(.4); transition:.3s; }
 
-/* Tilt card */
-.mm-tilt-card { transition:transform .5s cubic-bezier(.22,1,.36,1); transform-style:preserve-3d; will-change:transform; }
-.mm-tilt-card::after { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .4s;
-  background:radial-gradient(circle at var(--mm-tilt-x,50%) var(--mm-tilt-y,50%), rgba(212,178,106,.14), transparent 55%); }
-.mm-tilt-card:hover::after { opacity:1; }
+/* Tilt card — componente (.mm-tilt-card) ou delegado ([data-tilt]) */
+.mm-tilt-card, [data-tilt] { position:relative; transition:transform .5s cubic-bezier(.22,1,.36,1), border-color .3s, background-color .3s, color .3s;
+  transform-style:preserve-3d; will-change:transform; }
+.mm-tilt-card::before, [data-tilt]::before { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; padding:1.2px;
+  background:radial-gradient(150px circle at var(--mm-tilt-x,50%) var(--mm-tilt-y,50%), rgba(212,178,106,.8), transparent 60%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude;
+  opacity:0; transition:opacity .4s; }
+.mm-tilt-card:hover::before, [data-tilt]:hover::before { opacity:1; }
 
 /* Painel glass premium: frosted + filete dourado */
 .mm-glass-panel { background:linear-gradient(160deg, rgba(35,26,46,.72), rgba(19,14,28,.78)); backdrop-filter:blur(14px);

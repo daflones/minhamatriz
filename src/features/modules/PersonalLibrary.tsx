@@ -49,7 +49,7 @@ export function ArcanoLibraryActions({number}:{number:number}){
 }
 export function PersonalLibrary(){
   const {user,data,error,update}=useLibrary();
-  return <section className="mm-editorial-panel rounded-2xl border p-5 sm:p-7" aria-label="Minha Biblioteca">
+  return <section className="mm-editorial-panel rounded-2xl border p-5 sm:p-7" aria-label="Minha Biblioteca" data-tilt={4}>
     <p className="t-eyebrow text-gold">Meu acervo pessoal</p>
     <h2 className="t-h2 mt-2 text-ivory">Minha Biblioteca</h2>
     <p className="t-body mt-3 text-lavender">Guarde aquilo que encontrou significado em você.</p>

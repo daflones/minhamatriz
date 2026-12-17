@@ -8,7 +8,7 @@ import { LogoWordmark } from '@/components/brand/LogoWordmark';
 import { Button } from '@/components/ui/button';
 import { CelestialBackground } from '@/components/geometria';
 import { GalaxyBackground } from '@/components/ui/galaxy-background';
-import { SparkBurstLayer, SparkleCursor } from '@/components/effects/effects';
+import { SparkBurstLayer, SparkleCursor, TiltDelegate } from '@/components/effects/effects';
 
 export function PublicLayout() {
   const { pathname } = useLocation();
@@ -25,6 +25,7 @@ export function PublicLayout() {
     <div className="mm-public-shell flex min-h-screen flex-col">
       <SparkBurstLayer />
       <SparkleCursor />
+      <TiltDelegate />
       <a href="#conteudo" className="skip-link">Ir para o conteúdo</a>
       <header className={`mm-topbar sticky top-0 z-40 border-b border-line/60 bg-obsidian/85 backdrop-blur${scrolled ? ' mm-topbar-slim' : ''}`}>
         <div className="mm-topbar-inner mx-auto flex w-full max-w-[76rem] items-center justify-between px-4 lg:px-6">

@@ -63,7 +63,7 @@ function ManifestationFrame({
 
   return (
     <figure className="flex flex-col gap-2">
-      <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border border-gold/25 bg-plum-deep/60">
+      <div className="relative aspect-[2/3] overflow-hidden rounded-2xl border border-gold/25 bg-plum-deep/60" data-tilt={9}>
         {url.data ? (
           <img
             src={url.data}

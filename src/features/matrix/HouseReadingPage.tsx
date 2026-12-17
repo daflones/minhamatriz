@@ -127,7 +127,7 @@ function HouseReadingBody({
             <h2 className="mm-reading-title-text"><StaggerWords>{data.title}</StaggerWords></h2>
           </TiltCard>
           {data.summary && <p className="t-lead text-lavender">{data.summary}</p>}
-          <div className="mm-reading-panel rounded-2xl border border-line bg-plum-deep/60 p-6 sm:p-8">
+          <div className="mm-reading-panel rounded-2xl border border-line bg-plum-deep/60 p-6 sm:p-8" data-tilt={3}>
             {orderSections(data.sections).map((s, i) => (
               <section key={s.heading} className={`mm-reading-acc${openSection === i ? ' is-open' : ''}`}>
                 <button

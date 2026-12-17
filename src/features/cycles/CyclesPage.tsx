@@ -40,7 +40,7 @@ export function CyclesPage() {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-        <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-4">
+        <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-4" data-tilt={2}>
           <MatrixDiagram
             positions={result.positions}
             wheelIntervals={result.wheelIntervals}
@@ -51,7 +51,7 @@ export function CyclesPage() {
           </p>
         </div>
         <aside className="flex flex-col gap-4">
-          <div className="rounded-2xl border border-line bg-plum-deep/60 p-5">
+          <div className="rounded-2xl border border-line bg-plum-deep/60 p-5" data-tilt={5}>
             <p className="t-ui text-ivory">Capítulo atual</p>
             {(() => {
               const ch = result.chapters.find(
@@ -73,7 +73,7 @@ export function CyclesPage() {
               );
             })()}
           </div>
-          <div className="flex items-center gap-4 rounded-2xl border border-line bg-plum-deep/60 p-5">
+          <div className="flex items-center gap-4 rounded-2xl border border-line bg-plum-deep/60 p-5" data-tilt={4}>
             <CycleOrbit size={90} />
             <div>
               <p className="t-ui text-ivory">Nota metodológica</p>
@@ -97,7 +97,7 @@ export function CyclesPage() {
                   to={`/app/ciclos/${ch.chapterIndex}`}
                   className={`flex h-full w-40 flex-col gap-2 rounded-xl border p-3 transition-colors ${
                     active ? 'border-gold bg-gold/10' : 'border-line bg-plum-deep/40 hover:border-gold/40'
-                  }`}
+                  }`} data-tilt={4}
                   aria-current={active ? 'true' : undefined}
                 >
                   <span className="t-eyebrow text-[0.6rem] text-lavender">Cap. {ch.chapterIndex}</span>
@@ -178,7 +178,7 @@ export function ChapterPage() {
           const arcana = arcanaById(v);
           const ficha = fichas.data?.get(`${chapterIndex}:${i + 1}:${v}`);
           return (
-            <li key={i} className="rounded-xl border border-line bg-plum-deep/60 p-4">
+            <li key={i} className="rounded-xl border border-line bg-plum-deep/60 p-4" data-tilt={3}>
               <div className="flex items-center gap-4">
                 <span className="t-matrix-number flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/50 text-lg text-ivory">{v}</span>
                 <div className="min-w-0 flex-1">

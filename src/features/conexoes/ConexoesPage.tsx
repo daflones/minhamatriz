@@ -115,7 +115,7 @@ export function ConexoesPage() {
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {connections.map((c) => (
           <li key={c.id}>
-            <Link to={`/app/conexoes/${c.id}`} className="block rounded-xl border border-line bg-plum-deep/60 p-4 transition-colors hover:border-gold/50">
+            <Link to={`/app/conexoes/${c.id}`} className="block rounded-xl border border-line bg-plum-deep/60 p-4 transition-colors hover:border-gold/50" data-tilt={6}>
               <p className="t-ui text-ivory">{c.name}</p>
               <p className="t-caption mt-1 text-lavender">{ROLE_LABELS[c.role]}</p>
             </Link>
@@ -242,7 +242,7 @@ export function ConexaoDetailPage() {
 
       <SoulConnectionGate connectionId={conn.id}>
       {/* Nove pontos */}
-      <section className="rounded-2xl border border-line bg-plum-deep/60 p-5">
+      <section className="rounded-2xl border border-line bg-plum-deep/60 p-5" data-tilt={4}>
         <p className="t-eyebrow mb-4 text-gold">Nove pontos do vínculo</p>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
           {(
@@ -289,7 +289,7 @@ export function ConexaoDetailPage() {
         )}
       </section>
 
-      <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-4">
+      <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-4" data-tilt={2}>
         <MatrixDiagram positions={joint.positions} wheelIntervals={computeWheelIntervals(joint.positions)} reveal />
         <p className="t-caption mt-2 text-center text-lavender">
           Matriz conjunta — sobreposição dos nove pontos de ambas as matrizes.
@@ -342,7 +342,7 @@ function SoulConnectionGate({ connectionId, children }: { connectionId: string; 
   };
 
   return (
-    <section className="rounded-2xl border border-gold/25 bg-gold/5 p-6 text-center">
+    <section className="rounded-2xl border border-gold/25 bg-gold/5 p-6 text-center" data-tilt={4}>
       <HeartHandshake className="mx-auto h-6 w-6 text-gold" />
       <h3 className="t-card mt-3 text-ivory">Conexão de Almas</h3>
       <p className="t-body mx-auto mt-2 max-w-md text-lavender">

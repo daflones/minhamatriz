@@ -140,6 +140,44 @@ export function TiltCard({ children, className = '', max = 7 }: { children: Reac
   return <div ref={ref} className={`mm-tilt-card ${className}`}>{children}</div>;
 }
 
+/**
+ * TiltDelegate — aplica tilt 3D a qualquer elemento com `data-tilt="max"`
+ * (delegação global: sem wrapper nem reestruturação de JSX).
+ * Também alimenta --mm-tilt-x/y para o filete luminoso que segue o cursor.
+ */
+export function TiltDelegate() {
+  useEffect(() => {
+    if (!finePointer() || reducedMotion()) return;
+    let current: HTMLElement | null = null;
+    let raf = 0;
+    const onMove = (e: MouseEvent) => {
+      const el = (e.target as HTMLElement | null)?.closest?.('[data-tilt]') as HTMLElement | null;
+      if (el !== current) {
+        if (current) current.style.transform = '';
+        current = el;
+      }
+      if (!el) return;
+      const max = Number(el.dataset.tilt) || 6;
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        el.style.transform = `perspective(900px) rotateX(${(-py * max).toFixed(2)}deg) rotateY(${(px * max).toFixed(2)}deg) translateY(-3px)`;
+        el.style.setProperty('--mm-tilt-x', `${(px * 100 + 50).toFixed(1)}%`);
+        el.style.setProperty('--mm-tilt-y', `${(py * 100 + 50).toFixed(1)}%`);
+      });
+    };
+    addEventListener('mousemove', onMove);
+    return () => {
+      cancelAnimationFrame(raf);
+      if (current) current.style.transform = '';
+      removeEventListener('mousemove', onMove);
+    };
+  }, []);
+  return null;
+}
+
 /** Dispara uma explosão de centelhas em coordenadas de tela. */
 export function sparkBurst(x: number, y: number, count = 18) {
   dispatchEvent(new CustomEvent('mm:spark-burst', { detail: { x, y, count } }));

@@ -44,7 +44,7 @@ export function DashboardPage() {
 
   return (
     <div className="mm-universe flex flex-col gap-6">
-      <header className="mm-editorial-panel mm-dashboard-hero relative isolate overflow-hidden rounded-2xl border p-6 sm:p-9">
+      <header className="mm-editorial-panel mm-dashboard-hero relative isolate overflow-hidden rounded-2xl border p-6 sm:p-9" data-tilt={4}>
         <div className="min-w-0">
         <p className="t-eyebrow text-gold">Meu Universo</p>
         <h1 className="t-h1 mt-2 break-words text-ivory">
@@ -67,13 +67,13 @@ export function DashboardPage() {
         <EssenceCard label="Sua personalidade" code="A" value={result.positions.A} name={personality.name} to="/app/matriz/casa/A" />
       </div>
 
-      <section className="mm-universe-invitation mm-editorial-panel rounded-2xl border p-6 sm:p-8">
+      <section className="mm-universe-invitation mm-editorial-panel rounded-2xl border p-6 sm:p-8" data-tilt={5}>
         <div className="min-w-0"><p className="t-eyebrow text-gold">Um momento para si</p><h2 className="t-h2 mt-3 text-ivory">O que você deseja compreender hoje?</h2><p className="t-body mt-3 text-lavender">Seu Oráculo é um espaço para perguntas e reflexões.</p></div>
         <Button asChild variant="outline"><Link to="/app/oraculo">Conversar com meu Oráculo <ArrowRight /></Link></Button>
       </section>
 
       {/* Próximos passos */}
-      <section className="mm-editorial-panel rounded-2xl border p-5">
+      <section className="mm-editorial-panel rounded-2xl border p-5" data-tilt={5}>
         <p className="t-eyebrow mb-4 text-gold">Próximos passos</p>
         <ul className="grid gap-2 sm:grid-cols-2">
           <StepItem to="/app/matriz" icon={<Grid3x3 className="h-4 w-4" />} label="Explorar as 32 posições da matriz" />
@@ -84,7 +84,7 @@ export function DashboardPage() {
         </ul>
       </section>
 
-      <section className="mm-editorial-panel rounded-2xl border p-6 flex flex-wrap items-center justify-between gap-4">
+      <section className="mm-editorial-panel rounded-2xl border p-6 flex flex-wrap items-center justify-between gap-4" data-tilt={4}>
         <div><p className="t-eyebrow text-gold">Um encontro comigo</p><h2 className="t-h3 mt-2 text-ivory">Leve um pouco deste universo com você.</h2><p className="t-caption mt-2 text-lavender">Uma mensagem institucional, sem informações da sua matriz.</p></div>
         <InstitutionalShare />
       </section>
@@ -104,7 +104,7 @@ export function DashboardPage() {
 
 function EssenceCard({ label, code, value, name, to }: { label: string; code: string; value: number; name: string; to: string }) {
   return (
-    <Link to={to} className="mm-editorial-link group rounded-2xl border border-gold/25 bg-gold/5 p-5">
+    <Link to={to} className="mm-editorial-link group rounded-2xl border border-gold/25 bg-gold/5 p-5" data-tilt={7}>
       <p className="t-eyebrow text-gold">{label} · {code}</p>
       <div className="mt-3 flex items-center gap-4">
         <span className="t-matrix-number flex shrink-0 h-14 w-14 items-center justify-center rounded-full border-2 border-gold text-2xl text-ivory">{value}</span>
@@ -135,6 +135,7 @@ function ModuleCard({ to, icon, title, desc, available }: { to: string; icon: Re
   return (
     <Link
       to={to}
+      data-tilt={6}
       className={`group flex flex-col gap-3 rounded-2xl border p-5 transition-colors ${
         available
           ? 'mm-editorial-panel mm-editorial-link border-line'

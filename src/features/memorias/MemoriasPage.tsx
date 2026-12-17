@@ -107,7 +107,7 @@ export function MemoriasPage() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         {([['J', j], ['S', s], ['D', d]] as const).map(([code, v]) => (
-          <div key={code} className="rounded-xl border border-line bg-plum-deep/60 p-4 text-center">
+          <div key={code} className="rounded-xl border border-line bg-plum-deep/60 p-4 text-center" data-tilt={4}>
             <p className="t-eyebrow text-lavender">Casa {code}</p>
             <p className="t-matrix-number mt-2 text-3xl text-gold">{v}</p>
             <p className="t-caption mt-1 text-ivory">{arcanaRoman(v)} — {arcanaById(v).name}</p>
@@ -122,7 +122,7 @@ export function MemoriasPage() {
           title={`Memórias da Alma — ${program.title}`}
           description="Seu programa kármico está identificado. A experiência completa — memória simbólica, infância, luz e sombra, transmutação — está disponível como aprofundamento avulso ou dentro da Minha Essência."
         >
-        <article className="flex flex-col gap-5 rounded-2xl border border-line bg-plum-deep/60 p-6">
+        <article className="flex flex-col gap-5 rounded-2xl border border-line bg-plum-deep/60 p-6" data-tilt={3}>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="gold">Programa {keyString}</Badge>
             <Badge variant="muted">Catálogo individual</Badge>
@@ -134,11 +134,11 @@ export function MemoriasPage() {
           <EditorialSection title="Amor e trabalho" text={editorial.editorial.relationships_and_career} />
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-line bg-obsidian-sunken/60 p-4">
+            <div className="rounded-xl border border-line bg-obsidian-sunken/60 p-4" data-tilt={3}>
               <p className="t-eyebrow mb-2 text-lavender">Em sombra, pode…</p>
               <p className="t-body text-lavender">{editorial.editorial.negative}</p>
             </div>
-            <div className="rounded-xl border border-gold/25 bg-gold/5 p-4">
+            <div className="rounded-xl border border-gold/25 bg-gold/5 p-4" data-tilt={4}>
               <p className="t-eyebrow mb-2 text-gold">Em luz, tende a…</p>
               <p className="t-body text-ivory">{editorial.editorial.positive}</p>
             </div>
@@ -159,7 +159,7 @@ export function MemoriasPage() {
         </article>
         </Gate>
       ) : program ? (
-        <article className="flex flex-col gap-4 rounded-2xl border border-line bg-plum-deep/60 p-6">
+        <article className="flex flex-col gap-4 rounded-2xl border border-line bg-plum-deep/60 p-6" data-tilt={3}>
           <Badge variant="gold" className="self-start">Programa {keyString}</Badge>
           <h2 className="t-h2 text-ivory">{program.title}</h2>
           <p className="t-body text-lavender">

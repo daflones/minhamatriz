@@ -65,7 +65,7 @@ export function Gate({
   if (entitled) return <>{children}</>;
 
   return (
-    <div className="rounded-2xl border border-gold/25 bg-gold/5 p-6 text-center">
+    <div className="rounded-2xl border border-gold/25 bg-gold/5 p-6 text-center" data-tilt={5}>
       <Lock className="mx-auto h-6 w-6 text-gold" />
       <h3 className="t-card mt-3 text-ivory">{title}</h3>
       {description && <p className="t-body mx-auto mt-2 max-w-md text-lavender">{description}</p>}
