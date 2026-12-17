@@ -84,26 +84,25 @@ function ArcanaCarousel() {
     const el = stripRef.current;
     if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let raf = 0;
-    let hovering = false;
     let dragging = false;
     const tick = () => {
-      if (!dragging) el.scrollLeft += 0.4;
-      if (hovering) raf = requestAnimationFrame(tick);
+      const half = el.scrollWidth / 2;
+      if (!dragging) el.scrollLeft += 0.35;
+      if (el.scrollLeft >= half) el.scrollLeft -= half;
+      if (el.scrollLeft < 0) el.scrollLeft += half;
+      raf = requestAnimationFrame(tick);
     };
-    const enter = () => { hovering = true; raf = requestAnimationFrame(tick); };
-    const leave = () => { hovering = false; dragging = false; cancelAnimationFrame(raf); };
     const down = () => { dragging = true; };
     const up = () => { dragging = false; };
-    el.addEventListener('pointerenter', enter);
-    el.addEventListener('pointerleave', leave);
+    raf = requestAnimationFrame(tick);
     el.addEventListener('pointerdown', down);
     el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
     return () => {
       cancelAnimationFrame(raf);
-      el.removeEventListener('pointerenter', enter);
-      el.removeEventListener('pointerleave', leave);
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
     };
   }, []);
 
@@ -131,14 +130,14 @@ function ArcanaCarousel() {
       onPointerUp={() => (drag.current = null)}
       onPointerCancel={() => (drag.current = null)}
     >
-      {Array.from({ length: 22 }, (_, i) => i + 1).map((n, i) => {
+      {[...Array.from({ length: 22 }, (_, i) => i + 1), ...Array.from({ length: 22 }, (_, i) => i + 1)].map((n, i) => {
         const { fem, mas } = arts(n);
         const femUrl = fem ? urlMap?.get(fem) : null;
         const masUrl = mas ? urlMap?.get(mas) : null;
         const single = femUrl ?? masUrl;
         const name = landingText(arcanaById(n).name);
         return (
-          <div key={n} role="listitem" className="mm-landing-card mm-arcana-slide">
+          <div key={i} role="listitem" aria-hidden={i >= 22 || undefined} className="mm-landing-card mm-arcana-slide">
             {femUrl && masUrl ? (
               <div className="mm-arcana-flip" style={{ animationDelay: `${i * 0.45}s` }}>
                 <img className="mm-arcana-art" src={n % 2 ? femUrl : masUrl} alt={`${name} — manifestação ${n % 2 ? 'feminina' : 'masculina'}`} loading="lazy" draggable={false} />
