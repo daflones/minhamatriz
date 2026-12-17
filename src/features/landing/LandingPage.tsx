@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { motion, useReducedMotion } from 'motion/react';
 import { EssenceOrb, MemoryPortal, OraclePresence } from '@/components/geometria';
 import { ConstellationField, Counter, LampGlow, Magnetic, StaggerWords, TiltCard } from '@/components/effects/effects';
 import { ArrowRight, ChevronRight, CalendarDays, BookOpen, PenLine, Gem } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { supabase } from '@/lib/supabase';
 import {
   computeNatalMatrix, parseBirthDate, arcanaById, arcanaRoman, houseByCode, computePrimary, jointResult, type HouseCode,
 } from '@domain/index';
@@ -19,6 +21,116 @@ import { ORACLE_QUESTIONS } from '@/features/modules/oracle-questions';
 const DEMO_BIRTH = '1987-10-06';
 const SECOND_DEMO_BIRTH = '1992-04-18';
 const landingText = (value:string) => value.replace(/\s*[—–]\s*/g, ', ');
+
+interface ManifestRow { energy_id: number; manifestation: 'feminina' | 'masculina'; image_path: string | null; title: string | null }
+
+/** Carrossel das 22 energias: arte publicada (feminina/masculina intercaladas) ou moldura neutra.
+    Rolagem horizontal por roda do mouse e arraste; número + nome sob cada carta. */
+function ArcanaCarousel() {
+  const stripRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; left: number } | null>(null);
+
+  const { data: rows } = useQuery({
+    queryKey: ['content', 'energy-manifestations-landing'],
+    queryFn: async (): Promise<ManifestRow[]> => {
+      if (!supabase) return [];
+      const { data, error } = await supabase
+        .from('energy_manifestations')
+        .select('energy_id, manifestation, image_path, title')
+        .eq('status', 'published');
+      return error ? [] : (data ?? []);
+    },
+    staleTime: 60_000,
+  });
+
+  const paths = useMemo(
+    () => [...new Set((rows ?? []).map((r) => r.image_path).filter((p): p is string => Boolean(p)))],
+    [rows],
+  );
+
+  const { data: urlMap } = useQuery({
+    queryKey: ['content', 'media-urls-batch', paths.join('|')],
+    enabled: paths.length > 0 && Boolean(supabase),
+    queryFn: async () => {
+      const map = new Map<string, string>();
+      const { data } = await supabase!.storage.from('editorial').createSignedUrls(paths, 3600);
+      for (const p of paths) {
+        const hit = data?.find((d) => d.path === p && d.signedUrl);
+        map.set(p, hit?.signedUrl ?? supabase!.storage.from('editorial').getPublicUrl(p).data.publicUrl);
+      }
+      return map;
+    },
+    staleTime: 55 * 60_000,
+  });
+
+  useEffect(() => {
+    const el = stripRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const max = el.scrollWidth - el.clientWidth;
+      const canFwd = e.deltaY > 0 && el.scrollLeft < max - 1;
+      const canBack = e.deltaY < 0 && el.scrollLeft > 0;
+      if (canFwd || canBack) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+      }
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
+
+  const art = (n: number) => {
+    const list = (rows ?? []).filter((r) => r.energy_id === n && r.image_path);
+    if (!list.length) return null;
+    const want = n % 2 ? 'feminina' : 'masculina';
+    const hit = list.find((r) => r.manifestation === want) ?? list[0];
+    return { path: hit.image_path!, manifestation: hit.manifestation };
+  };
+
+  return (
+    <div
+      ref={stripRef}
+      className="mm-arcana-carousel"
+      role="list"
+      aria-label="Coleção das 22 energias arquetípicas"
+      onPointerDown={(e) => {
+        drag.current = { x: e.clientX, left: stripRef.current!.scrollLeft };
+        stripRef.current!.setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={(e) => {
+        if (drag.current) stripRef.current!.scrollLeft = drag.current.left - (e.clientX - drag.current.x);
+      }}
+      onPointerUp={() => (drag.current = null)}
+      onPointerCancel={() => (drag.current = null)}
+    >
+      {Array.from({ length: 22 }, (_, i) => i + 1).map((n) => {
+        const a = art(n);
+        const url = a ? urlMap?.get(a.path) : null;
+        return (
+          <div key={n} role="listitem" className="mm-landing-card mm-arcana-slide">
+            {url ? (
+              <img
+                className="mm-arcana-art"
+                src={url}
+                alt={`${landingText(arcanaById(n).name)} — manifestação ${a!.manifestation}`}
+                loading="lazy"
+                draggable={false}
+              />
+            ) : (
+              <ArchetypeCardFrame number={n} />
+            )}
+            <div className="mm-arcana-slide-label">
+              <span className="mm-arcana-slide-num">{arcanaRoman(n)}</span>
+              <span className="mm-arcana-slide-name">{landingText(arcanaById(n).name)}</span>
+              {a && <span className="mm-arcana-slide-manif">{a.manifestation}</span>}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 function Section({ children, className = '', id }: { children: React.ReactNode; className?: string; id?: string }) {
   return (
@@ -178,7 +290,7 @@ export function LandingPage() {
       {/* Coleção: molduras neutras até publicação das obras oficiais. */}
       <Section id="arquetipos">
         <div className="grid items-center gap-10 lg:grid-cols-2">
-          <Reveal><div className="mm-arcana-carousel" role="list" aria-label="Coleção das 22 energias arquetípicas">{Array.from({length:22},(_,i)=>i+1).map((n)=><div key={n} role="listitem" className="mm-landing-card"><ArchetypeCardFrame number={n}/></div>)}</div></Reveal>
+          <Reveal><ArcanaCarousel /></Reveal>
           <Reveal><p className="t-eyebrow text-gold">Conexão Arquetípica</p><h2 className="t-h2 mt-3 text-ivory"><StaggerWords>As 22 faces <em className="editorial-accent">da alma.</em></StaggerWords></h2><p className="t-body mt-4 text-lavender">Cada uma das 22 energias tem sua própria representação arquetípica, com manifestações artísticas feminina e masculina. Contemple seus símbolos e explore suas expressões de luz, sombra e potencial, em conexão com as energias da sua matriz.</p><p className="t-caption mt-3 text-lavender">Ilustrações e conteúdos editoriais em preparação.</p><Button variant="outline" className="mt-6" asChild><Link to="/arquetipos">Conhecer a coleção <ArrowRight className="h-4 w-4"/></Link></Button></Reveal>
         </div>
       </Section>
