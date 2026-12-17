@@ -31,13 +31,14 @@ import { formatDateBR } from '@/lib/utils';
  * canais, propósitos, chakras e ciclos.
  */
 export function MatrixPage() {
-  const { result, birthDateIso } = useMatrix();
+  const { result, birthDateIso, hydrating } = useMatrix();
   const [params, setParams] = useSearchParams();
   const [selected, setSelected] = React.useState<HouseCode | null>('E');
   const [sheetOpen, setSheetOpen] = React.useState(false);
   const navigate = useNavigate();
 
   if (!result) {
+    if (hydrating) return <CentelhaLoading />;
     return (
       <EmptyState
         icon={<Grid3x3 className="h-8 w-8" />}

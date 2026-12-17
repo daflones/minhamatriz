@@ -6,6 +6,7 @@ import {
   type NatalMatrixResult,
 } from '@domain/index';
 import { useAuth } from '@/features/auth/auth-context';
+import { supabase } from '@/lib/supabase';
 import { persistProfileInfo } from './matrix-persistence';
 
 /**
@@ -29,6 +30,7 @@ interface MatrixState {
   result: NatalMatrixResult | null;
   birthDateIso: string | null;
   profile: MatrixProfile | null;
+  hydrating: boolean;
   calculate: (iso: string) => { error: string | null };
   setProfile: (profile: MatrixProfile | null) => void;
   clear: () => void;
@@ -62,7 +64,46 @@ function loadProfile(): MatrixProfile | null {
 
 export function MatrixProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = React.useState(loadInitial);
+  const [hydrating, setHydrating] = React.useState(false);
   const { user } = useAuth();
+
+  // Login: carrega a matriz primária salva no banco (sessionStorage só cobre a sessão atual).
+  const hydratedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!user) { hydratedRef.current = false; return; }
+    if (state.result || hydratedRef.current || !supabase) return;
+    hydratedRef.current = true;
+    setHydrating(true);
+    void (async () => {
+      try {
+        const { data: rows } = await supabase
+          .from('matrices')
+          .select('snapshot, birth_date')
+          .eq('user_id', user.id)
+          .eq('is_primary', true)
+          .order('created_at', { ascending: false })
+          .limit(1);
+        const row = rows?.[0];
+        if (row?.snapshot) {
+          const iso = String(row.birth_date);
+          sessionStorage.setItem(INPUT_KEY, iso);
+          sessionStorage.setItem(STORAGE_KEY, '1');
+          setState((s) => ({ ...s, result: row.snapshot as NatalMatrixResult, birthDateIso: iso }));
+        }
+        const { data: p } = await supabase
+          .from('profiles')
+          .select('display_name, gender')
+          .eq('id', user.id)
+          .maybeSingle();
+        const genders: GenderOption[] = ['feminino', 'masculino', 'outro', 'prefiro_nao_informar'];
+        if (p?.display_name && genders.includes(p.gender as GenderOption)) {
+          setState((s) => s.profile ? s : { ...s, profile: { fullName: p.display_name, gender: p.gender as GenderOption } });
+        }
+      } finally {
+        setHydrating(false);
+      }
+    })();
+  }, [user, state.result]);
 
   // Ao autenticar, sincroniza nome+gênero coletados na calculadora → profiles.
   const syncedRef = React.useRef(false);
@@ -102,7 +143,7 @@ export function MatrixProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <MatrixContext.Provider value={{ ...state, calculate, setProfile, clear }}>
+    <MatrixContext.Provider value={{ ...state, hydrating, calculate, setProfile, clear }}>
       {children}
     </MatrixContext.Provider>
   );
