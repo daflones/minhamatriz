@@ -817,3 +817,8 @@ img, svg, video {
   100% { transform:rotateY(360deg); }
 }
 @media(prefers-reduced-motion:reduce){ .mm-arcana-flip{animation:none;} .mm-arcana-flip .mm-arcana-art:last-child{display:none;} }
+
+/* Lightbox da arte: sem moldura do dialogo, so a imagem */
+.mm-arcano-lightbox { background:transparent!important; border:none!important; box-shadow:none!important;
+  padding:0!important; backdrop-filter:none!important; }
+.mm-arcano-lightbox .mm-arcano-enlarged { margin:0 auto; width:min(100%,34rem,calc(88dvh * 2 / 3)); }
