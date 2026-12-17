@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { cloneElement, isValidElement, useEffect, useRef, useState, type ReactNode } from 'react';
 
 const finePointer = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer:fine)').matches;
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -138,4 +138,81 @@ export function TiltCard({ children, className = '', max = 7 }: { children: Reac
   }, [max]);
 
   return <div ref={ref} className={`mm-tilt-card ${className}`}>{children}</div>;
+}
+
+/** Botão magnético: desliza suavemente na direção do cursor. */
+export function Magnetic({ children, strength = 0.24 }: { children: ReactNode; strength?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !finePointer() || reducedMotion()) return;
+    let raf = 0;
+    const onMove = (e: MouseEvent) => {
+      const r = el.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => { el.style.transform = `translate(${(dx * strength).toFixed(1)}px, ${(dy * strength).toFixed(1)}px)`; });
+    };
+    const onLeave = () => { cancelAnimationFrame(raf); el.style.transform = ''; };
+    el.addEventListener('mousemove', onMove);
+    el.addEventListener('mouseleave', onLeave);
+    return () => { cancelAnimationFrame(raf); el.removeEventListener('mousemove', onMove); el.removeEventListener('mouseleave', onLeave); };
+  }, [strength]);
+  return <div ref={ref} className="mm-magnetic">{children}</div>;
+}
+
+/** Contador animado: sobe de 0 até o valor ao entrar na viewport. */
+export function Counter({ value, duration = 1400 }: { value: number; duration?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (reducedMotion()) { el.textContent = String(value); return; }
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const tick = (t: number) => {
+        const k = Math.min(1, (t - t0) / duration);
+        el.textContent = String(Math.round(value * (1 - Math.pow(1 - k, 3))));
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [value, duration]);
+  return <span ref={ref}>0</span>;
+}
+
+/** Título que revela palavra por palavra ao entrar na viewport (preserva <em> etc.). */
+export function StaggerWords({ children, step = 60, className = '' }: { children: ReactNode; step?: number; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (reducedMotion()) { setInView(true); return; }
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) { setInView(true); io.disconnect(); }
+    }, { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  let i = 0;
+  const wrap = (node: ReactNode): ReactNode => {
+    if (typeof node === 'string') {
+      return node.split(/(\s+)/).map((w, k) =>
+        !w || /^\s+$/.test(w) ? w :
+          <span key={`${i}-${k}`} className="mm-stagger-word" style={{ animationDelay: `${i++ * step}ms` }}>{w}</span>);
+    }
+    if (Array.isArray(node)) return node.map((n) => wrap(n));
+    if (isValidElement<{ children?: ReactNode }>(node) && node.props.children) {
+      return cloneElement(node, {}, wrap(node.props.children));
+    }
+    return node;
+  };
+
+  return <span ref={ref} className={`mm-stagger${inView ? ' is-in' : ''} ${className}`}>{wrap(children)}</span>;
 }

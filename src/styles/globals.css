@@ -694,3 +694,33 @@ img, svg, video {
   .mm-landing-hero .t-display { font-size:clamp(2rem,11vw,2.6rem); }
   .mm-mobile-nav .mm-bottom-link span { font-size:.62rem; }
 }
+
+/* ── Lote 4: magnético, stagger, contadores, carrossel, borda animada ─ */
+.mm-magnetic { display:inline-block; transition:transform .35s cubic-bezier(.22,1,.36,1); will-change:transform; }
+
+.mm-stagger-word { display:inline-block; opacity:0; transform:translateY(.55em) rotate(1.5deg); }
+.mm-stagger.is-in .mm-stagger-word { animation:mm-word-in .55s cubic-bezier(.22,1,.36,1) forwards; }
+@keyframes mm-word-in { to { opacity:1; transform:none; } }
+
+/* Carrossel snap das 22 energias */
+.mm-arcana-carousel { display:flex; gap:.85rem; overflow-x:auto; scroll-snap-type:x mandatory; padding:.5rem .25rem 1rem;
+  scrollbar-width:thin; scrollbar-color:#bca17455 transparent;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent); mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent); }
+.mm-arcana-carousel > * { scroll-snap-align:center; flex-shrink:0; }
+.mm-arcana-carousel .mm-landing-card { transition:transform .4s cubic-bezier(.22,1,.36,1), opacity .4s, box-shadow .4s; opacity:.55; }
+.mm-arcana-carousel .mm-landing-card:hover, .mm-arcana-carousel .mm-landing-card:focus-within { opacity:1; transform:translateY(-6px);
+  box-shadow:0 18px 44px -16px rgba(0,0,0,.75), 0 0 0 1px rgba(212,178,106,.3); }
+
+/* Borda de gradiente animada (filete dourado que corre) */
+@property --mm-bf { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+.mm-border-flow { position:relative; }
+.mm-border-flow::after { content:''; position:absolute; inset:-1px; border-radius:inherit; padding:1.5px; pointer-events:none;
+  background:conic-gradient(from var(--mm-bf,0deg), transparent 0%, rgba(212,178,106,.9) 8%, rgba(255,240,200,.95) 12%, rgba(212,178,106,.9) 16%, transparent 28%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude;
+  animation:mm-border-spin 4.5s linear infinite; }
+@keyframes mm-border-spin { to { --mm-bf:360deg; } }
+
+/* Card de preço avulso (Conexão de Almas) */
+.mm-soul-price { background:linear-gradient(150deg, rgba(201,162,39,.09), rgba(73,53,79,.35)); }
+
+@media(prefers-reduced-motion:reduce){ .mm-stagger-word{opacity:1;transform:none;} .mm-magnetic{transition:none;} .mm-border-flow::after{animation:none;} }

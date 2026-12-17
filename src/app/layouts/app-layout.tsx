@@ -5,7 +5,7 @@ import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   Sparkles, Home, Grid3x3, Route, Hourglass, RefreshCcw,
   Users, Orbit, Church, BookOpen, MessageCircleQuestion,
-  LogOut, PanelLeftClose, PanelLeftOpen, Compass, CircleUser, Bell, ShieldCheck, Gem,
+  LogOut, PanelLeftClose, PanelLeftOpen, Sun, Eye, Moon, CircleUser, Bell, ShieldCheck, Gem,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
@@ -62,11 +62,11 @@ const NAV_GROUPS: { id: string; label: string; items: NavItem[] }[] = [
 ];
 
 const BOTTOM_NAV: NavItem[] = [
-  { to: '/app', label: 'Início', icon: Home, end: true },
-  { to: '/app/matriz', label: 'Matriz', icon: Grid3x3 },
-  { to: '/app/ciclos', label: 'Explorar', icon: Compass },
-  { to: '/app/oraculo', label: 'Oráculo', icon: MessageCircleQuestion },
-  { to: '/app/perfil', label: 'Eu', icon: CircleUser },
+  { to: '/app', label: 'Início', icon: Sun, end: true },
+  { to: '/app/matriz', label: 'Matriz', icon: (p) => <LogoSymbol strokeWidth={7} {...p} /> },
+  { to: '/app/ciclos', label: 'Explorar', icon: Orbit },
+  { to: '/app/oraculo', label: 'Oráculo', icon: Eye },
+  { to: '/app/perfil', label: 'Eu', icon: Moon },
 ];
 
 function NavList({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
@@ -220,7 +220,7 @@ export function AppLayout() {
                   <PanelLeftOpen className="h-5 w-5" />
                 </button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-72 p-5">
+              <SheetContent side="left" className="flex w-72 flex-col overflow-y-auto p-5 pb-8">
                 <SheetHeader>
                   <SheetTitle className="flex items-center gap-3">
                     <LogoSymbol className="h-8 w-8 text-gold" />
@@ -230,6 +230,7 @@ export function AppLayout() {
                 <div className="mt-6">
                   <NavList onNavigate={() => setMobileMenuOpen(false)} />
                 </div>
+                <UserMenu />
               </SheetContent>
             </Sheet>
             <NavLink to="/app" className="lg:hidden" aria-label="Minha Matriz">

@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { EssenceOrb, MemoryPortal, OraclePresence } from '@/components/geometria';
-import { ConstellationField, LampGlow, SparkleCursor, TiltCard } from '@/components/effects/effects';
-import { ArrowRight, ChevronRight, CalendarDays, BookOpen, PenLine } from 'lucide-react';
+import { ConstellationField, Counter, LampGlow, Magnetic, SparkleCursor, StaggerWords, TiltCard } from '@/components/effects/effects';
+import { ArrowRight, ChevronRight, CalendarDays, BookOpen, PenLine, Gem } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   computeNatalMatrix, parseBirthDate, arcanaById, arcanaRoman, houseByCode, computePrimary, jointResult, type HouseCode,
@@ -60,19 +60,21 @@ export function LandingPage() {
         <Reveal>
           <p className="t-eyebrow text-gold">Matriz do Destino · 22 energias arquetípicas</p>
           <h1 className="t-display mt-4 text-ivory">
-            Existe mais <em className="editorial-accent mm-hero-emphasis">em você.</em>
+            <StaggerWords>Existe mais <em className="editorial-accent mm-hero-emphasis">em você.</em></StaggerWords>
           </h1>
           <p className="t-lead mt-6 max-w-xl text-lavender">
             Por que certos padrões se repetem? Quais talentos você ainda não explorou? O que dá sentido às suas escolhas? A partir da sua data de nascimento, descubra uma nova perspectiva sobre si, suas relações e seus ciclos.
           </p>
           <div className="relative mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap">
             <LampGlow />
+            <Magnetic>
             <Button size="lg" asChild>
               <Link to="/calcular">
                 Descobrir minha matriz grátis
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
+            </Magnetic>
             <Button size="lg" variant="outline" asChild>
               <a href="#matriz">Ver como funciona</a>
             </Button>
@@ -126,7 +128,7 @@ export function LandingPage() {
             </div>
             <div className="mm-visual-surface mm-map-overview">
               <p className="t-eyebrow text-gold">O que seu mapa reúne</p>
-              <div className="mm-map-overview-numbers"><div><span className="t-display text-gold">32</span><span className="t-caption text-lavender">Posições</span></div><div><span className="t-display text-gold">22</span><span className="t-caption text-lavender">Energias</span></div><div><span className="t-display text-gold">16</span><span className="t-caption text-lavender">Capítulos</span></div></div>
+              <div className="mm-map-overview-numbers"><div><span className="t-display text-gold"><Counter value={32}/></span><span className="t-caption text-lavender">Posições</span></div><div><span className="t-display text-gold"><Counter value={22}/></span><span className="t-caption text-lavender">Energias</span></div><div><span className="t-display text-gold"><Counter value={16}/></span><span className="t-caption text-lavender">Capítulos</span></div></div>
               <p className="t-card mt-5 text-ivory">Três propósitos</p>
               <div className="mm-visual-energy-grid mt-3"><EnergyTile value={demo.purposes.personal} label="Pessoal"/><EnergyTile value={demo.purposes.social} label="Social"/><EnergyTile value={demo.purposes.universal} label="Universal"/></div>
               <p className="t-caption mt-4 text-lavender">Energias calculadas para o mesmo mapa de exemplo.</p>
@@ -177,7 +179,7 @@ export function LandingPage() {
       {/* Coleção: molduras neutras até publicação das obras oficiais. */}
       <Section id="arquetipos">
         <div className="grid items-center gap-10 lg:grid-cols-2">
-          <Reveal><div className="mm-landing-collection" aria-hidden="true">{[22,1,2].map((n,i)=><div key={n} className="mm-landing-card" data-position={i}><ArchetypeCardFrame number={n}/></div>)}</div></Reveal>
+          <Reveal><div className="mm-arcana-carousel" role="list" aria-label="Coleção das 22 energias arquetípicas">{Array.from({length:22},(_,i)=>i+1).map((n)=><div key={n} role="listitem" className="mm-landing-card"><ArchetypeCardFrame number={n}/></div>)}</div></Reveal>
           <Reveal><p className="t-eyebrow text-gold">Conexão Arquetípica</p><h2 className="t-h2 mt-3 text-ivory">As 22 faces <em className="editorial-accent">da alma.</em></h2><p className="t-body mt-4 text-lavender">Cada uma das 22 energias tem sua própria representação arquetípica, com manifestações artísticas feminina e masculina. Contemple seus símbolos e explore suas expressões de luz, sombra e potencial, em conexão com as energias da sua matriz.</p><p className="t-caption mt-3 text-lavender">Ilustrações e conteúdos editoriais em preparação.</p><Button variant="outline" className="mt-6" asChild><Link to="/arquetipos">Conhecer a coleção <ArrowRight className="h-4 w-4"/></Link></Button></Reveal>
         </div>
       </Section>
@@ -236,7 +238,21 @@ export function LandingPage() {
           <Reveal>
             <p className="t-eyebrow text-gold">Conexão de Almas</p>
             <h2 className="t-h2 mt-3 text-ivory">Entre bilhões de pessoas, <em className="editorial-accent">nossos caminhos se cruzaram.</em></h2>
-            <p className="t-body mt-4 text-lavender">Duas histórias, uma energia compartilhada. Explore o simbolismo dos encontros amorosos, familiares e de amizade. Conexão de Almas é uma leitura adicional por vínculo, exclusiva para quem adquire uma leitura individual paga.</p>
+            <p className="t-body mt-4 text-lavender">Duas histórias, uma energia compartilhada. Explore o simbolismo dos encontros amorosos, familiares e de amizade.</p>
+            <div className="mm-soul-price mt-6 flex items-center gap-4 rounded-2xl border border-gold/30 p-5">
+              <Gem className="h-7 w-7 shrink-0 text-gold" aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <p className="t-card text-ivory">Conexão de Almas</p>
+                <p className="t-caption mt-0.5 text-lavender">Leitura avulsa por vínculo · também disponível sem leitura individual</p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="t-h3 text-ivory">R$ 9,90</p>
+                <p className="t-caption text-lavender">por vínculo</p>
+              </div>
+            </div>
+            <Button variant="outline" className="mt-4" asChild>
+              <Link to="/calcular">Começar pela minha matriz <ArrowRight className="h-4 w-4" /></Link>
+            </Button>
           </Reveal>
         </div>
       </Section>
@@ -315,7 +331,7 @@ export function LandingPage() {
               },
             ].map((p) => (
               <TiltCard key={p.id} className="h-full">
-              <div className={`mm-galaxy-panel flex h-full flex-col rounded-2xl border border-line p-6${p.badge ? ' mm-plan-featured mm-glass-panel' : ''}`}>
+              <div className={`mm-galaxy-panel flex h-full flex-col rounded-2xl border border-line p-6${p.badge ? ' mm-plan-featured mm-glass-panel mm-border-flow' : ''}`}>
                 <div className="flex items-center justify-between">
                   <p className="t-eyebrow text-gold">{p.pillar}</p>
                   {p.badge && <span className="t-caption rounded-full border border-gold/40 px-2 py-0.5 text-gold">{p.badge}</span>}
@@ -342,7 +358,7 @@ export function LandingPage() {
       {/* 9b: Assinatura Meu Universo — continuidade, não um quarto nível */}
       <Section id="meu-universo">
         <Reveal>
-          <div className="mm-galaxy-panel rounded-2xl p-8 lg:p-12">
+          <div className="mm-galaxy-panel mm-border-flow rounded-2xl p-8 lg:p-12">
             <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
               <div>
                 <p className="t-eyebrow text-lavender">Meu Universo · assinatura</p>
