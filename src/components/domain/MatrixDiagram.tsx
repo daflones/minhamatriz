@@ -209,8 +209,8 @@ export const MatrixDiagram = memo(function MatrixDiagram({
                     <>
                       {/* energia do ponto — fora da aresta, colada no ponto */}
                       <text
-                        x={radialOffset(p, 24).x}
-                        y={radialOffset(p, 24).y}
+                        x={radialOffset(p, 16).x}
+                        y={radialOffset(p, 16).y}
                         textAnchor="middle"
                         dominantBaseline="middle"
                         fontSize={isMarco ? 13 : 12}
@@ -222,8 +222,8 @@ export const MatrixDiagram = memo(function MatrixDiagram({
                       </text>
                       {/* intervalo de anos — dentro da aresta, colado no ponto */}
                       <text
-                        x={radialOffset(p, -15).x}
-                        y={radialOffset(p, -15).y}
+                        x={radialOffset(p, -9.5).x}
+                        y={radialOffset(p, -9.5).y}
                         textAnchor="middle"
                         dominantBaseline="middle"
                         fontSize={6.5}
