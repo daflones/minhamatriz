@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { arcanaRoman } from '@domain/index';
 import { useMatrix } from '@/features/matrix/matrix-context';
+import { sparkCelebration } from '@/components/effects/effects';
 import { useAuth } from '@/features/auth/auth-context';
 import { usePublishedPractices } from '@/features/reading/content-service';
 import { supabase } from '@/lib/supabase';
@@ -903,6 +904,10 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
   const start = useStartReading(kind);
   const resume = useResumeReading(reading.data);
   const published = reading.data?.status === 'published';
+  const celebratedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (published && !celebratedRef.current) { celebratedRef.current = true; sparkCelebration(); }
+  }, [published]);
   const chapters = useReadingChapters(reading.data?.id, published);
   const [selected, setSelected] = React.useState<number | null>(null);
   const [showInterview, setShowInterview] = React.useState(false);
@@ -990,7 +995,7 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
                   <button
                     key={c.id} type="button" onClick={() => !pending && pick(c.chapter_number)}
                     disabled={pending}
-                    className={`group rounded-xl border border-line bg-plum-deep/40 p-4 text-left transition-colors ${pending ? 'opacity-50' : 'hover:border-gold/50'}`}
+                    className={`mm-chapter-tile group rounded-xl border border-line bg-plum-deep/40 p-4 text-left transition-colors ${pending ? 'opacity-50' : 'hover:border-gold/50'}`}
                   >
                     <span className="t-matrix-number text-[0.72rem] text-gold">{String(c.chapter_number).padStart(2, '0')}</span>
                     <span className="t-ui mt-1 block text-ivory group-hover:text-gold">{c.title}</span>

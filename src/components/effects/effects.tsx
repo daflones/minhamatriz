@@ -150,6 +150,14 @@ export function sparkTravel(x1: number, y1: number, x2: number, y2: number, coun
   dispatchEvent(new CustomEvent('mm:spark-travel', { detail: { x1, y1, x2, y2, count } }));
 }
 
+/** Confete celebratório: três explosões escalonadas de centelhas. */
+export function sparkCelebration() {
+  const w = innerWidth, h = innerHeight;
+  sparkBurst(w * 0.5, h * 0.32, 30);
+  setTimeout(() => sparkBurst(w * 0.28, h * 0.5, 20), 180);
+  setTimeout(() => sparkBurst(w * 0.72, h * 0.45, 20), 340);
+}
+
 /** Camada fixa que renderiza explosões e fluxos de partículas douradas. */
 export function SparkBurstLayer() {
   const ref = useRef<HTMLCanvasElement>(null);

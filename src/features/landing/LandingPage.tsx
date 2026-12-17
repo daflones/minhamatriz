@@ -105,7 +105,7 @@ export function LandingPage() {
           <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
             <div>
               <p className="t-eyebrow text-gold">Mapa demonstrativo</p>
-              <h2 className="t-h2 mt-3 text-ivory">Uma data. Um universo de <em className="editorial-accent">significados.</em></h2>
+              <h2 className="t-h2 mt-3 text-ivory"><StaggerWords>Uma data. Um universo de <em className="editorial-accent">significados.</em></StaggerWords></h2>
               <p className="t-body mt-4 text-lavender">
                 Inspirada na numerologia e nas 22 energias arquetípicas, a Matriz do Destino é um mapa simbólico de diferentes dimensões da sua vida. Explore este exemplo, calculado para 06/10/1987.
               </p>
@@ -155,7 +155,7 @@ export function LandingPage() {
       <Section id="como-funciona">
         <Reveal>
           <p className="t-eyebrow text-gold">O que você descobre</p>
-          <h2 className="t-h2 mt-3 text-ivory">O universo que <em className="editorial-accent">habita em você.</em></h2>
+          <h2 className="t-h2 mt-3 text-ivory"><StaggerWords>O universo que <em className="editorial-accent">habita em você.</em></StaggerWords></h2>
           <div className="mm-landing-discovery mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
               ['Essência e personalidade', 'Como você se percebe? Como se expressa no mundo? Explore essas duas dimensões da sua identidade.'],
@@ -180,7 +180,7 @@ export function LandingPage() {
       <Section id="arquetipos">
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <Reveal><div className="mm-arcana-carousel" role="list" aria-label="Coleção das 22 energias arquetípicas">{Array.from({length:22},(_,i)=>i+1).map((n)=><div key={n} role="listitem" className="mm-landing-card"><ArchetypeCardFrame number={n}/></div>)}</div></Reveal>
-          <Reveal><p className="t-eyebrow text-gold">Conexão Arquetípica</p><h2 className="t-h2 mt-3 text-ivory">As 22 faces <em className="editorial-accent">da alma.</em></h2><p className="t-body mt-4 text-lavender">Cada uma das 22 energias tem sua própria representação arquetípica, com manifestações artísticas feminina e masculina. Contemple seus símbolos e explore suas expressões de luz, sombra e potencial, em conexão com as energias da sua matriz.</p><p className="t-caption mt-3 text-lavender">Ilustrações e conteúdos editoriais em preparação.</p><Button variant="outline" className="mt-6" asChild><Link to="/arquetipos">Conhecer a coleção <ArrowRight className="h-4 w-4"/></Link></Button></Reveal>
+          <Reveal><p className="t-eyebrow text-gold">Conexão Arquetípica</p><h2 className="t-h2 mt-3 text-ivory"><StaggerWords>As 22 faces <em className="editorial-accent">da alma.</em></StaggerWords></h2><p className="t-body mt-4 text-lavender">Cada uma das 22 energias tem sua própria representação arquetípica, com manifestações artísticas feminina e masculina. Contemple seus símbolos e explore suas expressões de luz, sombra e potencial, em conexão com as energias da sua matriz.</p><p className="t-caption mt-3 text-lavender">Ilustrações e conteúdos editoriais em preparação.</p><Button variant="outline" className="mt-6" asChild><Link to="/arquetipos">Conhecer a coleção <ArrowRight className="h-4 w-4"/></Link></Button></Reveal>
         </div>
       </Section>
 
@@ -188,7 +188,7 @@ export function LandingPage() {
       <Section id="leituras">
         <Reveal>
           <p className="t-eyebrow text-gold">Três níveis de leitura</p>
-          <h2 className="t-h2 mt-3 text-ivory">O mapa é apenas <em className="editorial-accent">o começo.</em></h2>
+          <h2 className="t-h2 mt-3 text-ivory"><StaggerWords>O mapa é apenas <em className="editorial-accent">o começo.</em></StaggerWords></h2>
           <p className="t-body mt-4 max-w-2xl text-lavender">Ver suas energias é o primeiro passo. Escolha o quanto deseja aprofundar os significados e relacioná-los à sua história.</p>
           <div className="mt-10 grid gap-4 lg:grid-cols-3">
             {[
@@ -215,7 +215,7 @@ export function LandingPage() {
           <Reveal>
             <div className="mb-6"><MemoryPreview values={demo.karmicKey}/></div>
             <p className="t-eyebrow text-gold">Memórias da Alma</p>
-            <h2 className="t-h2 mt-3 text-ivory">Histórias que <em className="editorial-accent">atravessam o tempo.</em></h2>
+            <h2 className="t-h2 mt-3 text-ivory"><StaggerWords>Histórias que <em className="editorial-accent">atravessam o tempo.</em></StaggerWords></h2>
             <p className="t-body mt-4 text-lavender">
               Três energias compõem a chave kármica da sua matriz. Explore narrativas arquetípicas sobre memórias, aprendizados e possibilidades de integração.
             </p>
@@ -223,7 +223,7 @@ export function LandingPage() {
           <Reveal>
             <div className="mb-6"><CyclePreview chapters={demo.chapters}/></div>
             <p className="t-eyebrow text-gold">Roda da Vida</p>
-            <h2 className="t-h2 mt-3 text-ivory">Cada ciclo, <em className="editorial-accent">uma descoberta.</em></h2>
+            <h2 className="t-h2 mt-3 text-ivory"><StaggerWords>Cada ciclo, <em className="editorial-accent">uma descoberta.</em></StaggerWords></h2>
             <p className="t-body mt-4 text-lavender">
               A cada cinco anos, uma mesa de energias orienta reflexões sobre passado,
               presente e preparação para o futuro, sem previsão de eventos.
@@ -237,7 +237,7 @@ export function LandingPage() {
           <Reveal><ConnectionPreview a={demo.positions.E} b={otherDemo.positions.E} joint={joint.positions.E}/></Reveal>
           <Reveal>
             <p className="t-eyebrow text-gold">Conexão de Almas</p>
-            <h2 className="t-h2 mt-3 text-ivory">Entre bilhões de pessoas, <em className="editorial-accent">nossos caminhos se cruzaram.</em></h2>
+            <h2 className="t-h2 mt-3 text-ivory"><StaggerWords>Entre bilhões de pessoas, <em className="editorial-accent">nossos caminhos se cruzaram.</em></StaggerWords></h2>
             <p className="t-body mt-4 text-lavender">Duas histórias, uma energia compartilhada. Explore o simbolismo dos encontros amorosos, familiares e de amizade.</p>
             <div className="mm-soul-price mt-6 flex items-center gap-4 rounded-2xl border border-gold/30 p-5">
               <Gem className="h-7 w-7 shrink-0 text-gold" aria-hidden="true" />
@@ -262,7 +262,7 @@ export function LandingPage() {
           <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
             <Reveal>
               <p className="t-eyebrow text-gold">Seu Oráculo · Direções para sua jornada</p>
-              <h2 className="t-h2 mt-3 text-ivory">Suas perguntas. Sua matriz. <em className="editorial-accent">Novos caminhos.</em></h2>
+              <h2 className="t-h2 mt-3 text-ivory"><StaggerWords>Suas perguntas. Sua matriz. <em className="editorial-accent">Novos caminhos.</em></StaggerWords></h2>
               <p className="t-lead mt-5 text-lavender">E se você pudesse olhar para suas dúvidas mais pessoais através das energias que compõem sua matriz?</p>
               <p className="t-body mt-4 text-lavender">Da carreira aos relacionamentos, do propósito aos padrões que se repetem: Seu Oráculo foi pensado para transformar o simbolismo do seu mapa em perspectivas e reflexões que fazem sentido para o momento que você está vivendo.</p>
               <p className="t-body mt-4 text-ivory">Não são respostas prontas sobre o futuro. São novas formas de compreender suas possibilidades e escolher seus próximos passos.</p>
@@ -288,7 +288,7 @@ export function LandingPage() {
       <Section id="templo-interior">
         <Reveal>
           <p className="t-eyebrow text-gold">Templo Interior · Integração das energias</p>
-          <h2 className="t-h2 mt-3 text-ivory">Mais do que conhecer sua energia. <em className="editorial-accent">Viver a conexão com ela.</em></h2>
+          <h2 className="t-h2 mt-3 text-ivory"><StaggerWords>Mais do que conhecer sua energia. <em className="editorial-accent">Viver a conexão com ela.</em></StaggerWords></h2>
           <p className="t-lead mt-4 max-w-3xl text-lavender">Sua matriz não precisa terminar na leitura. O Templo Interior é o espaço de transformar a descoberta em vivência, explorando práticas contemplativas relacionadas às energias do seu mapa.</p>
           <div className="mt-8"><TemplePreview energy={demo.positions.E}/></div>
           <p className="t-caption mt-5 text-lavender">Práticas disponibilizadas conforme a publicação do acervo editorial.</p>
@@ -298,7 +298,7 @@ export function LandingPage() {
       <Section id="diario">
         <div className="grid items-center gap-8 lg:grid-cols-2">
           <Reveal><div className="mm-galaxy-panel rounded-2xl p-6 sm:p-8"><div className="mm-landing-journal-preview"><div className="flex items-center gap-2 text-gold"><PenLine className="h-4 w-4"/><span className="t-eyebrow">Nova página</span></div><p className="t-card mt-4 text-ivory">O que está vivo em você hoje?</p><div className="mm-landing-paper-lines mt-3"/><span className="t-caption mt-3 block text-lavender">Prévia do espaço de escrita</span></div></div></Reveal>
-          <Reveal><p className="t-eyebrow text-gold">Meu Diário</p><h2 className="t-h2 mt-3 text-ivory">As páginas <em className="editorial-accent">da sua história.</em></h2><p className="t-body mt-4 text-lavender">Um espaço pessoal para escrever, guardar reflexões e acompanhar as descobertas que deseja levar consigo.</p></Reveal>
+          <Reveal><p className="t-eyebrow text-gold">Meu Diário</p><h2 className="t-h2 mt-3 text-ivory"><StaggerWords>As páginas <em className="editorial-accent">da sua história.</em></StaggerWords></h2><p className="t-body mt-4 text-lavender">Um espaço pessoal para escrever, guardar reflexões e acompanhar as descobertas que deseja levar consigo.</p></Reveal>
         </div>
       </Section>
 
@@ -307,7 +307,7 @@ export function LandingPage() {
         <Reveal>
           <div className="text-center">
             <p className="t-eyebrow text-gold">Jornadas</p>
-            <h2 className="t-h2 mt-3 text-ivory">Descobrir <em className="editorial-accent">· Compreender · Integrar.</em></h2>
+            <h2 className="t-h2 mt-3 text-ivory"><StaggerWords>Descobrir <em className="editorial-accent">· Compreender · Integrar.</em></StaggerWords></h2>
             <p className="t-body mx-auto mt-4 max-w-2xl text-lavender">
               Visualize gratuitamente as 32 posições da sua matriz. Depois, escolha a profundidade da sua leitura: pagamento único, acesso permanente, e cada nível contempla o anterior.
             </p>
@@ -362,7 +362,7 @@ export function LandingPage() {
             <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
               <div>
                 <p className="t-eyebrow text-lavender">Meu Universo · assinatura</p>
-                <h2 className="t-h2 mt-3 text-ivory">A descoberta é apenas <em className="editorial-accent">o começo.</em></h2>
+                <h2 className="t-h2 mt-3 text-ivory"><StaggerWords>A descoberta é apenas <em className="editorial-accent">o começo.</em></StaggerWords></h2>
                 <p className="t-body mt-4 max-w-xl text-lavender">
                   Existem perguntas que surgem com o tempo, conexões que despertam novos
                   sentimentos e ciclos que convidam você a olhar para dentro. Consulte seu
@@ -396,7 +396,7 @@ export function LandingPage() {
       <Section id="faq" className="mm-landing-faq">
         <Reveal>
           <div className="mm-faq-header text-center"><p className="t-eyebrow text-gold">Perguntas frequentes</p>
-          <h2 className="t-h2 mt-3 text-ivory">Antes de começar, <em className="editorial-accent">suas perguntas.</em></h2><p className="t-body mt-4 text-lavender">Conheça os primeiros passos da sua jornada.</p></div>
+          <h2 className="t-h2 mt-3 text-ivory"><StaggerWords>Antes de começar, <em className="editorial-accent">suas perguntas.</em></StaggerWords></h2><p className="t-body mt-4 text-lavender">Conheça os primeiros passos da sua jornada.</p></div>
           <Accordion type="single" collapsible className="mm-faq-list mt-8">
             {[
               ['Posso começar sem pagar?', 'Sim. O cálculo e a visualização da matriz são gratuitos. As leituras aprofundadas e experiências adicionais possuem acessos próprios.'],

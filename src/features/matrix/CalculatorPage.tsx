@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { arcanaById, arcanaRoman, computeNatalMatrix, parseBirthDate, type HouseCode } from '@domain/index';
 import { persistMatrix, persistProfileInfo } from './matrix-persistence';
+import { sparkCelebration } from '@/components/effects/effects';
 import { useMatrix, type GenderOption } from './matrix-context';
 import { useAuth } from '@/features/auth/auth-context';
 import { DateField } from '@/components/domain/DateField';
@@ -52,6 +53,7 @@ export function CalculatorPage() {
     if (!res.error) {
       setProfile({ fullName: name, gender });
       trackEvent('matrix.calculated');
+      sparkCelebration();
       setSelected('E');
       if (window.innerWidth < 1024) setSheetOpen(true);
       // persist versioned snapshot if a session is active (no-op for guests)

@@ -738,3 +738,24 @@ img, svg, video {
 .mm-app-sheet .grid > *:nth-child(3){animation-delay:.06s} .mm-app-sheet .grid > *:nth-child(4){animation-delay:.08s}
 .mm-app-sheet .grid > *:nth-child(5){animation-delay:.1s} .mm-app-sheet .grid > *:nth-child(6){animation-delay:.12s}
 .mm-app-sheet .grid > *:nth-child(n+7){animation-delay:.14s}
+
+/* ── Lote 5: aurora, capítulo vivo, skeleton dourado ────────────────── */
+.mm-aurora { position:absolute; inset:0; pointer-events:none; }
+.mm-aurora::before,.mm-aurora::after { content:''; position:absolute; border-radius:50%; filter:blur(90px); }
+.mm-aurora::before { width:55vw; height:55vw; left:-15%; top:-12%; opacity:.5;
+  background:radial-gradient(circle,rgba(73,53,79,.6),transparent 70%); animation:mm-aurora-drift 26s ease-in-out infinite alternate; }
+.mm-aurora::after { width:46vw; height:46vw; right:-12%; bottom:-10%; opacity:.45;
+  background:radial-gradient(circle,rgba(201,162,39,.17),transparent 70%); animation:mm-aurora-drift 32s ease-in-out infinite alternate-reverse; }
+@keyframes mm-aurora-drift { from { transform:translate(0,0) scale(1); } to { transform:translate(6%,8%) scale(1.12); } }
+
+.mm-chapter-tile { transition:transform .35s cubic-bezier(.22,1,.36,1), border-color .3s, box-shadow .3s; will-change:transform; }
+.mm-chapter-tile:not(:disabled):hover { transform:translateY(-3px); border-color:rgba(212,178,106,.55)!important;
+  box-shadow:0 14px 36px -14px rgba(0,0,0,.7), 0 0 0 1px rgba(212,178,106,.16) inset, 0 0 22px -6px rgba(201,162,39,.25); }
+
+.mm-skeleton { position:relative; overflow:hidden; }
+.mm-skeleton::after { content:''; position:absolute; inset:0; transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(212,178,106,.13) 45%,rgba(212,178,106,.3) 55%,transparent);
+  animation:mm-skeleton-shimmer 1.7s ease-in-out infinite; }
+@keyframes mm-skeleton-shimmer { to { transform:translateX(100%); } }
+
+@media(prefers-reduced-motion:reduce){ .mm-aurora::before,.mm-aurora::after,.mm-skeleton::after{animation:none;} .mm-chapter-tile{transition:none;} .mm-chapter-tile:not(:disabled):hover{transform:none;} }

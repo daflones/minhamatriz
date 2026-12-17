@@ -210,7 +210,9 @@ export function AppLayout() {
     if (location.pathname.startsWith('/app/matriz') || location.pathname === '/calcular') return;
     const node = contentRef.current;
     if (!node?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const animation = node.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+    const animation = node.animate(
+      [{ opacity: .5, filter: 'blur(6px)', transform: 'translateY(10px)' }, { opacity: 1, filter: 'blur(0px)', transform: 'translateY(0)' }],
+      { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
     return () => animation.cancel();
   }, [location.pathname]);
   const { user } = useAuth();
@@ -306,6 +308,7 @@ export function AppLayout() {
             <CelestialBackground variant="minimal" intensity={0.6} speed={0.6} />
             <GalaxyBackground routeKey={location.pathname} quiet={protectedMatrix} intensity={protectedMatrix ? .72 : 1} />
             <BrandAtmosphere showEmblem={!(location.pathname === "/app" || location.pathname.startsWith("/app/matriz") || location.pathname.startsWith("/app/conexoes") || location.pathname.startsWith("/app/arquetipos"))} />
+            {['/app/essencia', '/app/jornada', '/app/memorias', '/app/templo'].some((p) => location.pathname.startsWith(p)) && <div className="mm-aurora" />}
           </div>
           <div ref={contentRef} className="mx-auto w-full min-w-0 max-w-[76rem]">
             <Outlet context={{ user }} />
