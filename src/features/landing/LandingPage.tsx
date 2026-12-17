@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { EssenceOrb, MemoryPortal, OraclePresence } from '@/components/geometria';
+import { ConstellationField, LampGlow, SparkleCursor } from '@/components/effects/effects';
 import { ArrowRight, ChevronRight, CalendarDays, BookOpen, PenLine } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
@@ -52,8 +53,10 @@ export function LandingPage() {
 
   return (
     <div className="mm-landing overflow-hidden">
+      <SparkleCursor />
       {/* 1: Hero */}
-      <Section className="mm-landing-hero grid min-w-0 items-center gap-8 lg:min-h-[min(44rem,85vh)] lg:grid-cols-[1fr_1fr] lg:gap-16">
+      <Section className="mm-landing-hero relative grid min-w-0 items-center gap-8 lg:min-h-[min(44rem,85vh)] lg:grid-cols-[1fr_1fr] lg:gap-16">
+        <ConstellationField />
         <Reveal>
           <p className="t-eyebrow text-gold">Matriz do Destino · 22 energias arquetípicas</p>
           <h1 className="t-display mt-4 text-ivory">
@@ -62,7 +65,8 @@ export function LandingPage() {
           <p className="t-lead mt-6 max-w-xl text-lavender">
             Por que certos padrões se repetem? Quais talentos você ainda não explorou? O que dá sentido às suas escolhas? A partir da sua data de nascimento, descubra uma nova perspectiva sobre si, suas relações e seus ciclos.
           </p>
-          <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap">
+          <div className="relative mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap">
+            <LampGlow />
             <Button size="lg" asChild>
               <Link to="/calcular">
                 Descobrir minha matriz grátis
@@ -310,7 +314,7 @@ export function LandingPage() {
                 items: ['Tudo da Minha Essência', 'Entrevista e linha do tempo pessoal', 'As 16 Mesas da Vida', '30 créditos + 1 Conexão de Almas'],
               },
             ].map((p) => (
-              <div key={p.id} className="mm-galaxy-panel flex flex-col rounded-2xl border border-line p-6">
+              <div key={p.id} className={`mm-galaxy-panel flex flex-col rounded-2xl border border-line p-6${p.badge ? ' mm-plan-featured' : ''}`}>
                 <div className="flex items-center justify-between">
                   <p className="t-eyebrow text-gold">{p.pillar}</p>
                   {p.badge && <span className="t-caption rounded-full border border-gold/40 px-2 py-0.5 text-gold">{p.badge}</span>}

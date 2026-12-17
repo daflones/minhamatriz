@@ -590,3 +590,22 @@ img, svg, video {
 @media(max-width:767px){ .mm-visual-temple { grid-template-columns:minmax(0,1fr); } .mm-visual-temple-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; } .mm-visual-temple-options button { padding:.75rem; gap:.5rem; min-width:0; font-size:.85rem; } .mm-visual-temple-options button > span { overflow-wrap:anywhere; } .mm-visual-temple-options button > svg:last-child { display:none; } .mm-visual-temple-stage { min-height:22rem; } .mm-faq-trigger { padding:1rem; } .mm-faq-answer { padding-inline:1rem; } }
 @media(max-width:420px){ .mm-visual-energy { font-size:.7rem; } .mm-visual-energy .t-caption { font-size:.7rem; } .mm-visual-energy-number { width:2.5rem; height:2.5rem; } .mm-hero-selection { gap:.55rem; } .mm-hero-selection > a { font-size:.7rem; } }
 @media(prefers-reduced-motion:reduce){ .mm-visual-temple-atmosphere,.mm-visual-wave > span,.mm-visual-candle > span { animation:none; } }
+
+/* ── Efeitos premium (docs/UX-PREMIUM-CODEXRUI.md) ─────────────────── */
+.mm-constellation { position:absolute; inset:0; z-index:0; width:100%; height:100%; pointer-events:none; }
+
+.mm-lamp-glow { position:absolute; inset:-40% -30%; z-index:-1; pointer-events:none;
+  background:radial-gradient(ellipse 55% 42% at 50% 58%, rgba(201,162,39,.16), rgba(201,162,39,.05) 45%, transparent 72%);
+  animation:mm-lamp-breathe 7s ease-in-out infinite; }
+@keyframes mm-lamp-breathe { 0%,100% { opacity:.75; transform:scale(1); } 50% { opacity:1; transform:scale(1.05); } }
+
+.mm-sparkle-cursor { position:fixed; inset:0; z-index:60; width:100%; height:100%; pointer-events:none; }
+
+.mm-plan-featured { position:relative; border-color:rgba(201,162,39,.55)!important;
+  box-shadow:0 0 0 1px rgba(201,162,39,.12), 0 18px 50px -18px rgba(201,162,39,.28); }
+.mm-plan-featured::before { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(160deg, rgba(201,162,39,.09), transparent 40%); }
+.mm-galaxy-panel { transition:transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s ease, border-color .45s ease; }
+.mm-galaxy-panel:hover { transform:translateY(-4px); box-shadow:0 22px 60px -24px rgba(0,0,0,.7), 0 0 0 1px rgba(201,162,39,.14) inset; }
+
+@media(prefers-reduced-motion:reduce){ .mm-lamp-glow{animation:none;} .mm-galaxy-panel{transition:none;} .mm-galaxy-panel:hover{transform:none;} }

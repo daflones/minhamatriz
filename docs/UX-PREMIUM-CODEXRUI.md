@@ -1,0 +1,53 @@
+# Memória — Melhoria Premium (referência CodeXr UI)
+
+> **Sempre consultar este arquivo antes de alterar landing, navegação, loading, cards ou efeitos.** O objetivo é manter o Minha Matriz com acabamento premium coeso: dark plum, dourado `#c9a227`/`gold`, serif editorial (Nyght Serif), vibe mística "centelha/constelação".
+
+## Fonte analisada
+
+- `codexrui.com` — catálogo completo: **160 componentes** em 10 categorias (Glassy dashboards 14, Dashboards 43, Login 19, OTP 14, Navigation 30, Buttons/inputs 8, Cards/carousels 6, Cart/payments 13, Animations/effects 9, Pages/apps 4).
+- **Licença**: código-fonte pago (Source code 1.0/2.0, CodeXr UI License — proíbe redistribuição). **Não copiar código**: recriamos os efeitos com código próprio no nosso design system. Ideias/efeitos inspirados, implementação original.
+
+## Princípios de design (permanentes)
+
+1. Movimento = significado: partículas = "centelhas"/estrelas; brilho dourado = lamparina/luz interior; vidro fosco = véu misto.
+2. Efeitos sutis e performáticos — nada que atrapalhe leitura ou carregamento (prefers-reduced-motion respeitado).
+3. Paleta fixa: fundo plum-deep, texto ivory, acento gold; sem cores frias/neon estridentes.
+4. Serif nos títulos (Nyght Serif `--font-editorial`), Satoshi na UI (`--font-ui`).
+
+## Curadoria — o que selecionamos e onde aplicar
+
+### Selecionados (aderentes à marca)
+
+| Componente CodeXr (ref.) | Nosso equivalente | Onde | Status |
+|---|---|---|---|
+| Particle Animation | Campo de partículas "constelação" (canvas, dourado suave, conexões próximas) | Hero da landing + fundos de seção | pendente |
+| Lamp Login | Glow radial de lamparina sob CTA/título | Hero, login, planos | pendente |
+| Apple Style Navbar | Nav flutuante que afina ao scroll + itens que crescem (dock-swell) | Header público/app | pendente |
+| Pricing Cards | Cards de plano com destaque gold no recomendado + hover lift | `PlanosPage`, `PublicPlansPage` | pendente |
+| Loading Screen | Splash "centelha" com logo que acende (upgrade do CentelhaLoading) | Primeiro load do app | pendente |
+| Spider Cursor (conceito) | Trilha de faísca/centelha seguindo o cursor (desktop só) | Landing + app leve | pendente |
+| Hanging Cards | Cards com tilt 3D ao hover | Cards de casas/produtos | pendente |
+| Glassy Navigation Tabs | Dock mobile com indicador luminoso | Nav mobile do app | pendente |
+| Animated Search Bar | Campo que expande com brilho | Oráculo/Diário (quando houver busca) | pendente |
+| Liquid Glass (conceito) | Painéis frosted-glass com borda dourada sutil | Cards de leitura, modais | pendente |
+| SVG Animations | Ícones/ilustrações que se desenham (stroke-dash) | Logo, marcos de seção | pendente |
+
+### Descartados (fora da marca)
+
+- Todos os Dashboards/Admin (admin é funcional, não precisa de glass)
+- OTP (fluxo é magic link, sem código)
+- Cart/payments games, Fly to Cart, Basketball Upload (off-brand)
+- Login temáticos (Rocket, Puzzle, 3D Character — fora do tom)
+- MacBook Scroll, Arrow Game, File, Skeuomorphism, Clothing Store, Chat App
+
+## Lotes de implementação
+
+- **Lote 1 (landing + global)**: constelação de partículas no hero, lamp-glow sob CTA, trilha de centelha no cursor, pricing cards premium — _status: pendente_
+- **Lote 2 (app)**: nav flutuante/dock mobile, glass panels, tilt cards
+- **Lote 3 (polish)**: loading screen, SVG draw-in, search bar animada
+
+## Notas técnicas
+
+- Efeitos em componentes isolados (`src/components/effects/`) — fáceis de desligar.
+- Canvas 2D para partículas (leve, sem libs novas); CSS puro para glow/tilt onde possível.
+- Todos os efeitos respeitam `prefers-reduced-motion` e `matchMedia('(pointer:fine)')` para toques/cursor.
