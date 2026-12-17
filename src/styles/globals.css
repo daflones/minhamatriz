@@ -825,3 +825,18 @@ img, svg, video {
 .mm-arcano-lightbox [aria-label="Fechar"] { display:none; }
 .mm-arcano-lightbox .mm-arcano-enlarged { margin:0 auto; width:min(92vw,34rem,calc(90dvh * 2 / 3)); }
 .mm-arcano-lightbox .mm-arcana-art { border:1px solid rgba(212,178,106,.35); }
+
+/* Lentes de contemplacao do arcano — lista editorial com numerais */
+.mm-lens-list { display:flex; flex-direction:column; width:fit-content; min-width:15rem;
+  border:1px solid #a593b528; border-radius:.9rem; overflow:hidden;
+  background:linear-gradient(160deg,#30253959,#19152173); }
+.mm-lens-item { display:flex; align-items:center; justify-content:space-between; gap:2rem;
+  padding:.68rem 1rem .68rem 1.15rem; text-align:left; color:#a593b5;
+  font-family:var(--font-ui); font-size:.78rem; letter-spacing:.05em;
+  transition:background .3s,color .3s; }
+.mm-lens-item + .mm-lens-item { border-top:1px solid #a593b514; }
+.mm-lens-item:hover { background:#49354f33; color:#f2ebdd; }
+.mm-lens-num { font-family:var(--font-editorial); font-size:.72rem; color:#bca17466; transition:color .3s; }
+.mm-lens-item.is-active { background:linear-gradient(105deg,#49354f,#49354f3d); color:#d4b26a;
+  box-shadow:inset 2px 0 0 #bca174, inset 0 0 18px #bca17412; }
+.mm-lens-item.is-active .mm-lens-num { color:#d4b26a; }

@@ -4,7 +4,6 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import { ARCANA, arcanaRoman } from '@domain/index';
 import { ArchetypeCardFrame } from './ArchetypeGallery';
 import { ArcanoLibraryActions } from './PersonalLibrary';
-import { EnergyManifestations } from './EnergyManifestations';
 import { useMatrix } from '@/features/matrix/matrix-context';
 import { SectionBody } from '@/features/matrix/HouseReadingPage';
 import { useArcanaProfile, useArcanaRepresentation, usePublishedPractices, useEnergyManifestations, useEditorialMediaUrl } from '@/features/reading/content-service';
@@ -109,20 +108,18 @@ export function ArcanoDetailPage() {
 
           <div className="mt-7">
             <p className="t-eyebrow text-lavender">Simbolismo arquetípico</p>
-            <div className="mt-3 flex w-fit min-w-[13rem] flex-col gap-0.5" role="tablist" aria-label="Lentes de contemplação">
-              {[...PROFILE_TABS, ...REPRESENTATIONS].map((r) => (
+            <div className="mm-lens-list mt-3" role="tablist" aria-label="Lentes de contemplação">
+              {[...PROFILE_TABS, ...REPRESENTATIONS].map((r, i) => (
                 <button
                   key={r.key}
+                  type="button"
                   role="tab"
                   aria-selected={rep === r.key}
                   onClick={() => setRep(r.key)}
-                  className={`rounded-md border-l-2 px-3 py-2 text-left t-caption transition-colors ${
-                    rep === r.key
-                      ? 'border-gold bg-gold/10 text-gold'
-                      : 'border-transparent text-lavender hover:bg-plum/50 hover:text-ivory'
-                  }`}
+                  className={`mm-lens-item${rep === r.key ? ' is-active' : ''}`}
                 >
-                  {r.label}
+                  <span className="mm-lens-label">{r.label}</span>
+                  <span className="mm-lens-num" aria-hidden="true">{arcanaRoman(i + 1)}</span>
                 </button>
               ))}
             </div>
@@ -141,8 +138,6 @@ export function ArcanoDetailPage() {
           <ArcanaRepPanel arcanaId={arcana.id} representation={rep} repLabel={REPRESENTATIONS.find((r) => r.key === rep)?.label ?? rep} arcanaName={arcana.name} />
         )}
       </section>
-
-      <EnergyManifestations energyId={arcana.id} energyName={arcana.name} />
 
       <EnergyPractices arcanaId={arcana.id} />
     </article>
