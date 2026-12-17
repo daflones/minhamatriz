@@ -152,10 +152,32 @@ export const MatrixDiagram = memo(function MatrixDiagram({
             for (let j = 0; j < 9; j++) {
               const k = seg + j / 8;
               const p = wheelPoint(k);
-              const isAnchor = j === 0 || j === 8;
+              const isAnchor = j === 0;
               const isMarco = j === 4;
               const iv = wheelIntervals.find((w) => w.segmentIndex === seg && w.pointIndex === j);
-              if (isAnchor) continue;
+              if (j === 8) continue; // âncora compartilhada: desenhada como j=0 do segmento seguinte
+              if (isAnchor) {
+                marks.push(
+                  <g key={`${seg}-${j}`}>
+                    <circle cx={p.x} cy={p.y} r="19" fill="#221B2E" stroke="#BCA174" strokeOpacity="0.85" strokeWidth="1.8" />
+                    {iv && (
+                      <text
+                        x={p.x}
+                        y={p.y}
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        fontSize={16}
+                        fontFamily="Satoshi, sans-serif"
+                        fontWeight={700}
+                        fill="#F2EBDD"
+                      >
+                        {iv.arcanaId}
+                      </text>
+                    )}
+                  </g>,
+                );
+                continue;
+              }
               marks.push(
                 <g key={`${seg}-${j}`}>
                   {isMarco ? (
@@ -164,18 +186,34 @@ export const MatrixDiagram = memo(function MatrixDiagram({
                     <circle cx={p.x} cy={p.y} r="3.4" fill="#A593B5" />
                   )}
                   {iv && (
-                    <text
-                      x={wheelPoint(k, R_LABEL).x}
-                      y={wheelPoint(k, R_LABEL).y}
-                      textAnchor="middle"
-                      dominantBaseline="middle"
-                      fontSize={isMarco ? 11 : 9.5}
-                      fontFamily="Satoshi, sans-serif"
-                      fontWeight={isMarco ? 700 : 400}
-                      fill={isMarco ? '#BCA174' : '#A593B5'}
-                    >
-                      {iv.label}
-                    </text>
+                    <>
+                      {/* energia do ponto — fora do anel */}
+                      <text
+                        x={wheelPoint(k, R_LABEL).x}
+                        y={wheelPoint(k, R_LABEL).y}
+                        textAnchor="middle"
+                        dominantBaseline="middle"
+                        fontSize={isMarco ? 13 : 12}
+                        fontFamily="Satoshi, sans-serif"
+                        fontWeight={700}
+                        fill={isMarco ? '#BCA174' : '#F2EBDD'}
+                      >
+                        {iv.arcanaId}
+                      </text>
+                      {/* intervalo de anos — dentro do anel */}
+                      <text
+                        x={wheelPoint(k, R_WHEEL - 38).x}
+                        y={wheelPoint(k, R_WHEEL - 38).y}
+                        textAnchor="middle"
+                        dominantBaseline="middle"
+                        fontSize={8.5}
+                        fontFamily="Satoshi, sans-serif"
+                        fontWeight={isMarco ? 700 : 400}
+                        fill={isMarco ? '#BCA174' : '#A593B5'}
+                      >
+                        {iv.label}
+                      </text>
+                    </>
                   )}
                 </g>,
               );
