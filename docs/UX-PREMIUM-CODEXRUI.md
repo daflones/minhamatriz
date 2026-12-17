@@ -50,6 +50,10 @@
 - **Efeitos de navegação**: `sparkBurst`/`sparkTravel`/`sparkCelebration` em `effects.tsx` — centelhas viajam do item ativo ao novo (sidebar+dock, evento `mm:spark-travel`), burst no clique (`mm:spark-burst`), confete em conquistas (matriz calculada, leitura publicada)
 - **Lote 5**: transição de página com blur+dissolve no AppLayout, aurora de fundo (`.mm-aurora` em essencia/jornada/memorias/templo), capítulos `.mm-chapter-tile` hover dourado, `.mm-skeleton` shimmer dourado, `StaggerWords` em todos os h2 da landing — _dock scroll-aware descartado pelo usuário_
 - **Cursor customizado**: implementado e **revertido a pedido do usuário** — não recriar
+- **Pós-Lote 5 (leituras)**: ficha de casa = acordeão 1-aberto (`.mm-reading-acc`) dentro de painel `.mm-reading-panel` estilo Memórias; título em `TiltCard` glass (`.mm-reading-title`); `SectionBody` enriquecido — `**Termo:**` → linhas de definição douradas (`.mm-def-*`), listas `✦`/romanos (`.mm-md-ul/ol`), `> ` → epígrafe (`.mm-quote-block`), `“…”` → `.mm-say`; ordem editorial das seções (`SECTION_ORDER`)
+- **Pós-Lote 5 (arcano)**: abas Fundamentos/Luz e Sombra/Integração/Meditações + Mitologia/Cosmovisão/Natureza agrupadas por keywords; lentes como lista editorial com numerais (`.mm-lens-*`); arte feminina/masculina com flip + lightbox sem chrome (`.mm-modal-lightbox`)
+- **Pós-Lote 5 (roda da vida)**: octógono (não círculo), marcos uniformes 20%–80% da aresta, energia fora (+16px) e intervalo dentro (+17px perpendicular) em 6.5px, âncoras = nós grandes, marco ○ 4px rotula o PONTO MÉDIO (`45 anos`), ♥/$ no canal amor/dinheiro, sem letras de casa
+- **Pós-Lote 5 (tilt global)**: `TiltDelegate` — tilt 3D em qualquer elemento com `data-tilt="max"` (delegação, sem wrapper); intensidades: leituras 3, dashboard/módulos 4–7, biblioteca/diário 4–5, arte 9, admin 2; filete dourado percorre a borda seguindo o cursor (anel mascarado via mask-composite)
 
 ## Notas técnicas
 
