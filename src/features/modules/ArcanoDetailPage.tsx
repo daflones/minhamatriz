@@ -7,7 +7,7 @@ import { ArcanoLibraryActions } from './PersonalLibrary';
 import { EnergyManifestations } from './EnergyManifestations';
 import { useMatrix } from '@/features/matrix/matrix-context';
 import { SectionBody } from '@/features/matrix/HouseReadingPage';
-import { useArcanaProfile, useArcanaRepresentation, usePublishedPractices } from '@/features/reading/content-service';
+import { useArcanaProfile, useArcanaRepresentation, usePublishedPractices, useEnergyManifestations, useEditorialMediaUrl } from '@/features/reading/content-service';
 import { Button } from '@/components/ui/button';
 import { ContentPending, EmptyState } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
@@ -78,17 +78,17 @@ export function ArcanoDetailPage() {
         <div className="mm-arcano-display">
           <Dialog key={arcana.id}>
             <DialogTrigger asChild>
-              <button type="button" className="mm-arcano-art-button" aria-label="Ampliar moldura da energia">
-                <ArchetypeCardFrame number={arcana.id} />
-                <span><Maximize2 className="h-4 w-4" /> Ampliar moldura</span>
+              <button type="button" className="mm-arcano-art-button" aria-label="Ampliar arte da energia">
+                <ArcanaFlipArt arcanaId={arcana.id} arcanaName={arcana.name} />
+                <span><Maximize2 className="h-4 w-4" /> Ampliar arte</span>
               </button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>{arcana.name}</DialogTitle>
-                <DialogDescription>Moldura provisória. Obra oficial em preparação.</DialogDescription>
+                <DialogDescription>Manifestações feminina e masculina da energia.</DialogDescription>
               </DialogHeader>
-              <div className="mm-arcano-enlarged"><ArchetypeCardFrame number={arcana.id} /></div>
+              <div className="mm-arcano-enlarged"><ArcanaFlipArt arcanaId={arcana.id} arcanaName={arcana.name} /></div>
             </DialogContent>
           </Dialog>
         </div>
@@ -158,6 +158,27 @@ function EnergyPractices({ arcanaId }: { arcanaId: number }) {
       </ul>
     </section>
   );
+}
+
+/** Arte oficial da energia: gira entre manifestacao feminina e masculina quando ambas publicadas. */
+function ArcanaFlipArt({ arcanaId, arcanaName }: { arcanaId: number; arcanaName: string }) {
+  const { data: mans } = useEnergyManifestations(arcanaId);
+  const fem = mans?.find((m) => m.manifestation === 'feminina' && m.imagePath)?.imagePath ?? null;
+  const mas = mans?.find((m) => m.manifestation === 'masculina' && m.imagePath)?.imagePath ?? null;
+  const femUrl = useEditorialMediaUrl(fem);
+  const masUrl = useEditorialMediaUrl(mas);
+  const f = femUrl.data;
+  const m = masUrl.data;
+  if (f && m) {
+    return (
+      <div className="mm-arcana-flip">
+        <img className="mm-arcana-art" src={f} alt={`${arcanaName} — manifestação feminina`} draggable={false} />
+        <img className="mm-arcana-art" src={m} alt={`${arcanaName} — manifestação masculina`} draggable={false} />
+      </div>
+    );
+  }
+  if (f || m) return <img className="mm-arcana-art" src={f ?? m!} alt={arcanaName} draggable={false} />;
+  return <ArchetypeCardFrame number={arcanaId} />;
 }
 
 function ArcanaProfilePanel({ title, sections, arcanaName }: { title?: string; sections?: { heading: string; text: string }[]; arcanaName: string }) {
