@@ -4,7 +4,6 @@ import { Toaster } from 'sonner';
 import { queryClient } from '@/lib/query-client';
 import { AuthProvider } from '@/features/auth/auth-context';
 import { MatrixProvider } from '@/features/matrix/matrix-context';
-import { CustomCursor } from '@/components/effects/effects';
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
@@ -12,7 +11,6 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       <TooltipProvider delayDuration={300}>
         <AuthProvider>
           <MatrixProvider>
-            <CustomCursor />
             {children}
             <Toaster
             theme="dark"
