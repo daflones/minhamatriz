@@ -724,3 +724,13 @@ img, svg, video {
 .mm-soul-price { background:linear-gradient(150deg, rgba(201,162,39,.09), rgba(73,53,79,.35)); }
 
 @media(prefers-reduced-motion:reduce){ .mm-stagger-word{opacity:1;transform:none;} .mm-magnetic{transition:none;} .mm-border-flow::after{animation:none;} }
+
+/* ── Sheet mobile do app — acabamento premium ──────────────────────── */
+.mm-app-sheet { background:linear-gradient(170deg,#2a1f38 0%,#1c1528 55%,#150f1f 100%);
+  border-right:1px solid rgba(201,162,39,.22)!important; scrollbar-width:none; }
+.mm-app-sheet::-webkit-scrollbar { display:none; }
+.mm-app-sheet .mm-nav-item { animation:mm-rise-in .32s cubic-bezier(.22,1,.36,1) backwards; }
+.mm-app-sheet li:nth-child(1) .mm-nav-item{animation-delay:.03s} .mm-app-sheet li:nth-child(2) .mm-nav-item{animation-delay:.05s}
+.mm-app-sheet li:nth-child(3) .mm-nav-item{animation-delay:.07s} .mm-app-sheet li:nth-child(4) .mm-nav-item{animation-delay:.09s}
+.mm-app-sheet li:nth-child(5) .mm-nav-item{animation-delay:.11s} .mm-app-sheet li:nth-child(6) .mm-nav-item{animation-delay:.13s}
+.mm-app-sheet li:nth-child(n+7) .mm-nav-item{animation-delay:.15s}

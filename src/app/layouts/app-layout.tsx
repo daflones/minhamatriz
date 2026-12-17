@@ -134,17 +134,17 @@ function UserMenu({ collapsed }: { collapsed?: boolean }) {
   const navigate = useNavigate();
   return (
     <div className={cn('mt-auto flex flex-col gap-2 border-t border-line pt-4', collapsed && 'items-center')}>
-      <NavLink
-        to="/app/perfil"
-        className={cn('flex items-center gap-3 rounded-lg px-3 py-2 text-lavender hover:bg-plum/50 hover:text-ivory', collapsed && 'justify-center px-2')}
-      >
-        <CircleUser className="h-5 w-5 shrink-0" />
-        {!collapsed && (
-          <span className="t-caption truncate">
-            {user?.email ?? 'Conta local'}
-          </span>
-        )}
-      </NavLink>
+      {!collapsed && (
+        <NavLink to="/app/perfil" className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-lavender hover:text-ivory">
+          <CircleUser className="h-4 w-4 shrink-0 text-gold" />
+          <span className="t-caption truncate">{user?.email ?? 'Conta local'}</span>
+        </NavLink>
+      )}
+      {collapsed && (
+        <NavLink to="/app/perfil" className="rounded-lg p-2 text-lavender hover:bg-plum/50 hover:text-ivory" aria-label="Perfil">
+          <CircleUser className="h-5 w-5" />
+        </NavLink>
+      )}
       <button
         type="button"
         onClick={async () => {
@@ -235,7 +235,7 @@ export function AppLayout() {
                   <PanelLeftOpen className="h-5 w-5" />
                 </button>
               </SheetTrigger>
-              <SheetContent side="left" className="flex w-72 flex-col overflow-y-auto p-5 pb-8">
+              <SheetContent side="left" className="mm-app-sheet flex w-[19rem] flex-col overflow-y-auto p-5 pb-8">
                 <SheetHeader>
                   <SheetTitle className="flex items-center gap-3">
                     <LogoSymbol className="h-8 w-8 text-gold" />
