@@ -145,7 +145,12 @@ export function sparkBurst(x: number, y: number, count = 18) {
   dispatchEvent(new CustomEvent('mm:spark-burst', { detail: { x, y, count } }));
 }
 
-/** Camada fixa que renderiza explosões de partículas douradas (desintegração). */
+/** Envia centelhas viajando de (x1,y1) para (x2,y2) — "alimenta" o destino. */
+export function sparkTravel(x1: number, y1: number, x2: number, y2: number, count = 16) {
+  dispatchEvent(new CustomEvent('mm:spark-travel', { detail: { x1, y1, x2, y2, count } }));
+}
+
+/** Camada fixa que renderiza explosões e fluxos de partículas douradas. */
 export function SparkBurstLayer() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -156,7 +161,8 @@ export function SparkBurstLayer() {
     if (!ctx) return;
 
     type P = { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number };
-    let parts: P[] = [], raf = 0;
+    type T = { x1: number; y1: number; x2: number; y2: number; cx: number; cy: number; delay: number; dur: number; life: number; r: number; px: number; py: number };
+    let parts: P[] = [], travelers: T[] = [], raf = 0;
     const fit = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
 
     const onBurst = (e: Event) => {
@@ -168,8 +174,45 @@ export function SparkBurstLayer() {
       if (!raf) raf = requestAnimationFrame(draw);
     };
 
+    const onTravel = (e: Event) => {
+      const { x1, y1, x2, y2, count } = (e as CustomEvent).detail as { x1: number; y1: number; x2: number; y2: number; count: number };
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      const nx = -(y2 - y1), ny = x2 - x1, nl = Math.hypot(nx, ny) || 1;
+      for (let i = 0; i < count; i++) {
+        const off = (Math.random() - 0.5) * 90;
+        travelers.push({
+          x1: x1 + (Math.random() - 0.5) * 10, y1: y1 + (Math.random() - 0.5) * 10, x2, y2,
+          cx: mx + (nx / nl) * off, cy: my + (ny / nl) * off,
+          delay: i * 2.4, dur: 26 + Math.random() * 20, life: 0, r: 0.9 + Math.random() * 1.4, px: x1, py: y1,
+        });
+      }
+      if (!raf) raf = requestAnimationFrame(draw);
+    };
+
     const draw = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      travelers = travelers.filter((t) => {
+        t.life++;
+        if (t.life <= t.delay) return true;
+        const k = Math.min(1, (t.life - t.delay) / t.dur);
+        const e2 = k * k * (3 - 2 * k);
+        const u = 1 - e2;
+        const x = u * u * t.x1 + 2 * u * e2 * t.cx + e2 * e2 * t.x2;
+        const y = u * u * t.y1 + 2 * u * e2 * t.cy + e2 * e2 * t.y2;
+        ctx.beginPath(); ctx.moveTo(t.px, t.py); ctx.lineTo(x, y);
+        ctx.strokeStyle = `rgba(212,178,106,${0.75 * (1 - k * 0.4)})`; ctx.lineWidth = t.r; ctx.lineCap = 'round';
+        ctx.shadowColor = 'rgba(212,178,106,.85)'; ctx.shadowBlur = 7;
+        ctx.stroke(); ctx.shadowBlur = 0;
+        t.px = x; t.py = y;
+        if (k >= 1) {
+          for (let j = 0; j < 3; j++) {
+            const a = Math.random() * Math.PI * 2;
+            parts.push({ x: t.x2, y: t.y2, vx: Math.cos(a) * 0.8, vy: Math.sin(a) * 0.8 - 0.4, life: 0, max: 18 + Math.random() * 14, r: 0.6 + Math.random() });
+          }
+          return false;
+        }
+        return true;
+      });
       parts = parts.filter((p) => ++p.life < p.max);
       for (const p of parts) {
         p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.985;
@@ -179,13 +222,17 @@ export function SparkBurstLayer() {
         ctx.shadowColor = 'rgba(212,178,106,.9)'; ctx.shadowBlur = 8 * k;
         ctx.fill(); ctx.shadowBlur = 0;
       }
-      raf = parts.length ? requestAnimationFrame(draw) : 0;
+      raf = parts.length || travelers.length ? requestAnimationFrame(draw) : 0;
     };
 
     fit();
     addEventListener('resize', fit);
     addEventListener('mm:spark-burst', onBurst);
-    return () => { cancelAnimationFrame(raf); removeEventListener('resize', fit); removeEventListener('mm:spark-burst', onBurst); };
+    addEventListener('mm:spark-travel', onTravel);
+    return () => {
+      cancelAnimationFrame(raf); removeEventListener('resize', fit);
+      removeEventListener('mm:spark-burst', onBurst); removeEventListener('mm:spark-travel', onTravel);
+    };
   }, []);
 
   return <canvas ref={ref} className="mm-sparkle-cursor" aria-hidden="true" />;

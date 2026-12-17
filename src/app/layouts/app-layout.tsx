@@ -19,7 +19,7 @@ import { ModuleSearch } from '@/features/app/ModuleSearch';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useAdminRole, ADMIN_ROLES } from '@/features/admin/admin-service';
-import { SparkBurstLayer, sparkBurst } from '@/components/effects/effects';
+import { SparkBurstLayer, sparkBurst, sparkTravel } from '@/components/effects/effects';
 
 interface NavItem {
   to: string;
@@ -70,6 +70,19 @@ const BOTTOM_NAV: NavItem[] = [
   { to: '/app/perfil', label: 'Eu', icon: Moon },
 ];
 
+function navSpark(e: React.MouseEvent, activeSelector: string) {
+  const target = e.currentTarget as HTMLElement;
+  const prev = target.closest('nav')?.querySelector(activeSelector) as HTMLElement | null;
+  const r = target.getBoundingClientRect();
+  const x2 = r.left + r.width / 2, y2 = r.top + r.height / 2;
+  if (prev && prev !== target) {
+    const pr = prev.getBoundingClientRect();
+    sparkTravel(pr.left + pr.width / 2, pr.top + pr.height / 2, x2, y2);
+  } else {
+    sparkBurst(x2, y2, 12);
+  }
+}
+
 function NavList({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
   const indicatorId = React.useId();
   const reduced = useReducedMotion();
@@ -94,7 +107,7 @@ function NavList({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: 
                 <NavLink
                   to={item.to}
                   end={item.end}
-                  onClick={(e) => { sparkBurst(e.clientX, e.clientY); onNavigate?.(); }}
+                  onClick={(e) => { navSpark(e, '.mm-nav-active'); onNavigate?.(); }}
                   title={item.label}
                   className={({ isActive }) =>
                     cn(
@@ -276,7 +289,7 @@ export function AppLayout() {
               key={item.to}
               to={item.to}
               end={item.end}
-              onClick={(e) => sparkBurst(e.clientX, e.clientY, 14)}
+              onClick={(e) => navSpark(e, '.mm-dock-link.is-active')}
               className={({ isActive }) =>
                 cn(
                   'mm-bottom-link mm-dock-link relative flex flex-1 flex-col items-center justify-center gap-1 text-lavender transition-colors',
