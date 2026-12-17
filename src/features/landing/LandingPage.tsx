@@ -85,9 +85,14 @@ function ArcanaCarousel() {
     if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let raf = 0;
     let dragging = false;
+    let dir = 1;
     const tick = () => {
       const half = el.scrollWidth / 2;
-      if (!dragging) el.scrollLeft += 0.35;
+      if (!dragging) {
+        el.scrollLeft += dir * 0.5;
+        if (dir > 0 && el.scrollLeft >= half - el.clientWidth) dir = -1;
+        else if (dir < 0 && el.scrollLeft <= 0) dir = 1;
+      }
       if (el.scrollLeft >= half) el.scrollLeft -= half;
       if (el.scrollLeft < 0) el.scrollLeft += half;
       raf = requestAnimationFrame(tick);
