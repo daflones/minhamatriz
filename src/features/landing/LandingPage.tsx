@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { EssenceOrb, MemoryPortal, OraclePresence } from '@/components/geometria';
-import { ConstellationField, LampGlow, SparkleCursor } from '@/components/effects/effects';
+import { ConstellationField, LampGlow, SparkleCursor, TiltCard } from '@/components/effects/effects';
 import { ArrowRight, ChevronRight, CalendarDays, BookOpen, PenLine } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
@@ -314,7 +314,8 @@ export function LandingPage() {
                 items: ['Tudo da Minha Essência', 'Entrevista e linha do tempo pessoal', 'As 16 Mesas da Vida', '30 créditos + 1 Conexão de Almas'],
               },
             ].map((p) => (
-              <div key={p.id} className={`mm-galaxy-panel flex flex-col rounded-2xl border border-line p-6${p.badge ? ' mm-plan-featured' : ''}`}>
+              <TiltCard key={p.id} className="h-full">
+              <div className={`mm-galaxy-panel flex h-full flex-col rounded-2xl border border-line p-6${p.badge ? ' mm-plan-featured mm-glass-panel' : ''}`}>
                 <div className="flex items-center justify-between">
                   <p className="t-eyebrow text-gold">{p.pillar}</p>
                   {p.badge && <span className="t-caption rounded-full border border-gold/40 px-2 py-0.5 text-gold">{p.badge}</span>}
@@ -332,6 +333,7 @@ export function LandingPage() {
                   <Link to="/calcular">Começar pela matriz <ArrowRight className="h-4 w-4" /></Link>
                 </Button>
               </div>
+              </TiltCard>
             ))}
           </div>
         </Reveal>

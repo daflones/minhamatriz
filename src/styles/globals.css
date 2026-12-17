@@ -609,3 +609,31 @@ img, svg, video {
 .mm-galaxy-panel:hover { transform:translateY(-4px); box-shadow:0 22px 60px -24px rgba(0,0,0,.7), 0 0 0 1px rgba(201,162,39,.14) inset; }
 
 @media(prefers-reduced-motion:reduce){ .mm-lamp-glow{animation:none;} .mm-galaxy-panel{transition:none;} .mm-galaxy-panel:hover{transform:none;} }
+
+/* ── Lote 2: nav flutuante, dock luminoso, tilt, glass ─────────────── */
+/* Topbar pública: encolhe e ganha profundidade ao rolar */
+.mm-topbar .mm-topbar-inner { height:4rem; transition:height .35s cubic-bezier(.22,1,.36,1); }
+.mm-topbar.mm-topbar-slim .mm-topbar-inner { height:3.25rem; }
+.mm-topbar.mm-topbar-slim { background:rgba(13,10,18,.94)!important; box-shadow:0 10px 34px -14px rgba(0,0,0,.75), 0 0 0 1px rgba(201,162,39,.07) inset; }
+
+/* Dock mobile: indicador de lamparina sob o item ativo */
+.mm-mobile-nav { border-radius:1.1rem 1.1rem 0 0; box-shadow:0 -14px 40px -18px rgba(0,0,0,.8); }
+.mm-dock-link { position:relative; }
+.mm-dock-indicator { position:absolute; top:.4rem; left:50%; translate:-50% 0; width:3rem; height:1.9rem; border-radius:999px;
+  background:radial-gradient(ellipse at 50% 0%, rgba(201,162,39,.34), rgba(201,162,39,.1) 60%, transparent);
+  box-shadow:0 -2px 14px rgba(201,162,39,.35); pointer-events:none; }
+.mm-dock-link.is-active .mm-dock-dot { opacity:1; transform:scale(1); }
+.mm-dock-dot { position:absolute; top:.14rem; left:50%; translate:-50% 0; width:.3rem; height:.3rem; border-radius:999px;
+  background:#d4b26a; box-shadow:0 0 8px rgba(212,178,106,.9); opacity:0; transform:scale(.4); transition:.3s; }
+
+/* Tilt card */
+.mm-tilt-card { transition:transform .5s cubic-bezier(.22,1,.36,1); transform-style:preserve-3d; will-change:transform; }
+.mm-tilt-card::after { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .4s;
+  background:radial-gradient(circle at var(--mm-tilt-x,50%) var(--mm-tilt-y,50%), rgba(212,178,106,.14), transparent 55%); }
+.mm-tilt-card:hover::after { opacity:1; }
+
+/* Painel glass premium: frosted + filete dourado */
+.mm-glass-panel { background:linear-gradient(160deg, rgba(35,26,46,.72), rgba(19,14,28,.78)); backdrop-filter:blur(14px);
+  border:1px solid rgba(201,162,39,.22); box-shadow:0 20px 55px -25px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.03) inset; }
+
+@media(prefers-reduced-motion:reduce){ .mm-topbar .mm-topbar-inner{transition:none;} .mm-tilt-card{transition:none;} .mm-dock-dot{transition:none;} }

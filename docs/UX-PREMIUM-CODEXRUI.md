@@ -43,7 +43,7 @@
 ## Lotes de implementação
 
 - **Lote 1 (landing + global)**: constelação de partículas no hero, lamp-glow sob CTA, trilha de centelha no cursor, pricing cards premium — _status: ✅ implementado (`src/components/effects/effects.tsx`, classes `.mm-constellation/.mm-lamp-glow/.mm-sparkle-cursor/.mm-plan-featured`)_
-- **Lote 2 (app)**: nav flutuante/dock mobile, glass panels, tilt cards
+- **Lote 2 (app)**: nav flutuante/dock mobile, glass panels, tilt cards — _status: ✅ topbar pública afina no scroll (`.mm-topbar-slim`), dock mobile com indicador-lamparina deslizante (`.mm-dock-indicator/.mm-dock-dot`, layoutId `mm-dock-glow`), `TiltCard` nos cards de jornada, utilitário `.mm-glass-panel` no plano destaque_
 - **Lote 3 (polish)**: loading screen, SVG draw-in, search bar animada
 
 ## Notas técnicas

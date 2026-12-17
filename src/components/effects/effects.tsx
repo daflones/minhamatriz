@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 const finePointer = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer:fine)').matches;
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -107,4 +107,35 @@ export function SparkleCursor() {
   }, []);
 
   return <canvas ref={ref} className="mm-sparkle-cursor" aria-hidden="true" />;
+}
+
+/** Card com tilt 3D suave ao hover + reflexo dourado que segue o mouse. */
+export function TiltCard({ children, className = '', max = 7 }: { children: ReactNode; className?: string; max?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !finePointer() || reducedMotion()) return;
+    let raf = 0;
+    const onMove = (e: MouseEvent) => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        el.style.transform = `perspective(900px) rotateX(${(-py * max).toFixed(2)}deg) rotateY(${(px * max).toFixed(2)}deg) translateY(-4px)`;
+        el.style.setProperty('--mm-tilt-x', `${(px * 100 + 50).toFixed(1)}%`);
+        el.style.setProperty('--mm-tilt-y', `${(py * 100 + 50).toFixed(1)}%`);
+      });
+    };
+    const onLeave = () => {
+      cancelAnimationFrame(raf);
+      el.style.transform = '';
+    };
+    el.addEventListener('mousemove', onMove);
+    el.addEventListener('mouseleave', onLeave);
+    return () => { cancelAnimationFrame(raf); el.removeEventListener('mousemove', onMove); el.removeEventListener('mouseleave', onLeave); };
+  }, [max]);
+
+  return <div ref={ref} className={`mm-tilt-card ${className}`}>{children}</div>;
 }

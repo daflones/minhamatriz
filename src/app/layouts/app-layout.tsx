@@ -275,14 +275,20 @@ export function AppLayout() {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  'mm-bottom-link flex flex-1 flex-col items-center justify-center gap-1 text-lavender transition-colors',
+                  'mm-bottom-link mm-dock-link relative flex flex-1 flex-col items-center justify-center gap-1 text-lavender transition-colors',
                   'hover:text-ivory focus-visible:bg-plum/40',
-                  isActive && 'text-gold',
+                  isActive && 'is-active text-gold',
                 )
               }
             >
-              <item.icon className="h-5 w-5" />
-              <span className="text-[0.65rem] font-medium">{item.label}</span>
+              {({ isActive }) => (
+                <>
+                  {isActive && <motion.span aria-hidden="true" className="mm-dock-indicator" layoutId="mm-dock-glow" transition={{ type: 'spring', stiffness: 380, damping: 38 }} />}
+                  <span aria-hidden="true" className="mm-dock-dot" />
+                  <item.icon className="relative z-10 h-5 w-5" />
+                  <span className="relative z-10 text-[0.65rem] font-medium">{item.label}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </nav>

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
 import { BrandAtmosphere } from '@/components/brand/BrandAtmosphere';
@@ -8,11 +9,18 @@ import { GalaxyBackground } from '@/components/ui/galaxy-background';
 
 export function PublicLayout() {
   const { pathname } = useLocation();
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    addEventListener('scroll', onScroll, { passive: true });
+    return () => removeEventListener('scroll', onScroll);
+  }, []);
   return (
     <div className="mm-public-shell flex min-h-screen flex-col">
       <a href="#conteudo" className="skip-link">Ir para o conteúdo</a>
-      <header className="mm-topbar sticky top-0 z-40 border-b border-line/60 bg-obsidian/85 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-[76rem] items-center justify-between px-4 lg:px-6">
+      <header className={`mm-topbar sticky top-0 z-40 border-b border-line/60 bg-obsidian/85 backdrop-blur${scrolled ? ' mm-topbar-slim' : ''}`}>
+        <div className="mm-topbar-inner mx-auto flex w-full max-w-[76rem] items-center justify-between px-4 lg:px-6">
           <Link to="/" className="flex items-center gap-3" aria-label="Minha Matriz — página inicial">
             <LogoSymbol className="h-9 w-9 text-gold" />
             <span className="hidden flex-col justify-center leading-none sm:flex">
