@@ -174,10 +174,10 @@ function ArcanaProfilePanel({ title, sections, arcanaName }: { title?: string; s
     <div className="prose-reading rounded-2xl border border-line bg-plum-deep/60 p-6">
       {title && <h3 className="t-card text-ivory">{title}</h3>}
       {sections.map((s) => (
-        <section key={s.heading} className="mt-4">
-          <h4 className="t-ui text-gold">{s.heading}</h4>
-          <div className="t-body mt-2 text-lavender"><SectionBody text={s.text} /></div>
-        </section>
+        <div key={s.heading} className="mt-5">
+          <p className="t-eyebrow mb-2 text-gold">{s.heading}</p>
+          <div className="t-body text-lavender"><SectionBody text={s.text} /></div>
+        </div>
       ))}
     </div>
   );
