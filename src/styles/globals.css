@@ -727,10 +727,14 @@ img, svg, video {
 
 /* ── Sheet mobile do app — acabamento premium ──────────────────────── */
 .mm-app-sheet { background:linear-gradient(170deg,#2a1f38 0%,#1c1528 55%,#150f1f 100%);
-  border-right:1px solid rgba(201,162,39,.22)!important; scrollbar-width:none; }
+  border-color:rgba(201,162,39,.25)!important; scrollbar-width:none; }
 .mm-app-sheet::-webkit-scrollbar { display:none; }
-.mm-app-sheet .mm-nav-item { animation:mm-rise-in .32s cubic-bezier(.22,1,.36,1) backwards; }
-.mm-app-sheet li:nth-child(1) .mm-nav-item{animation-delay:.03s} .mm-app-sheet li:nth-child(2) .mm-nav-item{animation-delay:.05s}
-.mm-app-sheet li:nth-child(3) .mm-nav-item{animation-delay:.07s} .mm-app-sheet li:nth-child(4) .mm-nav-item{animation-delay:.09s}
-.mm-app-sheet li:nth-child(5) .mm-nav-item{animation-delay:.11s} .mm-app-sheet li:nth-child(6) .mm-nav-item{animation-delay:.13s}
-.mm-app-sheet li:nth-child(n+7) .mm-nav-item{animation-delay:.15s}
+.mm-nav-tile { background:rgba(73,53,79,.28); border:1px solid transparent; min-height:4.4rem;
+  animation:mm-rise-in .3s cubic-bezier(.22,1,.36,1) backwards; }
+.mm-nav-tile:active { transform:scale(.95); }
+.mm-nav-tile-active { background:rgba(201,162,39,.13); border-color:rgba(212,178,106,.45);
+  box-shadow:0 0 18px rgba(201,162,39,.22), inset 0 0 14px rgba(212,178,106,.1); }
+.mm-app-sheet .grid > *:nth-child(1){animation-delay:.02s} .mm-app-sheet .grid > *:nth-child(2){animation-delay:.04s}
+.mm-app-sheet .grid > *:nth-child(3){animation-delay:.06s} .mm-app-sheet .grid > *:nth-child(4){animation-delay:.08s}
+.mm-app-sheet .grid > *:nth-child(5){animation-delay:.1s} .mm-app-sheet .grid > *:nth-child(6){animation-delay:.12s}
+.mm-app-sheet .grid > *:nth-child(n+7){animation-delay:.14s}

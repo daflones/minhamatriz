@@ -83,17 +83,55 @@ function navSpark(e: React.MouseEvent, activeSelector: string) {
   }
 }
 
-function NavList({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
-  const indicatorId = React.useId();
-  const reduced = useReducedMotion();
+function useNavGroups() {
   const role = useAdminRole();
-  const groups = React.useMemo(() => {
+  return React.useMemo(() => {
     if (!role.data || !ADMIN_ROLES.includes(role.data)) return NAV_GROUPS;
     return [...NAV_GROUPS, {
       id: 'admin', label: 'Gestão',
       items: [{ to: '/admin', label: 'Administração', icon: ShieldCheck, end: true }],
     }];
   }, [role.data]);
+}
+
+/** Grade de ícones para o menu mobile (bottom sheet) — tudo visível sem rolagem. */
+function MobileNavGrid({ onNavigate }: { onNavigate?: () => void }) {
+  const groups = useNavGroups();
+  return (
+    <div className="mt-4 flex flex-col gap-4">
+      {groups.map((group) => (
+        <div key={group.id}>
+          <p className="t-eyebrow mb-2 px-1 text-[0.6rem] text-lavender/70">{group.label}</p>
+          <div className="grid grid-cols-4 gap-2">
+            {group.items.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                onClick={(e) => { navSpark(e, '.mm-nav-tile-active'); onNavigate?.(); }}
+                className={({ isActive }) =>
+                  cn(
+                    'mm-nav-tile flex flex-col items-center justify-center gap-1.5 rounded-2xl px-1 py-3 text-center text-lavender transition-colors',
+                    'hover:bg-plum/50 hover:text-ivory',
+                    isActive && 'mm-nav-tile-active text-gold',
+                  )
+                }
+              >
+                <item.icon className="h-6 w-6" />
+                <span className="text-[0.58rem] font-medium leading-tight">{item.label}</span>
+              </NavLink>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function NavList({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
+  const indicatorId = React.useId();
+  const reduced = useReducedMotion();
+  const groups = useNavGroups();
   return (
     <nav className="flex flex-col gap-5" aria-label="Navegação principal">
       {groups.map((group) => (
@@ -235,16 +273,12 @@ export function AppLayout() {
                   <PanelLeftOpen className="h-5 w-5" />
                 </button>
               </SheetTrigger>
-              <SheetContent side="left" className="mm-app-sheet flex w-[19rem] flex-col overflow-y-auto p-5 pb-8">
-                <SheetHeader>
-                  <SheetTitle className="flex items-center gap-3">
-                    <LogoSymbol className="h-8 w-8 text-gold" />
-                    <LogoWordmark className="h-4 text-ivory" />
-                  </SheetTitle>
-                </SheetHeader>
-                <div className="mt-6">
-                  <NavList onNavigate={() => setMobileMenuOpen(false)} />
+              <SheetContent side="bottom" className="mm-app-sheet rounded-t-3xl px-5 pb-8 pt-1">
+                <div className="mt-3 flex items-center gap-3">
+                  <LogoSymbol className="h-7 w-7 text-gold" />
+                  <LogoWordmark className="h-4 text-ivory" />
                 </div>
+                <MobileNavGrid onNavigate={() => setMobileMenuOpen(false)} />
                 <UserMenu />
               </SheetContent>
             </Sheet>
