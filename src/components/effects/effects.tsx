@@ -140,6 +140,57 @@ export function TiltCard({ children, className = '', max = 7 }: { children: Reac
   return <div ref={ref} className={`mm-tilt-card ${className}`}>{children}</div>;
 }
 
+/** Dispara uma explosão de centelhas em coordenadas de tela. */
+export function sparkBurst(x: number, y: number, count = 18) {
+  dispatchEvent(new CustomEvent('mm:spark-burst', { detail: { x, y, count } }));
+}
+
+/** Camada fixa que renderiza explosões de partículas douradas (desintegração). */
+export function SparkBurstLayer() {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas || reducedMotion()) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    type P = { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number };
+    let parts: P[] = [], raf = 0;
+    const fit = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+
+    const onBurst = (e: Event) => {
+      const { x, y, count } = (e as CustomEvent).detail as { x: number; y: number; count: number };
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2, s = 0.6 + Math.random() * 2.4;
+        parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 0.6, life: 0, max: 30 + Math.random() * 30, r: 0.7 + Math.random() * 1.8 });
+      }
+      if (!raf) raf = requestAnimationFrame(draw);
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      parts = parts.filter((p) => ++p.life < p.max);
+      for (const p of parts) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.985;
+        const k = 1 - p.life / p.max;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * k, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(212,178,106,${k * 0.85})`;
+        ctx.shadowColor = 'rgba(212,178,106,.9)'; ctx.shadowBlur = 8 * k;
+        ctx.fill(); ctx.shadowBlur = 0;
+      }
+      raf = parts.length ? requestAnimationFrame(draw) : 0;
+    };
+
+    fit();
+    addEventListener('resize', fit);
+    addEventListener('mm:spark-burst', onBurst);
+    return () => { cancelAnimationFrame(raf); removeEventListener('resize', fit); removeEventListener('mm:spark-burst', onBurst); };
+  }, []);
+
+  return <canvas ref={ref} className="mm-sparkle-cursor" aria-hidden="true" />;
+}
+
 /** Botão magnético: desliza suavemente na direção do cursor. */
 export function Magnetic({ children, strength = 0.24 }: { children: ReactNode; strength?: number }) {
   const ref = useRef<HTMLDivElement>(null);

@@ -19,6 +19,7 @@ import { ModuleSearch } from '@/features/app/ModuleSearch';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useAdminRole, ADMIN_ROLES } from '@/features/admin/admin-service';
+import { SparkBurstLayer, sparkBurst } from '@/components/effects/effects';
 
 interface NavItem {
   to: string;
@@ -81,7 +82,7 @@ function NavList({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: 
     }];
   }, [role.data]);
   return (
-    <nav className="flex flex-col gap-6" aria-label="Navegação principal">
+    <nav className="flex flex-col gap-5" aria-label="Navegação principal">
       {groups.map((group) => (
         <div key={group.id}>
           {!collapsed && (
@@ -93,11 +94,11 @@ function NavList({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: 
                 <NavLink
                   to={item.to}
                   end={item.end}
-                  onClick={onNavigate}
+                  onClick={(e) => { sparkBurst(e.clientX, e.clientY); onNavigate?.(); }}
                   title={item.label}
                   className={({ isActive }) =>
                     cn(
-                      'mm-nav-item t-ui flex items-center gap-3 rounded-lg px-3 py-2.5 text-lavender transition-colors',
+                      'mm-nav-item t-ui flex items-center gap-3 rounded-lg px-3 py-2 text-lavender transition-colors',
                       'hover:bg-plum/50 hover:text-ivory',
                       isActive && 'mm-nav-active mm-nav-sliding text-ivory [&_svg]:text-gold',
                       collapsed && 'justify-center px-2',
@@ -165,6 +166,7 @@ export function AppLayout() {
 
   return (
     <div className={cn("mm-app-shell flex min-h-screen", experience.immersive && "mm-immersive", !protectedMatrix && experience.prefs.reading === "large" && "mm-reading-large")}>
+      <SparkBurstLayer />
       <a href="#conteudo" className="skip-link">Ir para o conteúdo</a>
 
       {/* Sidebar desktop */}
@@ -274,6 +276,7 @@ export function AppLayout() {
               key={item.to}
               to={item.to}
               end={item.end}
+              onClick={(e) => sparkBurst(e.clientX, e.clientY, 14)}
               className={({ isActive }) =>
                 cn(
                   'mm-bottom-link mm-dock-link relative flex flex-1 flex-col items-center justify-center gap-1 text-lavender transition-colors',
