@@ -13,14 +13,36 @@ import { ContentPending, EmptyState } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
-const REPRESENTATIONS: { key: 'mitologia' | 'cosmovisao' | 'indigena' | 'natureza'; label: string }[] = [
+const REPRESENTATIONS: { key: 'mitologia' | 'cosmovisao' | 'natureza'; label: string }[] = [
   { key: 'mitologia', label: 'Mitologia' },
   { key: 'cosmovisao', label: 'Cosmovisão' },
-  { key: 'indigena', label: 'Inspiração indígena' },
   { key: 'natureza', label: 'Forças da natureza' },
 ];
 
-const FUNDAMENTOS_TAB = { key: 'fundamentos', label: 'Fundamentos' };
+const PROFILE_TABS = [
+  { key: 'fundamentos', label: 'Fundamentos' },
+  { key: 'luz_sombra', label: 'Luz e Sombra' },
+  { key: 'integracao', label: 'Integração' },
+  { key: 'praticas', label: 'Meditações e Práticas' },
+] as const;
+
+type ProfileTabKey = (typeof PROFILE_TABS)[number]['key'];
+
+const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+function groupProfileSections(sections: { heading: string; text: string }[] | undefined) {
+  const g: Record<ProfileTabKey, { heading: string; text: string }[]> = {
+    fundamentos: [], luz_sombra: [], integracao: [], praticas: [],
+  };
+  for (const s of sections ?? []) {
+    const h = norm(s.heading);
+    if (/medita|pratic|ritual|leve esta energia|consigo|respirac/.test(h)) g.praticas.push(s);
+    else if (/luz|sombra|luminos/.test(h)) g.luz_sombra.push(s);
+    else if (/aprendiz|integra|contempor|caminho|padrao/.test(h)) g.integracao.push(s);
+    else g.fundamentos.push(s);
+  }
+  return g;
+}
 
 /** Perfil universal da energia: moldura da coleção, simbolismo, manifestações e práticas. */
 export function ArcanoDetailPage() {
@@ -31,7 +53,7 @@ export function ArcanoDetailPage() {
   const index = ARCANA.findIndex((a) => a.id === Number(id));
   const arcana = ARCANA[index];
   const profile = useArcanaProfile(arcana?.id ?? 0);
-  const [rep, setRep] = useState<string>(FUNDAMENTOS_TAB.key);
+  const [rep, setRep] = useState<string>('fundamentos');
 
   if (!arcana) {
     return <EmptyState title="Energia inexistente" action={<Button asChild><Link to={base}>Voltar à coleção</Link></Button>} />;
@@ -86,7 +108,7 @@ export function ArcanoDetailPage() {
       <section className="flex flex-col gap-4">
         <p className="t-eyebrow text-center text-lavender">Simbolismo arquetípico</p>
         <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Lentes de contemplação">
-          {[FUNDAMENTOS_TAB, ...REPRESENTATIONS].map((r) => (
+          {[...PROFILE_TABS, ...REPRESENTATIONS].map((r) => (
             <button
               key={r.key}
               role="tab"
@@ -100,8 +122,12 @@ export function ArcanoDetailPage() {
             </button>
           ))}
         </div>
-        {rep === FUNDAMENTOS_TAB.key ? (
-          <ArcanaProfilePanel title={profile.data?.title} sections={profile.data?.sections} arcanaName={arcana.name} />
+        {PROFILE_TABS.some((t) => t.key === rep) ? (
+          <ArcanaProfilePanel
+            title={rep === 'fundamentos' ? profile.data?.title : undefined}
+            sections={groupProfileSections(profile.data?.sections)[rep as ProfileTabKey]}
+            arcanaName={arcana.name}
+          />
         ) : (
           <ArcanaRepPanel arcanaId={arcana.id} representation={rep} repLabel={REPRESENTATIONS.find((r) => r.key === rep)?.label ?? rep} arcanaName={arcana.name} />
         )}
