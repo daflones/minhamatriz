@@ -6,7 +6,7 @@ import {
 } from '@domain/index';
 import { useMatrix } from './matrix-context';
 import { useHouseInterpretation } from '@/features/reading/content-service';
-import { StaggerWords } from '@/components/effects/effects';
+import { StaggerWords, TiltCard } from '@/components/effects/effects';
 import { Gate } from '@/features/commerce/Gate';
 import { Button } from '@/components/ui/button';
 import { Badge, ContentPending, ErrorState, CentelhaLoading } from '@/components/ui/feedback';
@@ -123,7 +123,9 @@ function HouseReadingBody({
           {data.testFixture && (
             <Badge variant="gold">Conteúdo técnico de teste — não editorial</Badge>
           )}
-          <h2 className="mm-reading-title"><StaggerWords>{data.title}</StaggerWords></h2>
+          <TiltCard className="mm-reading-title" max={5}>
+            <h2 className="mm-reading-title-text"><StaggerWords>{data.title}</StaggerWords></h2>
+          </TiltCard>
           {data.summary && <p className="t-lead text-lavender">{data.summary}</p>}
           {data.sections.map((s, i) => (
             <section key={s.heading} className={`mm-reading-acc${openSection === i ? ' is-open' : ''}`}>
