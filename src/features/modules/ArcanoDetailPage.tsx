@@ -109,15 +109,17 @@ export function ArcanoDetailPage() {
 
           <div className="mt-7">
             <p className="t-eyebrow text-lavender">Simbolismo arquetípico</p>
-            <div className="mt-3 grid grid-cols-1 gap-2" role="tablist" aria-label="Lentes de contemplação">
+            <div className="mt-3 flex w-fit min-w-[13rem] flex-col gap-0.5" role="tablist" aria-label="Lentes de contemplação">
               {[...PROFILE_TABS, ...REPRESENTATIONS].map((r) => (
                 <button
                   key={r.key}
                   role="tab"
                   aria-selected={rep === r.key}
                   onClick={() => setRep(r.key)}
-                  className={`rounded-full border px-3 py-1.5 text-[0.72rem] leading-tight transition-colors ${
-                    rep === r.key ? 'border-gold bg-gold/15 text-gold' : 'border-line text-lavender hover:border-line-strong'
+                  className={`rounded-md border-l-2 px-3 py-2 text-left t-caption transition-colors ${
+                    rep === r.key
+                      ? 'border-gold bg-gold/10 text-gold'
+                      : 'border-transparent text-lavender hover:bg-plum/50 hover:text-ivory'
                   }`}
                 >
                   {r.label}
