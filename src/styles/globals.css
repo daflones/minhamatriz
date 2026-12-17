@@ -724,3 +724,20 @@ img, svg, video {
 .mm-soul-price { background:linear-gradient(150deg, rgba(201,162,39,.09), rgba(73,53,79,.35)); }
 
 @media(prefers-reduced-motion:reduce){ .mm-stagger-word{opacity:1;transform:none;} .mm-magnetic{transition:none;} .mm-border-flow::after{animation:none;} }
+
+/* ── Cursor customizado lilás + dourado ────────────────────────────── */
+.mm-custom-cursor, .mm-custom-cursor * { cursor:none!important; }
+.mm-custom-cursor input, .mm-custom-cursor textarea, .mm-custom-cursor [contenteditable="true"] { cursor:text!important; }
+.mm-cursor-dot { position:fixed; top:0; left:0; z-index:92; width:7px; height:7px; border-radius:50%;
+  background:#a593b5; border:1px solid #d4b26a;
+  box-shadow:0 0 10px rgba(165,147,181,.85), 0 0 4px rgba(212,178,106,.65);
+  pointer-events:none; opacity:0; transition:opacity .25s; }
+.mm-cursor-ring { position:fixed; top:0; left:0; z-index:91; width:36px; height:36px; border-radius:50%;
+  border:1.5px solid rgba(212,178,106,.7);
+  box-shadow:0 0 16px rgba(212,178,106,.28), inset 0 0 12px rgba(165,147,181,.18), 0 0 30px rgba(165,147,181,.12);
+  pointer-events:none; opacity:0;
+  transition:opacity .25s, scale .28s cubic-bezier(.22,1,.36,1), border-color .25s, box-shadow .25s; }
+.mm-cursor-ring[data-state="link"] { scale:1.6; border-color:#e8cf95; box-shadow:0 0 22px rgba(212,178,106,.45), inset 0 0 14px rgba(212,178,106,.2); }
+.mm-cursor-ring[data-state="text"] { scale:.55; opacity:.55; }
+.mm-cursor-ring.is-down { scale:.75; border-color:#a593b5; }
+@media(pointer:coarse),(prefers-reduced-motion:reduce){ .mm-cursor-dot,.mm-cursor-ring{display:none;} }

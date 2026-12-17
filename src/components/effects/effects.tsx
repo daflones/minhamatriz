@@ -150,6 +150,58 @@ export function sparkTravel(x1: number, y1: number, x2: number, y2: number, coun
   dispatchEvent(new CustomEvent('mm:spark-travel', { detail: { x1, y1, x2, y2, count } }));
 }
 
+/** Cursor customizado lilás + anel dourado: dot instantâneo, ring com atraso, estados por contexto. */
+export function CustomCursor() {
+  const dotRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const dot = dotRef.current, ring = ringRef.current;
+    if (!dot || !ring || !finePointer() || reducedMotion()) return;
+    document.documentElement.classList.add('mm-custom-cursor');
+    let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y, raf = 0, visible = false;
+
+    const onMove = (e: MouseEvent) => {
+      x = e.clientX; y = e.clientY;
+      if (!visible) { visible = true; rx = x; ry = y; dot.style.opacity = '1'; ring.style.opacity = '1'; }
+      dot.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+      const t = e.target as HTMLElement | null;
+      const interactive = !!t?.closest('a,button,[role="button"],[role="tab"],[role="link"],[role="menuitem"],label,summary,select,[data-cursor-hover]');
+      const textField = !!t?.closest('input,textarea,[contenteditable="true"]');
+      ring.dataset.state = textField ? 'text' : interactive ? 'link' : '';
+    };
+    const onDown = () => ring.classList.add('is-down');
+    const onUp = () => ring.classList.remove('is-down');
+    const onLeave = () => { visible = false; dot.style.opacity = '0'; ring.style.opacity = '0'; };
+    const loop = () => {
+      rx += (x - rx) * 0.16; ry += (y - ry) * 0.16;
+      ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+      raf = requestAnimationFrame(loop);
+    };
+
+    addEventListener('mousemove', onMove);
+    addEventListener('mousedown', onDown);
+    addEventListener('mouseup', onUp);
+    document.documentElement.addEventListener('mouseleave', onLeave);
+    raf = requestAnimationFrame(loop);
+    return () => {
+      document.documentElement.classList.remove('mm-custom-cursor');
+      cancelAnimationFrame(raf);
+      removeEventListener('mousemove', onMove);
+      removeEventListener('mousedown', onDown);
+      removeEventListener('mouseup', onUp);
+      document.documentElement.removeEventListener('mouseleave', onLeave);
+    };
+  }, []);
+
+  return (
+    <>
+      <div ref={ringRef} className="mm-cursor-ring" aria-hidden="true" />
+      <div ref={dotRef} className="mm-cursor-dot" aria-hidden="true" />
+    </>
+  );
+}
+
 /** Camada fixa que renderiza explosões e fluxos de partículas douradas. */
 export function SparkBurstLayer() {
   const ref = useRef<HTMLCanvasElement>(null);
