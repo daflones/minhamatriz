@@ -120,6 +120,28 @@ export const MatrixDiagram = memo(function MatrixDiagram({
 
   const highlight = new Set(highlightHouses ?? []);
 
+  /** Aro externo como octógono (arestas retas entre âncoras, como a roda clássica). */
+  const octagonD = useMemo(
+    () =>
+      Array.from({ length: 8 }, (_, k) => wheelPoint(k))
+        .map((p, i) => `${i ? 'L' : 'M'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`)
+        .join(' ') + ' Z',
+    [],
+  );
+
+  /** Ponto sobre a aresta do octógono: seg 0..8, t 0..1 entre as âncoras. */
+  const edgePoint = (seg: number, t: number): Point => {
+    const a = wheelPoint(seg);
+    const b = wheelPoint(seg + 1);
+    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+  };
+
+  /** Deslocamento radial a partir de um ponto (para fora/para dentro). */
+  const radialOffset = (p: Point, d: number): Point => {
+    const len = Math.hypot(p.x - C, p.y - C) || 1;
+    return { x: p.x + ((p.x - C) / len) * d, y: p.y + ((p.y - C) / len) * d };
+  };
+
   return (
     <motion.svg
       viewBox={`-48 -48 ${SIZE + 96} ${SIZE + 96}`}
@@ -146,12 +168,11 @@ export const MatrixDiagram = memo(function MatrixDiagram({
           aria-hidden="true"
           {...rv({ opacity: 0 }, { opacity: 1 }, { duration: 0.9, delay: 1.1 })}
         >
-          <circle cx={C} cy={C} r={R_WHEEL} fill="none" stroke="#A593B5" strokeOpacity="0.35" strokeWidth="1" />
+          <path d={octagonD} fill="none" stroke="#A593B5" strokeOpacity="0.35" strokeWidth="1" />
           {Array.from({ length: 8 }, (_, i) => i).flatMap((seg) => {
             const marks = [];
             for (let j = 0; j < 9; j++) {
-              const k = seg + j / 8;
-              const p = wheelPoint(k);
+              const p = edgePoint(seg, j / 8);
               const isAnchor = j === 0;
               const isMarco = j === 4;
               const iv = wheelIntervals.find((w) => w.segmentIndex === seg && w.pointIndex === j);
@@ -187,10 +208,10 @@ export const MatrixDiagram = memo(function MatrixDiagram({
                   )}
                   {iv && (
                     <>
-                      {/* energia do ponto — fora do anel */}
+                      {/* energia do ponto — fora da aresta, colada no ponto */}
                       <text
-                        x={wheelPoint(k, R_LABEL).x}
-                        y={wheelPoint(k, R_LABEL).y}
+                        x={radialOffset(p, 24).x}
+                        y={radialOffset(p, 24).y}
                         textAnchor="middle"
                         dominantBaseline="middle"
                         fontSize={isMarco ? 13 : 12}
@@ -200,10 +221,10 @@ export const MatrixDiagram = memo(function MatrixDiagram({
                       >
                         {iv.arcanaId}
                       </text>
-                      {/* intervalo de anos — dentro do anel */}
+                      {/* intervalo de anos — dentro da aresta, colado no ponto */}
                       <text
-                        x={wheelPoint(k, R_WHEEL - 38).x}
-                        y={wheelPoint(k, R_WHEEL - 38).y}
+                        x={radialOffset(p, -15).x}
+                        y={radialOffset(p, -15).y}
                         textAnchor="middle"
                         dominantBaseline="middle"
                         fontSize={6.5}
@@ -317,17 +338,17 @@ export const MatrixDiagram = memo(function MatrixDiagram({
                 {value}
               </text>
               {/* Rótulo da casa (fora do nó, só em nós principais) */}
-              {(house.tier === 'vertex' || house.tier === 'center' || house.tier === 'corner') && (
+              {(house.code === 'AMOR' || house.code === 'DINHEIRO') && (
                 <text
-                  y={r + 14}
-                  textAnchor="middle"
-                  fontSize="11.5"
+                  x={house.code === 'AMOR' ? -r - 20 : -r - 16}
+                  y={house.code === 'AMOR' ? -6 : -14}
+                  fontSize={house.code === 'AMOR' ? 15 : 14}
                   fontFamily="Satoshi, sans-serif"
-                  fontWeight={500}
-                  fill="#A593B5"
-                  letterSpacing="0.08em"
+                  fontWeight={700}
+                  fill="#BCA174"
+                  fillOpacity={0.9}
                 >
-                  {house.code}
+                  {house.code === 'AMOR' ? '♥' : '$'}
                 </text>
               )}
             </motion.g>
