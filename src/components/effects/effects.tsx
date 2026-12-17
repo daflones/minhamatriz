@@ -174,7 +174,7 @@ export function CustomCursor() {
     const onUp = () => ring.classList.remove('is-down');
     const onLeave = () => { visible = false; dot.style.opacity = '0'; ring.style.opacity = '0'; };
     const loop = () => {
-      rx += (x - rx) * 0.16; ry += (y - ry) * 0.16;
+      rx += (x - rx) * 0.42; ry += (y - ry) * 0.42;
       ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
       raf = requestAnimationFrame(loop);
     };

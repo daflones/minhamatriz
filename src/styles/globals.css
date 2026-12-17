@@ -736,7 +736,7 @@ img, svg, video {
   border:1.5px solid rgba(212,178,106,.7);
   box-shadow:0 0 16px rgba(212,178,106,.28), inset 0 0 12px rgba(165,147,181,.18), 0 0 30px rgba(165,147,181,.12);
   pointer-events:none; opacity:0;
-  transition:opacity .25s, scale .28s cubic-bezier(.22,1,.36,1), border-color .25s, box-shadow .25s; }
+  transition:opacity .25s, scale .18s cubic-bezier(.22,1,.36,1), border-color .25s, box-shadow .25s; }
 .mm-cursor-ring[data-state="link"] { scale:1.6; border-color:#e8cf95; box-shadow:0 0 22px rgba(212,178,106,.45), inset 0 0 14px rgba(212,178,106,.2); }
 .mm-cursor-ring[data-state="text"] { scale:.55; opacity:.55; }
 .mm-cursor-ring.is-down { scale:.75; border-color:#a593b5; }
