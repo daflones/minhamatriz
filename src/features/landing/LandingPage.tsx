@@ -404,7 +404,7 @@ export function LandingPage() {
       {/* 12: Encerramento */}
       <Section className="text-center">
         <Reveal>
-          <LogoSymbol className="mx-auto h-14 w-14 text-gold" />
+          <LogoSymbol className="mx-auto h-14 w-14 text-gold" draw />
           <h2 className="t-quote mt-6 text-ivory">O caminho de <em className="editorial-accent">volta a si.</em></h2>
           <p className="t-lead mx-auto mt-5 max-w-lg text-lavender">Você não precisa ter todas as respostas para começar. Basta a sua data de nascimento.</p>
           <div className="mt-8 flex justify-center">

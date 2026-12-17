@@ -103,7 +103,7 @@ export function Badge({
 /** Display only while the corresponding operation is actually pending. */
 export function CentelhaLoading({ message='Preparando seu universo…', compact=false }: {message?:string;compact?:boolean}) {
   return <div role="status" aria-live="polite" className={cn('mm-centelha-loading',compact&&'mm-centelha-compact')}>
-    <div className="mm-centelha-mark" aria-hidden="true"><span/><LogoSymbol className="h-full w-full text-gold"/></div>
-    <p className="t-caption text-lavender">{message}</p>
+    <div className="mm-centelha-mark" aria-hidden="true"><span/><LogoSymbol className="h-full w-full text-gold" draw={!compact}/></div>
+    <p className="t-caption text-lavender mm-centelha-msg">{message}</p>
   </div>;
 }

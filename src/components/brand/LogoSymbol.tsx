@@ -5,14 +5,14 @@ import { LogoWordmark } from './LogoWordmark';
  * Símbolo da marca: círculo com órbitas elípticas e estrela central.
  * Vetorização fiel à referência de marca (identidade/marca-referencia.png).
  */
-export function LogoSymbol({ className, strokeWidth = 2.5 }: { className?: string; strokeWidth?: number }) {
+export function LogoSymbol({ className, strokeWidth = 2.5, draw = false }: { className?: string; strokeWidth?: number; draw?: boolean }) {
   return (
     <svg
       viewBox="0 0 100 100"
       fill="none"
       role="img"
       aria-label="Símbolo Minha Matriz"
-      className={cn('shrink-0', className)}
+      className={cn('shrink-0', draw && 'mm-logo-draw', className)}
     >
       {/* Círculo externo */}
       <circle cx="50" cy="50" r="46" stroke="currentColor" strokeWidth={strokeWidth} />
