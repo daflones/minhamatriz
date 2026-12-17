@@ -2,6 +2,7 @@ import { memo, useMemo, useState } from 'react';
 import { motion, useReducedMotion, type Transition, type Variants } from 'motion/react';
 import {
   HOUSE_DEFINITIONS,
+  WHEEL_INTERVAL_BOUNDS,
   type HouseCode,
   type MatrixPositions,
   type WheelIntervalRow,
@@ -176,13 +177,15 @@ export const MatrixDiagram = memo(function MatrixDiagram({
             const tux = (bP.x - aP.x) / tLen;
             const tuy = (bP.y - aP.y) / tLen;
             for (let j = 0; j < 9; j++) {
-              const p = edgePoint(seg, j / 8);
+              // Posição proporcional à idade real: marco no fim do intervalo (marco central no meio)
+              const [bs, be] = WHEEL_INTERVAL_BOUNDS[j]!;
+              const p = edgePoint(seg, j === 4 ? (bs + be) / 20 : be / 10);
               const isAnchor = j === 0;
               const isMarco = j === 4;
               const iv = wheelIntervals.find((w) => w.segmentIndex === seg && w.pointIndex === j);
               if (j === 8) continue; // âncora compartilhada: desenhada como j=0 do segmento seguinte
-              // Intervalo fica no vão entre este ponto e o próximo, dentro da aresta
-              const gap = edgePoint(seg, Math.min(j / 8 + 1 / 16, 15 / 16));
+              // Rótulo do intervalo no ponto médio do próprio intervalo, dentro da aresta
+              const gap = edgePoint(seg, (bs + be) / 20);
               let inx = tuy;
               let iny = -tux;
               if (inx * (C - gap.x) + iny * (C - gap.y) < 0) { inx = -inx; iny = -iny; }

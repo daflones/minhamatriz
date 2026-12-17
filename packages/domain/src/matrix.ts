@@ -208,7 +208,7 @@ export function computeWheel(p: MatrixPositions): WheelSegment[] {
    [d+9,d+11) b (âncora compartilhada com a década seguinte).
    Pendente: inclusividade final, conversão civil de meios anos, 29/02, pós-80. */
 
-const WHEEL_INTERVAL_BOUNDS: ReadonlyArray<readonly [number, number]> = [
+export const WHEEL_INTERVAL_BOUNDS: ReadonlyArray<readonly [number, number]> = [
   [0, 1], [1, 2.5], [2.5, 3.5], [3.5, 4], [4, 6], [6, 7.5], [7.5, 8.5], [8.5, 9], [9, 11],
 ];
 
