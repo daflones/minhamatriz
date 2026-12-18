@@ -3,7 +3,9 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'node:path';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // GitHub Pages publica em /minhamatriz/; dev e preview ficam em /
+  base: mode === 'production' ? '/minhamatriz/' : '/',
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
@@ -35,4 +37,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));
