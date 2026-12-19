@@ -525,7 +525,7 @@ img, svg, video {
 /* Landing: produto como protagonista, sem os banners institucionais anteriores. */
 .mm-hero-emphasis { display:block; }
 .mm-hero-free-map { position:relative; isolation:isolate; width:100%; max-width:35rem; margin-inline:auto; padding:.5rem 0; }
-.mm-hero-free-map::before { content:''; position:absolute; z-index:-1; inset:6% -5% 12%; background:radial-gradient(ellipse at 50% 46%,#49354f55,transparent 100%); pointer-events:none; }
+.mm-hero-free-map::before { content:''; position:absolute; z-index:-1; inset:6% -5% 12%; background:radial-gradient(ellipse at 50% 46%,#49354f40,transparent 72%); pointer-events:none; }
 .mm-hero-map { margin:.75rem auto; width:100%; max-width:34rem; }
 .mm-hero-selection { display:flex; align-items:center; gap:.8rem; width:min(100%,25rem); margin:0 auto; padding:.45rem .2rem; }
 .mm-hero-selection > a { margin-left:auto; flex-shrink:0; }
