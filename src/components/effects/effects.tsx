@@ -232,10 +232,11 @@ export function ParallaxDelegate() {
       });
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    addEventListener('scroll', onScroll, { passive: true });
+    // capture: scroll de containers internos não borbulha até o window
+    addEventListener('scroll', onScroll, { passive: true, capture: true });
     addEventListener('resize', onScroll);
     onScroll();
-    return () => { cancelAnimationFrame(raf); removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); };
+    return () => { cancelAnimationFrame(raf); removeEventListener('scroll', onScroll, { capture: true }); removeEventListener('resize', onScroll); };
   }, []);
   return null;
 }
