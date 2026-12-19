@@ -8,7 +8,7 @@ import { LogoWordmark } from '@/components/brand/LogoWordmark';
 import { Button } from '@/components/ui/button';
 import { CelestialBackground } from '@/components/geometria';
 import { GalaxyBackground } from '@/components/ui/galaxy-background';
-import { SparkBurstLayer, SparkleCursor, TiltDelegate } from '@/components/effects/effects';
+import { SparkBurstLayer, SparkleCursor, TiltDelegate, RevealDelegate, ParallaxDelegate } from '@/components/effects/effects';
 
 export function PublicLayout() {
   const { pathname } = useLocation();
