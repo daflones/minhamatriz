@@ -88,7 +88,7 @@ function HouseReadingBody({
         </h1>
         <p className="t-caption text-gold">{arcanaById(arcanaId).essence}</p>
         <p className="t-lead text-lavender">{house.meaning}</p>
-        <Button variant="ghost" size="sm" className="self-start text-gold" asChild>
+        <Button variant="ghost" size="sm" className="mm-link-slide self-start text-gold" asChild>
           <Link to={`/app/arquetipos/${arcanaId}`}>
             Conectar-se com esta energia
             <ArrowRight className="h-4 w-4" />

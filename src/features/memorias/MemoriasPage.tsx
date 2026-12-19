@@ -122,7 +122,7 @@ export function MemoriasPage() {
           title={`Memórias da Alma — ${program.title}`}
           description="Seu programa kármico está identificado. A experiência completa — memória simbólica, infância, luz e sombra, transmutação — está disponível como aprofundamento avulso ou dentro da Minha Essência."
         >
-        <article className="flex flex-col gap-5 rounded-2xl border border-line bg-plum-deep/60 p-6" data-tilt={3}>
+        <article className="flex flex-col gap-5 rounded-2xl border border-line bg-plum-deep/60 p-6" data-tilt={3} data-reveal="80">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="gold">Programa {keyString}</Badge>
             <Badge variant="muted">Catálogo individual</Badge>

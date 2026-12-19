@@ -54,6 +54,7 @@
 - **Pós-Lote 5 (arcano)**: abas Fundamentos/Luz e Sombra/Integração/Meditações + Mitologia/Cosmovisão/Natureza agrupadas por keywords; lentes como lista editorial com numerais (`.mm-lens-*`); arte feminina/masculina com flip + lightbox sem chrome (`.mm-modal-lightbox`)
 - **Pós-Lote 5 (roda da vida)**: octógono (não círculo), marcos uniformes 20%–80% da aresta, energia fora (+16px) e intervalo dentro (+17px perpendicular) em 6.5px, âncoras = nós grandes, marco ○ 4px rotula o PONTO MÉDIO (`45 anos`), ♥/$ no canal amor/dinheiro, sem letras de casa
 - **Pós-Lote 5 (tilt global)**: `TiltDelegate` — tilt 3D em qualquer elemento com `data-tilt="max"` (delegação, sem wrapper); intensidades: leituras 3, dashboard/módulos 4–7, biblioteca/diário 4–5, arte 9, admin 2; filete dourado percorre a borda seguindo o cursor (anel mascarado via mask-composite)
+- **Lote 6**: `RevealDelegate` (`data-reveal`/`data-reveal="120"` — fade+subida+desfoque na viewport; usa propriedade `translate`, compõe com tilt), `ParallaxDelegate` (`data-parallax="0.06"` — deriva de fundos por scroll, também via `translate`), `.mm-link-slide` (sublinhado dourado deslizante em links de texto); aplicado: todas as seções da landing, mapa-demo e aurora, topbar pública e links-fantasma de leituras
 
 ## Notas técnicas
 

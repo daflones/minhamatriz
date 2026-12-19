@@ -26,6 +26,8 @@ export function PublicLayout() {
       <SparkBurstLayer />
       <SparkleCursor />
       <TiltDelegate />
+      <RevealDelegate />
+      <ParallaxDelegate />
       <a href="#conteudo" className="skip-link">Ir para o conteúdo</a>
       <header className={`mm-topbar sticky top-0 z-40 border-b border-line/60 bg-obsidian/85 backdrop-blur${scrolled ? ' mm-topbar-slim' : ''}`}>
         <div className="mm-topbar-inner mx-auto flex w-full max-w-[76rem] items-center justify-between px-4 lg:px-6">
@@ -39,10 +41,10 @@ export function PublicLayout() {
             </span>
           </Link>
           <nav className="flex items-center gap-1 sm:gap-2" aria-label="Navegação pública">
-            <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
+            <Button variant="ghost" size="sm" asChild className="mm-link-slide hidden sm:inline-flex">
               {pathname === "/" ? <a href="#planos">Leituras</a> : <Link to="/planos">Planos</Link>}
             </Button>
-            <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
+            <Button variant="ghost" size="sm" asChild className="mm-link-slide hidden sm:inline-flex">
               {pathname === "/" ? <a href="#matriz">Como funciona</a> : <Link to="/calcular">Calcular</Link>}
             </Button>
             <Button variant="outline" size="sm" asChild className="hidden sm:inline-flex">

@@ -166,7 +166,7 @@ function ArcanaCarousel() {
 
 function Section({ children, className = '', id }: { children: React.ReactNode; className?: string; id?: string }) {
   return (
-    <section id={id} className={`mx-auto w-full max-w-[76rem] px-4 py-14 lg:py-20 lg:px-6 ${className}`}>
+    <section id={id} data-reveal className={`mx-auto w-full max-w-[76rem] px-4 py-14 lg:py-20 lg:px-6 ${className}`}>
       {children}
     </section>
   );
@@ -225,7 +225,7 @@ export function LandingPage() {
           <p className="t-caption mt-4 text-lavender">Cálculo gratuito · sem criar conta para começar.</p>
         </Reveal>
         <Reveal delay={0.15}>
-          <div className="mm-hero-free-map">
+          <div className="mm-hero-free-map" data-parallax="0.06">
             <p className="t-eyebrow text-center text-gold">Mapa demonstrativo</p>
             <div className="mm-hero-map"><MatrixDiagram positions={demo.positions} wheelIntervals={demo.wheelIntervals} selectedHouse={selectedHouse} onSelectHouse={setSelectedHouse} reveal /></div>
             <div className="mm-hero-selection" aria-live="polite">

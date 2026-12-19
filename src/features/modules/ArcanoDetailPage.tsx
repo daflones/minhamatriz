@@ -66,7 +66,7 @@ export function ArcanoDetailPage() {
   return (
     <article className="mm-arcano-detail mx-auto flex w-full max-w-5xl flex-col gap-6">
       <nav className="flex flex-wrap items-center justify-between gap-2" aria-label="Navegação da coleção">
-        <Button asChild variant="ghost" size="sm"><Link to={base}><ArrowLeft /> Conexão Arquetípica</Link></Button>
+        <Button asChild variant="ghost" size="sm" className="mm-link-slide"><Link to={base}><ArrowLeft /> Conexão Arquetípica</Link></Button>
         <div className="flex gap-1">
           <Button asChild variant="outline" size="icon"><Link to={base + '/' + prev.id} aria-label={'Energia anterior: ' + prev.name}><ChevronLeft /></Link></Button>
           <Button asChild variant="outline" size="icon"><Link to={base + '/' + next.id} aria-label={'Próxima energia: ' + next.name}><ChevronRight /></Link></Button>

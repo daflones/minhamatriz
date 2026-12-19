@@ -19,7 +19,7 @@ import { ModuleSearch } from '@/features/app/ModuleSearch';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useAdminRole, ADMIN_ROLES } from '@/features/admin/admin-service';
-import { SparkBurstLayer, SparkleCursor, TiltDelegate, sparkBurst, sparkTravel } from '@/components/effects/effects';
+import { SparkBurstLayer, SparkleCursor, TiltDelegate, RevealDelegate, ParallaxDelegate, sparkBurst, sparkTravel } from '@/components/effects/effects';
 
 interface NavItem {
   to: string;
@@ -222,6 +222,8 @@ export function AppLayout() {
       <SparkBurstLayer />
       <SparkleCursor />
       <TiltDelegate />
+      <RevealDelegate />
+      <ParallaxDelegate />
       <a href="#conteudo" className="skip-link">Ir para o conteúdo</a>
 
       {/* Sidebar desktop */}
@@ -311,7 +313,7 @@ export function AppLayout() {
             <CelestialBackground variant="minimal" intensity={0.6} speed={0.6} />
             <GalaxyBackground routeKey={location.pathname} quiet={protectedMatrix} intensity={protectedMatrix ? .72 : 1} />
             <BrandAtmosphere showEmblem={!(location.pathname === "/app" || location.pathname.startsWith("/app/matriz") || location.pathname.startsWith("/app/conexoes") || location.pathname.startsWith("/app/arquetipos"))} />
-            {['/app/essencia', '/app/jornada', '/app/memorias', '/app/templo'].some((p) => location.pathname.startsWith(p)) && <div className="mm-aurora" />}
+            {['/app/essencia', '/app/jornada', '/app/memorias', '/app/templo'].some((p) => location.pathname.startsWith(p)) && <div className="mm-aurora" data-parallax="0.05" />}
           </div>
           <div ref={contentRef} className="mx-auto w-full min-w-0 max-w-[76rem]">
             <Outlet context={{ user }} />

@@ -178,6 +178,68 @@ export function TiltDelegate() {
   return null;
 }
 
+/**
+ * RevealDelegate — revela elementos com `data-reveal` ao entrar na viewport
+ * (fade + subida + desfoque). `data-reveal="120"` atrasa em ms.
+ */
+export function RevealDelegate() {
+  useEffect(() => {
+    if (reducedMotion()) {
+      document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('mm-revealed'));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (ents) => {
+        for (const e of ents) {
+          if (!e.isIntersecting) continue;
+          const el = e.target as HTMLElement;
+          const delay = Number(el.getAttribute('data-reveal')) || 0;
+          if (delay) el.style.transitionDelay = `${delay}ms`;
+          el.classList.add('mm-revealed');
+          io.unobserve(el);
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -4% 0px' },
+    );
+    const scan = () =>
+      document.querySelectorAll('[data-reveal]:not(.mm-revealed)').forEach((el) => io.observe(el));
+    scan();
+    const mo = new MutationObserver(scan);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => { io.disconnect(); mo.disconnect(); };
+  }, []);
+  return null;
+}
+
+/**
+ * ParallaxDelegate — desloca elementos com `data-parallax="0.12"` conforme o
+ * scroll (fator = fração da distância ao centro da viewport). Usa `translate`
+ * (propriedade própria) — compõe com `transform` do tilt no mesmo elemento.
+ */
+export function ParallaxDelegate() {
+  useEffect(() => {
+    if (reducedMotion()) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const vh = innerHeight;
+      document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -120 || r.top > vh + 120) return;
+        const f = Number(el.dataset.parallax) || 0.1;
+        const center = r.top + r.height / 2 - vh / 2;
+        el.style.translate = `0 ${(-center * f).toFixed(1)}px`;
+      });
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    onScroll();
+    return () => { cancelAnimationFrame(raf); removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); };
+  }, []);
+  return null;
+}
+
 /** Dispara uma explosão de centelhas em coordenadas de tela. */
 export function sparkBurst(x: number, y: number, count = 18) {
   dispatchEvent(new CustomEvent('mm:spark-burst', { detail: { x, y, count } }));
