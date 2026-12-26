@@ -35,9 +35,9 @@ function groupProfileSections(sections: { heading: string; text: string }[] | un
   };
   for (const s of sections ?? []) {
     const h = norm(s.heading);
-    if (/medita|pratic|ritual|leve esta energia|consigo|respirac/.test(h)) g.praticas.push(s);
+    if (/medita|pratic|ritual|leve esta energia|consigo|respirac|mantra|afirmac|cristal|exercic/.test(h)) g.praticas.push(s);
     else if (/luz|sombra|luminos/.test(h)) g.luz_sombra.push(s);
-    else if (/aprendiz|integra|caminho|padrao/.test(h)) g.integracao.push(s);
+    else if (/aprendiz|integra|caminho|padrao|transmut|diario|pergunta/.test(h)) g.integracao.push(s);
     else g.fundamentos.push(s);
   }
   return g;
