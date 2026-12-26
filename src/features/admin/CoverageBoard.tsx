@@ -217,8 +217,8 @@ export function CoverageBoard() {
     const byTable = (t: string) => d[t] ?? [];
 
     // índice por chave natural → linhas
-    const idx = <K extends string>(rows: CoverageRow[], keyOf: (r: CoverageRow) => K) => {
-      const m = new Map<K, CoverageRow[]>();
+    const idx = (rows: CoverageRow[], keyOf: (r: CoverageRow) => string) => {
+      const m = new Map<string, CoverageRow[]>();
       for (const r of rows) {
         const k = keyOf(r);
         const arr = m.get(k) ?? [];

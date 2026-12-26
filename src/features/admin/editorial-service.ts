@@ -197,7 +197,7 @@ export function useEditorialCoverage() {
             console.warn(`[coverage] ${table}: ${error.message}`);
             return [table, []] as const;
           }
-          return [table, (data ?? []) as CoverageRow[]] as const;
+          return [table, (data ?? []) as unknown as CoverageRow[]] as const;
         }),
       );
       return Object.fromEntries(entries);
