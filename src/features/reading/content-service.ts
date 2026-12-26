@@ -331,3 +331,51 @@ export function useCycleInterpretations(arcanaIds: readonly number[]) {
     staleTime: 60_000,
   });
 }
+
+/* ---------- Núcleos relacionais (Nossa Conexão) ---------- */
+
+export interface RelationshipCoreReading {
+  title: string;
+  summary: string;
+  positionName: string;
+  sections: { heading: string; text: string }[];
+  /** contexts: chave curta por tipo de vínculo → frase de contexto. */
+  contexts: Record<string, string>;
+  revision: number;
+}
+
+export function useRelationshipCore(position: string, arcanaId: number) {
+  return useQuery({
+    queryKey: ['content', 'relationship-core', position, arcanaId],
+    enabled: arcanaId > 0,
+    queryFn: async (): Promise<RelationshipCoreReading | null> => {
+      if (!supabase) return null;
+      const { data, error } = await supabase
+        .from('relationship_cores')
+        .select('title, summary, body, revision')
+        .eq('position', position)
+        .eq('arcana_id', arcanaId)
+        .eq('locale', 'pt-BR')
+        .eq('status', 'published')
+        .order('revision', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!data) return null;
+      const body = data.body as {
+        position_name?: string;
+        contexts?: Record<string, string>;
+        sections?: { heading: string; text: string }[];
+      };
+      return {
+        title: data.title ?? '',
+        summary: data.summary ?? '',
+        positionName: body.position_name ?? '',
+        sections: body.sections ?? [],
+        contexts: body.contexts ?? {},
+        revision: data.revision,
+      };
+    },
+    staleTime: 60_000,
+  });
+}

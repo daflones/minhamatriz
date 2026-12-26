@@ -16,6 +16,9 @@ import { EmptyState } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
 import { SoulConnectionHero } from '@/components/geometria/SoulConnection';
 import { useQueryClient } from '@tanstack/react-query';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/primitives';
+import { SectionBody } from '@/features/matrix/HouseReadingPage';
+import { useRelationshipCore } from '@/features/reading/content-service';
 import { useEntitled } from '@/features/commerce/Gate';
 import {
   useConnectionBenefits, useProductQuote, usePurchase, formatBRL,
@@ -32,6 +35,30 @@ interface SavedConnection {
 const ROLE_LABELS: Record<string, string> = Object.fromEntries(
   RELATION_TYPES.map((r) => [r.id, r.label]),
 );
+
+/** Posições da matriz conjunta que têm núcleo editorial em relationship_cores. */
+const JOINT_POSITIONS = [
+  ['E', 'Essência do vínculo'],
+  ['A', 'Retrato em conjunto'],
+  ['B', 'Essência superior'],
+  ['W', 'Céu do vínculo'],
+  ['K', 'Terra do vínculo'],
+  ['AMOR', 'Canal relacional'],
+  ['R', 'Interseção'],
+  ['DINHEIRO', 'Canal material'],
+  ['Y', 'Recursos'],
+] as const;
+
+/** relation_type → chave de contexto editorial em relationship_cores.body.contexts. */
+const CORE_CONTEXT_KEY: Record<RelationType, string> = {
+  romantic: 'amorosa',
+  friendship: 'amizade',
+  parent_child: 'pais_filhos',
+  family: 'familiar',
+  professional: 'profissional',
+  partnership: 'sociedade_empresarial',
+  other: 'outras',
+};
 
 const STORE_KEY = 'mm:conexoes';
 
@@ -245,27 +272,18 @@ export function ConexaoDetailPage() {
       <section className="rounded-2xl border border-line bg-plum-deep/60 p-5" data-tilt={4}>
         <p className="t-eyebrow mb-4 text-gold">Nove pontos do vínculo</p>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-          {(
-            [
-              ['Essência do vínculo', joint.positions.E],
-              ['Retrato em conjunto', joint.positions.A],
-              ['Essência superior', joint.positions.B],
-              ['Céu do vínculo', joint.positions.W],
-              ['Terra do vínculo', joint.positions.K],
-              ['Canal relacional', joint.positions.AMOR],
-              ['Interseção', joint.positions.R],
-              ['Canal material', joint.positions.DINHEIRO],
-              ['Recursos', joint.positions.Y],
-            ] as const
-          ).map(([label, v]) => (
-            <div key={label} className="rounded-lg border border-line bg-obsidian-sunken/60 p-3 text-center">
+          {JOINT_POSITIONS.map(([key, label]) => (
+            <div key={key} className="rounded-lg border border-line bg-obsidian-sunken/60 p-3 text-center">
               <p className="t-caption text-[0.65rem] text-lavender">{label}</p>
-              <p className="t-matrix-number mt-1 text-2xl text-gold">{v}</p>
-              <p className="t-caption mt-1 text-ivory">{arcanaRoman(v)} — {arcanaById(v).name}</p>
+              <p className="t-matrix-number mt-1 text-2xl text-gold">{joint.positions[key]}</p>
+              <p className="t-caption mt-1 text-ivory">{arcanaRoman(joint.positions[key])} — {arcanaById(joint.positions[key]).name}</p>
             </div>
           ))}
         </div>
       </section>
+
+      {/* Interpretação editorial completa de cada ponto */}
+      <JointCoreAccordion positions={joint.positions} relationType={conn.role} />
 
       {/* Bagagem compartilhada */}
       <section className="rounded-2xl border border-line bg-plum-deep/60 p-5">
@@ -503,5 +521,93 @@ function NossaLeituraPanel({ connectionId }: { connectionId: string }) {
         </p>
       )}
     </section>
+  );
+}
+
+/** Interpretação editorial completa de cada ponto da matriz conjunta. */
+function JointCoreAccordion({
+  positions, relationType,
+}: {
+  positions: Record<string, number>;
+  relationType: RelationType;
+}) {
+  const contextKey = CORE_CONTEXT_KEY[relationType];
+  return (
+    <section className="rounded-2xl border border-line bg-plum-deep/60 p-5" data-tilt={3}>
+      <p className="t-eyebrow mb-1 text-gold">Interpretação de cada ponto</p>
+      <p className="t-caption mb-4 text-lavender">
+        A leitura editorial de cada energia na posição do vínculo, com o contexto do seu tipo de relação.
+      </p>
+      <Accordion type="multiple">
+        {JOINT_POSITIONS.map(([pos, label]) => (
+          <CoreAccordionItem
+            key={pos}
+            position={pos}
+            label={label}
+            arcanaId={positions[pos] ?? 0}
+            contextKey={contextKey}
+            relationLabel={ROLE_LABELS[relationType]}
+          />
+        ))}
+      </Accordion>
+    </section>
+  );
+}
+
+function CoreAccordionItem({
+  position, label, arcanaId, contextKey, relationLabel,
+}: {
+  position: string;
+  label: string;
+  arcanaId: number;
+  contextKey: string;
+  relationLabel: string;
+}) {
+  const { data, isLoading } = useRelationshipCore(position, arcanaId);
+  const arcana = arcanaId > 0 ? arcanaById(arcanaId) : null;
+  const contextPhrase = data?.contexts?.[contextKey];
+
+  return (
+    <AccordionItem value={position}>
+      <AccordionTrigger className="gap-3">
+        <span className="flex min-w-0 items-baseline gap-2">
+          <span className="t-matrix-number shrink-0 text-lg text-gold">{position}</span>
+          <span className="truncate">{label}</span>
+          {arcana && (
+            <span className="t-caption shrink-0 text-lavender">
+              {arcanaRoman(arcanaId)} · {arcana.name}
+            </span>
+          )}
+        </span>
+      </AccordionTrigger>
+      <AccordionContent>
+        {isLoading && <p className="t-caption text-lavender">Carregando interpretação…</p>}
+        {!isLoading && !data && (
+          <p className="t-caption text-lavender">
+            Interpretação ainda não catalogada para esta posição — conteúdo em preparação editorial.
+          </p>
+        )}
+        {data && (
+          <div className="flex flex-col gap-4">
+            <div>
+              <p className="t-card text-ivory">{data.title}</p>
+              {data.summary && <p className="t-body mt-1 text-lavender">{data.summary}</p>}
+            </div>
+            {contextPhrase && (
+              <p className="rounded-lg border border-gold/25 bg-gold/5 px-3 py-2 t-body text-ivory">
+                <span className="t-eyebrow mr-2 text-gold">{relationLabel}</span>
+                {contextPhrase}
+              </p>
+            )}
+            {data.sections.map((s) => (
+              <div key={s.heading}>
+                <p className="t-eyebrow mb-1.5 text-gold">{s.heading}</p>
+                <div className="t-body text-lavender"><SectionBody text={s.text} /></div>
+              </div>
+            ))}
+          </div>
+        )}
+      </AccordionContent>
+    </AccordionItem>
   );
 }
