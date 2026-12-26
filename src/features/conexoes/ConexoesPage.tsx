@@ -49,6 +49,23 @@ const JOINT_POSITIONS = [
   ['Y', 'Recursos'],
 ] as const;
 
+/** As 13 posições com núcleo editorial em relationship_cores (zonas da conexão). */
+const CORE_POSITIONS = [
+  ['E', 'Essência do vínculo'],
+  ['A', 'Retrato em conjunto'],
+  ['B', 'Essência superior'],
+  ['W', 'Céu do vínculo'],
+  ['K', 'Terra do vínculo'],
+  ['J', 'Carma relacional'],
+  ['S', 'Bagagem kármica'],
+  ['D', 'Bagagem do vínculo'],
+  ['AMOR', 'Canal relacional'],
+  ['R', 'Interseção'],
+  ['M', 'Como gastávamos juntos'],
+  ['DINHEIRO', 'Canal material'],
+  ['Y', 'Recursos'],
+] as const;
+
 /** relation_type → chave de contexto editorial em relationship_cores.body.contexts. */
 const CORE_CONTEXT_KEY: Record<RelationType, string> = {
   romantic: 'amorosa',
@@ -539,7 +556,7 @@ function JointCoreAccordion({
         A leitura editorial de cada energia na posição do vínculo, com o contexto do seu tipo de relação.
       </p>
       <Accordion type="multiple">
-        {JOINT_POSITIONS.map(([pos, label]) => (
+        {CORE_POSITIONS.map(([pos, label]) => (
           <CoreAccordionItem
             key={pos}
             position={pos}
