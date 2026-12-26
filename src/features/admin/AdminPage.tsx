@@ -10,6 +10,7 @@ import {
   type HouseFicha, type EditorialStatus, type GenericTable, type GenericRow,
 } from './editorial-service';
 import { ADMIN_ROLES, ROLE_LABELS } from './admin-service';
+import { CoverageBoard } from './CoverageBoard';
 import { Button } from '@/components/ui/button';
 import { Badge, ErrorState, Skeleton } from '@/components/ui/feedback';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -27,7 +28,7 @@ const STATUS_VARIANT: Record<EditorialStatus, 'muted' | 'gold'> = {
 export function AdminPage() {
   const { user, loading } = useAuth();
   const role = useMyRole();
-  const [tab, setTab] = React.useState<'coverage' | 'karmic' | 'arcana' | 'profiles' | 'purposes' | 'chakras' | 'cycles' | 'practices' | 'manifestations' | 'cycle-energies' | 'mesas' | 'nucleos'>('coverage');
+  const [tab, setTab] = React.useState<'board' | 'coverage' | 'karmic' | 'arcana' | 'profiles' | 'purposes' | 'chakras' | 'cycles' | 'practices' | 'manifestations' | 'cycle-energies' | 'mesas' | 'nucleos'>('board');
 
   if (!isSupabaseConfigured) {
     return <Notice title="Painel editorial" text="Backend não configurado — defina as variáveis do Supabase para usar o CMS." />;
@@ -48,7 +49,7 @@ export function AdminPage() {
           <h1 className="t-h1 mt-2 text-ivory">Biblioteca editorial</h1>
         </div>
         <div className="flex gap-2" role="tablist" aria-label="Seções do CMS">
-          {([['coverage', 'Fichas casa × energia'], ['karmic', 'Programas kármicos'], ['arcana', 'Energias'], ['profiles', 'Perfis das energias'], ['purposes', 'Propósitos'], ['chakras', 'Chakras'], ['manifestations', 'Manifestações'], ['cycles', 'Ciclos'], ['cycle-energies', 'Ciclos × energia'], ['mesas', 'Mesas da Roda'], ['nucleos', 'Núcleos rel.'], ['practices', 'Práticas']] as const).map(([k, l]) => (
+          {([['board', 'Status editorial'], ['coverage', 'Fichas casa × energia'], ['karmic', 'Programas kármicos'], ['arcana', 'Energias'], ['profiles', 'Perfis das energias'], ['purposes', 'Propósitos'], ['chakras', 'Chakras'], ['manifestations', 'Manifestações'], ['cycles', 'Ciclos'], ['cycle-energies', 'Ciclos × energia'], ['mesas', 'Mesas da Roda'], ['nucleos', 'Núcleos rel.'], ['practices', 'Práticas']] as const).map(([k, l]) => (
             <button
               key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
               className={`rounded-full border px-4 py-1.5 text-[0.78rem] transition-colors ${tab === k ? 'border-gold bg-gold/15 text-gold' : 'border-line text-lavender hover:border-line-strong'}`}
@@ -56,6 +57,7 @@ export function AdminPage() {
           ))}
         </div>
       </header>
+      {tab === 'board' && <CoverageBoard />}
       {tab === 'coverage' && <CoveragePanel canPublish={['owner', 'admin', 'revisor'].includes(role.data)} />}
       {tab === 'karmic' && <KarmicPanel canPublish={['owner', 'admin', 'revisor'].includes(role.data)} />}
       {tab === 'arcana' && <GenericPanel table="arcana_representations" canPublish={['owner', 'admin', 'revisor'].includes(role.data)} subtitle={(r) => `${arcanaRoman(r.arcana_id as number)} · ${r.representation} · ${r.collection_year}`} />}

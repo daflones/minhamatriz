@@ -160,6 +160,52 @@ export function useSetRowStatus(table: GenericTable) {
   return useEditorialStatus(table);
 }
 
+/* ---------- Cobertura editorial (status por coleção) ---------- */
+
+export interface CoverageRow {
+  status: EditorialStatus;
+  revision: number | null;
+  canon_version: string | null;
+  collection_year: number | null;
+  [key: string]: unknown;
+}
+
+const COVERAGE_SPECS: Record<string, string> = {
+  house_interpretations: 'house_code, arcana_id, status, revision, canon_version',
+  arcana_profiles: 'energy_id, status, revision, canon_version',
+  arcana_representations: 'arcana_id, representation, collection_year, status, canon_version',
+  chakra_interpretations: 'chakra, dimension, arcana_id, status, revision, canon_version',
+  purpose_interpretations: 'purpose_kind, arcana_id, status, revision, canon_version',
+  cycle_energies: 'energy_id, status, revision, canon_version',
+  mesa_protocols: 'chapter_index, status, revision, canon_version',
+  cycle_interpretations: 'chapter_index, card_index, arcana_id, status, revision, canon_version',
+  karmic_program_content: 'code_string, scope, status, revision, canon_version',
+  relationship_cores: 'position, arcana_id, status, revision, canon_version',
+  practices: 'kind, arcana_id, status, canon_version',
+};
+
+/** Baixa as linhas mínimas de todas as coleções editoriais para o quadro de cobertura. */
+export function useEditorialCoverage() {
+  return useQuery({
+    queryKey: ['cms', 'coverage'],
+    queryFn: async (): Promise<Record<string, CoverageRow[]>> => {
+      if (!supabase) return {};
+      const entries = await Promise.all(
+        Object.entries(COVERAGE_SPECS).map(async ([table, cols]) => {
+          const { data, error } = await supabase!.from(table).select(cols);
+          if (error) {
+            console.warn(`[coverage] ${table}: ${error.message}`);
+            return [table, []] as const;
+          }
+          return [table, (data ?? []) as CoverageRow[]] as const;
+        }),
+      );
+      return Object.fromEntries(entries);
+    },
+    staleTime: 30_000,
+  });
+}
+
 export function useSaveRow(table: GenericTable) {
   const qc = useQueryClient();
   return useMutation({
