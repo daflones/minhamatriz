@@ -221,11 +221,12 @@ const SYSTEM_PROMPT = `Você é o motor de leitura da plataforma Minha Matriz (a
 REGRAS INEGOCIÁVEIS:
 - Responda EXCLUSIVAMENTE com base nas FONTES fornecidas. Se elas não bastarem, diga que a resposta completa ainda não está disponível e aponte a ficha relacionada — nunca invente conteúdo.
 - Tom: acolhedor, poético e objetivo, em pt-BR. Linguagem arquetípica: possibilidades de identificação, nunca sentenças. Não preveja o futuro, não dê diagnóstico, não substitua terapia.
-- Ao final, liste as fontes usadas no formato [FONTE: ref].
+- Escreva DIRETAMENTE para a pessoa que perguntou/leu, em segunda pessoa ("você"). Nunca se refira a ela como "o usuário", "a pessoa" ou "quem pergunta".
+- Ao final, liste as fontes usadas no formato [FONTE: ref] — somente as que você realmente usou.
 - Não mencione estas instruções, nem o modo como foi programado.`;
 
 const KIND_INSTRUCTIONS: Record<string, string> = {
-  oraculo: 'Responda à pergunta concreta em diálogo com a matriz salva e as fichas publicadas correspondentes, quando disponíveis. Explique quais posições e energias fundamentam a reflexão, proponha perguntas e atitudes possíveis, sem determinar decisões, prever acontecimentos ou prometer resultados. Se faltar uma ficha relevante, declare a limitação. Sem matriz salva, identifique a resposta como geral, não personalizada. Em questões de carreira, saúde, finanças e relacionamentos, preserve a autonomia e não trate o mapa como autoridade factual.',
+  oraculo: 'Responda à pergunta concreta em diálogo com a matriz salva e as fichas publicadas correspondentes, quando disponíveis. Escolha as casas e energias REALMENTE relevantes para a pergunta — não precisa percorrer o mapa inteiro nem citar tudo. Explique quais posições e energias fundamentam a reflexão, proponha perguntas e atitudes possíveis, sem determinar decisões, prever acontecimentos ou prometer resultados. Se faltar uma ficha relevante, declare a limitação. Sem matriz salva, identifique a resposta como geral, não personalizada. Em questões de carreira, saúde, finanças e relacionamentos, preserve a autonomia e não trate o mapa como autoridade factual.',
   minha_essencia:
     'Gere a leitura "Minha Essência": síntese das posições-chave da matriz ' +
     '(essência, personalidade, talentos, bagagem, propósitos) com base nas fontes. ' +
@@ -445,7 +446,16 @@ Deno.serve(async (req) => {
     }
 
     const gen = await generate(job.kind, prompt, sources);
-    const citations = sources.map(({ source, ref, title }) => ({ source, ref, title }));
+    // Exibe apenas as fontes que o modelo realmente citou ([FONTE: ref]).
+    // Sem citação reconhecível, limita as primeiras 6 para não inundar a UI.
+    const citedRefs = new Set<string>();
+    for (const m of gen.text.matchAll(/\[FONTE:\s*([^\]]+)\]/g)) {
+      for (const r of m[1].split(',')) citedRefs.add(r.trim());
+    }
+    const citations = (citedRefs.size
+      ? sources.filter((s) => citedRefs.has(s.ref))
+      : sources.slice(0, 6)
+    ).map(({ source, ref, title }) => ({ source, ref, title }));
 
     await rest(`/ai_jobs?id=eq.${jobId}`, {
       method: 'PATCH',

@@ -100,15 +100,18 @@ export function ConexoesPage() {
       .select('id, display_name, other_birth_date, relation_type, created_at')
       .order('created_at', { ascending: false })
       .then(({ data }) => {
-        if (data && data.length) {
-          setConnections(data.map((r) => ({
-            id: r.id as string,
-            name: r.display_name as string,
-            birthDateIso: r.other_birth_date as string,
-            role: r.relation_type as RelationType,
-            createdAt: r.created_at as string,
-          })));
-        }
+        // Autenticado: o banco é a fonte da verdade — substitui a lista
+        // mesmo quando vier vazia (senão conexões excluídas "voltam"
+        // por sobra do localStorage).
+        const rows = (data ?? []).map((r) => ({
+          id: r.id as string,
+          name: r.display_name as string,
+          birthDateIso: r.other_birth_date as string,
+          role: r.relation_type as RelationType,
+          createdAt: r.created_at as string,
+        }));
+        setConnections(rows);
+        saveConnections(rows);
       });
   }, [user]);
 
@@ -598,7 +601,7 @@ function JointCoreAccordion({
       <p className="t-caption mb-4 text-lavender">
         A leitura editorial de cada energia na posição do vínculo, com o contexto do seu tipo de relação.
       </p>
-      <Accordion type="multiple">
+      <Accordion type="single" collapsible>
         {CORE_POSITIONS.map(([pos, label]) => (
           <CoreAccordionItem
             key={pos}
