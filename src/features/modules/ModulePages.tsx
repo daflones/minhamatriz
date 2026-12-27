@@ -1083,7 +1083,7 @@ export function JornadaPage() {
         <p className="t-eyebrow text-gold">Nível 3</p>
         <h1 className="t-h1 mt-2 text-ivory">Minha Jornada</h1>
         <p className="t-body mt-3 text-lavender">
-          Nenhuma história é igual à sua. Integre as energias da sua matriz às experiências que escolher compartilhar, com respeito à sua privacidade.
+          Nenhuma história é igual à sua. Integre as energias da sua matriz às experiências que decidir contar.
         </p>
       </header>
       <Gate
