@@ -140,7 +140,7 @@ export function ChapterPage() {
   const seasons = ['Energia inicial', 'Aprofundamento', 'Núcleo do capítulo', 'Integração', 'Ponte para o próximo'];
 
   return (
-    <article className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <article className="mx-auto flex w-full flex-col gap-6">
       <nav className="flex items-center justify-between" aria-label="Navegação entre capítulos">
         <Button variant="ghost" size="sm" disabled={!prev} onClick={() => prev && navigate(`/app/ciclos/${prev.chapterIndex}`)}>
           <ArrowLeft className="h-4 w-4" /> Cap. {prev?.chapterIndex}
