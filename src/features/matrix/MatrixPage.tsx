@@ -8,6 +8,7 @@ import {
   PURPOSE_PHASES,
   CHANNELS,
   type HouseCode,
+  type KarmicKey,
 } from '@domain/index';
 import { useMatrix } from './matrix-context';
 import {
@@ -101,10 +102,12 @@ export function MatrixPage() {
                 )}
               </div>
               <ChannelsCard positions={result.positions} onSelect={setSelected} />
+              <KarmicCard karmicKey={result.karmicKey} />
             </div>
           </div>
-          <div className="mt-6 lg:hidden">
+          <div className="mt-6 flex flex-col gap-5 lg:hidden">
             <ChannelsCard positions={result.positions} onSelect={onSelectHouse} />
+            <KarmicCard karmicKey={result.karmicKey} />
           </div>
         </TabsContent>
 
@@ -206,6 +209,44 @@ function ChannelsCard({ positions, onSelect }: { positions: import('@domain/inde
         ))}
       </div>
     </div>
+  );
+}
+
+/* Destaque da bagagem kármica → Memórias da Alma */
+function KarmicCard({ karmicKey }: { karmicKey: KarmicKey }) {
+  const [j, s, d] = karmicKey;
+  const cells: { code: string; value: number }[] = [
+    { code: 'J', value: j },
+    { code: 'S', value: s },
+    { code: 'D', value: d },
+  ];
+  return (
+    <Link
+      to="/app/memorias"
+      className="mm-editorial-panel group rounded-2xl border p-5 transition-colors hover:border-gold/50"
+    >
+      <p className="t-eyebrow text-gold">Bagagem kármica</p>
+      <p className="mt-3 flex items-center gap-2">
+        {cells.map((c, i) => (
+          <React.Fragment key={c.code}>
+            {i > 0 && <span className="text-lavender/50" aria-hidden="true">·</span>}
+            <span className="flex items-center gap-1.5">
+              <span className="t-matrix-number flex h-8 w-8 items-center justify-center rounded-full border border-line-strong text-[0.8rem] text-ivory transition-colors group-hover:border-gold/60">
+                {c.value}
+              </span>
+              <span className="t-caption text-lavender">{arcanaRoman(c.value)}</span>
+            </span>
+          </React.Fragment>
+        ))}
+      </p>
+      <p className="t-caption mt-3 text-lavender">
+        O programa que sua alma carrega — memórias, luz e sombra e caminho de integração.
+      </p>
+      <span className="t-caption mt-3 inline-flex items-center gap-1 text-gold">
+        Abrir Memórias da Alma
+        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+      </span>
+    </Link>
   );
 }
 

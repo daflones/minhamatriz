@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Grid3x3 } from 'lucide-react';
 import { arcanaById, arcanaRoman } from '@domain/index';
@@ -128,6 +129,7 @@ export function ChapterPage() {
   const chapterValues = result?.chapters.find((c) => c.chapterIndex === chapterIndex)?.values ?? [];
   const fichas = useCycleInterpretations(chapterValues);
   const energies = useCycleEnergies(chapterValues);
+  const [openEnergy, setOpenEnergy] = useState<number | null>(null);
 
   if (!result || !birthDateIso) {
     return (
@@ -199,19 +201,26 @@ export function ChapterPage() {
                 </div>
               )}
               {!ficha && energy && energy.sections.length > 0 && (
-                <details className="mt-3 border-t border-line pt-3">
-                  <summary className="t-caption cursor-pointer text-gold hover:underline">
+                <div className="mt-3 border-t border-line pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setOpenEnergy(openEnergy === i ? null : i)}
+                    aria-expanded={openEnergy === i}
+                    className="t-caption cursor-pointer text-gold hover:underline"
+                  >
                     {energy.title} — interpretação da energia no ciclo
-                  </summary>
-                  <div className="mt-3 flex flex-col gap-3">
-                    {energy.sections.map((s) => (
-                      <div key={s.heading}>
-                        <p className="t-caption font-medium text-ivory">{s.heading}</p>
-                        <div className="t-caption mt-1 text-lavender"><SectionBody text={s.text} /></div>
-                      </div>
-                    ))}
-                  </div>
-                </details>
+                  </button>
+                  {openEnergy === i && (
+                    <div className="mt-3 flex flex-col gap-3">
+                      {energy.sections.map((s) => (
+                        <div key={s.heading}>
+                          <p className="t-caption font-medium text-ivory">{s.heading}</p>
+                          <div className="t-caption mt-1 text-lavender"><SectionBody text={s.text} /></div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               )}
             </li>
           );
