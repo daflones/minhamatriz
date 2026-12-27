@@ -465,6 +465,10 @@ Deno.serve(async (req) => {
       );
       prompt = ctx.prompt;
       sources.push(...ctx.sources);
+      prompt += `\n\nTIPO DE VÍNCULO: ${relLabel}. Adapte toda a leitura a essa natureza ` +
+        '— linguagem, exemplos e ênfase mudam conforme o vínculo seja amoroso, ' +
+        'amizade, família, profissional, sociedade ou outro. Não assuma romance ' +
+        'quando o tipo for outro, e não use vocabulário de casal fora do vínculo amoroso.';
       // contexto compartilhado opcional enviado pelo usuário
       const shared = String(job.input?.shared_context ?? '').slice(0, 2000);
       if (shared) prompt += `\n\nContexto compartilhado pelo usuário:\n${shared}`;
