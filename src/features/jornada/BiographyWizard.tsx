@@ -1,7 +1,8 @@
 import * as React from 'react';
-import { ArrowLeft, ArrowRight, Check, Loader2, Plus, Sparkles, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Loader2, PenLine, Plus, Sparkles, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/feedback';
+import { StaggerWords, sparkCelebration } from '@/components/effects/effects';
 import {
   BIO_SECTIONS, FREE_STORY_ID, FREE_STORY_TITLE, FREE_STORY_DESC,
   EVENT_CATEGORIES,
@@ -28,6 +29,29 @@ const STEPS: Step[] = [
   { kind: 'review' },
 ];
 const TOTAL = STEPS.length;
+
+const STEP_LABELS: Record<Step['kind'], string> = {
+  intro: 'Abertura',
+  section: 'Capítulo',
+  story: 'Sua história',
+  timeline: 'Linha do tempo',
+  followups: 'Complementares',
+  review: 'Revisão',
+};
+
+const STEP_ICONS: Record<Step['kind'], typeof Sparkles> = {
+  intro: Sparkles,
+  section: PenLine,
+  story: BookOpen,
+  timeline: Clock3,
+  followups: Sparkles,
+  review: Check,
+};
+
+function stepLabel(step: Step): string {
+  if (step.kind === 'section') return BIO_SECTIONS[step.index]!.title;
+  return STEP_LABELS[step.kind];
+}
 
 interface AnswerState { text: string; skipped: boolean }
 
@@ -66,7 +90,6 @@ export function BiographyWizard({ onDone, onClose }: { onDone: () => void; onClo
   }, [bio.data]);
 
   const step = STEPS[stepIdx]!;
-  const isLast = stepIdx === TOTAL - 1;
 
   const persist = React.useCallback(async (qid: string, question: string, sectionKey: string | null,
     text: string, skipped: boolean, source: 'bank' | 'adaptive' | 'free' = 'bank') => {
@@ -79,8 +102,7 @@ export function BiographyWizard({ onDone, onClose }: { onDone: () => void; onClo
     } finally { setSaving(false); }
   }, [saveAnswer]);
 
-  const goNext = async () => {
-    const s = step;
+  const persistStep = React.useCallback(async (s: Step) => {
     if (s.kind === 'section') {
       const sec = BIO_SECTIONS[s.index]!;
       for (const q of sec.questions) {
@@ -97,7 +119,17 @@ export function BiographyWizard({ onDone, onClose }: { onDone: () => void; onClo
         if (t?.trim()) await persist(`adaptive_${fq.id}`, fq.text, 'followups', t, false, 'adaptive');
       }
     }
+  }, [answers, story, assistData, followupAnswers, persist]);
+
+  const goNext = async () => {
+    await persistStep(step);
     setStepIdx((i) => Math.min(i + 1, TOTAL - 1));
+  };
+
+  const goTo = async (idx: number) => {
+    if (idx === stepIdx) return;
+    await persistStep(step);
+    setStepIdx(idx);
   };
 
   const answeredCount = Object.values(answers).filter((a) => a.text.trim()).length;
@@ -119,31 +151,85 @@ export function BiographyWizard({ onDone, onClose }: { onDone: () => void; onClo
 
   const finish = async () => {
     await complete.mutateAsync();
+    sparkCelebration();
     onDone();
   };
 
+  const sectionDone = (index: number) =>
+    BIO_SECTIONS[index]!.questions.filter((q) => answers[q.id]?.text.trim()).length;
+
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <header>
-        <p className="t-eyebrow text-gold">Minha Jornada</p>
-        <h1 className="t-h1 mt-2 text-ivory">Sua história, em suas palavras</h1>
-        <p className="t-body mt-3 text-lavender">
+    <div className="mm-bio-shell mx-auto w-full max-w-6xl">
+      <header className="mm-bio-head">
+        <p className="t-eyebrow text-gold">Meu Contexto Pessoal · Minha Jornada</p>
+        <h1 className="t-h1 mt-2 text-ivory"><StaggerWords>Sua história, em suas palavras</StaggerWords></h1>
+        <p className="t-lead mt-3 max-w-2xl text-lavender">
           Antes de escrever sua leitura, conte um pouco de você. Suas respostas são opcionais na maioria —
           e só entram na leitura as que você autorizar. Nada aqui é julgado: é contexto, não prova.
         </p>
-        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-obsidian-sunken">
-          <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${progress}%` }} />
+        <div className="mt-5 flex items-center gap-4">
+          <div className="mm-bio-progress flex-1"><div style={{ width: `${progress}%` }} /></div>
+          <span className="t-caption shrink-0 text-lavender/80">{progress}%</span>
         </div>
-        <p className="t-caption mt-2 text-lavender/70">Etapa {stepIdx + 1} de {TOTAL} · {answeredCount} respostas salvas</p>
+        <p className="t-caption mt-2 text-lavender/70">
+          Etapa {stepIdx + 1} de {TOTAL} · {answeredCount} respostas registradas{saving ? ' · salvando…' : ''}
+        </p>
       </header>
 
-      <section className="rounded-2xl border border-line bg-plum-deep/60 p-6">
+      <nav className="mm-bio-rail" aria-label="Etapas do questionário">
+        <ol className="mm-bio-steps">
+          {STEPS.map((s, i) => {
+            const Icon = STEP_ICONS[s.kind];
+            const done = i < stepIdx;
+            const meta = s.kind === 'section' ? `${sectionDone(s.index)}/${BIO_SECTIONS[s.index]!.questions.length}` : STEP_LABELS[s.kind];
+            return (
+              <li key={i}>
+                <button
+                  type="button"
+                  onClick={() => void goTo(i)}
+                  aria-current={i === stepIdx ? 'step' : undefined}
+                  className={`mm-bio-step${i === stepIdx ? ' is-active' : ''}${done ? ' is-done' : ''}`}
+                >
+                  <span className="mm-bio-step-num">{done ? <Check className="inline h-3 w-3" /> : String(i + 1).padStart(2, '0')}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="mm-bio-step-label flex items-center gap-1.5">
+                      <Icon className="h-3 w-3 shrink-0 opacity-70" />
+                      <span className="truncate">{stepLabel(s)}</span>
+                    </span>
+                    <span className="mm-bio-step-meta">{meta}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
+      <section key={stepIdx} className="mm-bio-panel mm-editorial-panel rounded-3xl border border-line p-6 sm:p-8" style={{ animation: 'mm-editorial-enter .4s ease both' }}>
         {step.kind === 'intro' && (
-          <div className="flex flex-col gap-4">
-            <p className="t-body text-ivory">A Minha Jornada é a leitura mais profunda da plataforma: dezesseis capítulos que costuram sua matriz com a sua biografia.</p>
-            <ul className="flex flex-col gap-2 text-lavender">
-              {['Um questionário por etapas — você pode parar e continuar depois', 'Respostas salvas automaticamente', 'Perguntas pessoais sempre com opção de não responder', 'Linha do tempo e perguntas complementares guiadas por IA', 'Revisão e autorização antes de gerar'].map((t) => (
-                <li key={t} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-gold" /><span className="t-body">{t}</span></li>
+          <div className="flex flex-col gap-5">
+            <div>
+              <p className="t-eyebrow text-gold">Antes da jornada</p>
+              <h2 className="t-h2 mt-2 text-ivory">Uma conversa em dezesseis capítulos</h2>
+            </div>
+            <p className="t-body text-lavender">
+              A Minha Jornada é a leitura mais profunda da plataforma: capítulos que costuram sua matriz
+              com a sua biografia. Para que ela fale de <em className="text-ivory not-italic">você</em> — e não de
+              qualquer pessoa com a mesma data de nascimento — precisamos conhecer a sua história.
+            </p>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {[
+                ['Um questionário por etapas', 'você pode parar e continuar em outro dia'],
+                ['Respostas salvas automaticamente', 'nada se perde se fechar a página'],
+                ['Perguntas pessoais protegidas', 'toda questão sensível tem "prefiro não responder"'],
+                ['Linha do tempo e complementares', 'a IA sugere marcos e perguntas — você decide'],
+                ['Revisão antes de gerar', 'você vê tudo o que será compartilhado'],
+                ['Autorização explícita', 'só o que você autorizar entra na leitura'],
+              ].map(([t, d]) => (
+                <li key={t} className="mm-bio-q flex items-start gap-3 !p-4">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                  <span><span className="t-body block text-ivory">{t}</span><span className="t-caption block text-lavender/80">{d}</span></span>
+                </li>
               ))}
             </ul>
           </div>
@@ -153,23 +239,31 @@ export function BiographyWizard({ onDone, onClose }: { onDone: () => void; onClo
           const sec = BIO_SECTIONS[step.index]!;
           return (
             <div className="flex flex-col gap-5">
-              <div>
-                <p className="t-eyebrow text-gold">{sec.title}</p>
-                {sec.intro && <p className="t-caption mt-1 text-lavender">{sec.intro}</p>}
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="t-eyebrow text-gold">Capítulo {String(step.index + 1).padStart(2, '0')} de {BIO_SECTIONS.length}</p>
+                  <h2 className="t-h2 mt-1 text-ivory">{sec.title}</h2>
+                  {sec.intro && <p className="t-body mt-2 text-lavender">{sec.intro}</p>}
+                </div>
+                <span className="mm-bio-tag">{sec.questions.length} perguntas</span>
               </div>
-              {sec.questions.map((q) => {
+              {sec.questions.map((q, qi) => {
                 const st = answers[q.id] ?? { text: '', skipped: false };
                 return (
-                  <div key={q.id} className="flex flex-col gap-1.5">
-                    <label htmlFor={`bq-${q.id}`} className="t-body text-ivory">
-                      {q.text} {q.req && <span className="text-gold">*</span>}
-                    </label>
+                  <article key={q.id} className="mm-bio-q" data-reveal={String(Math.min(qi * 60, 240))}>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="mm-bio-q-num">Pergunta {qi + 1}</span>
+                      <span className={`mm-bio-tag ${q.req ? 'is-req' : 'is-opt'}`}>{q.req ? 'essencial' : 'opcional'}</span>
+                    </div>
+                    <p className="mm-bio-q-text">{q.text}</p>
                     <textarea
-                      id={`bq-${q.id}`} rows={3} value={st.text}
+                      aria-label={q.text}
+                      rows={3} value={st.text}
                       disabled={st.skipped}
                       onChange={(e) => setAnswers((m) => ({ ...m, [q.id]: { ...st, text: e.target.value, skipped: false } }))}
                       onBlur={() => st.text.trim() && void persist(q.id, q.text, sec.key, st.text, false)}
-                      className="w-full resize-y rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory placeholder:text-lavender/50 focus-visible:outline-2 focus-visible:outline-gold disabled:opacity-50"
+                      className="mm-bio-input mt-3"
+                      placeholder={st.skipped ? '' : 'Escreva com suas palavras…'}
                     />
                     <button
                       type="button"
@@ -178,11 +272,12 @@ export function BiographyWizard({ onDone, onClose }: { onDone: () => void; onClo
                         setAnswers((m) => ({ ...m, [q.id]: next }));
                         void persist(q.id, q.text, sec.key, '', next.skipped);
                       }}
-                      className="t-caption self-start text-lavender/70 underline-offset-2 hover:text-gold hover:underline"
+                      className={`mm-bio-skip${st.skipped ? ' is-on' : ''}`}
                     >
-                      {st.skipped ? 'Responder esta pergunta' : 'Prefiro não responder'}
+                      {st.skipped ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                      {st.skipped ? 'Você optou por não responder' : 'Prefiro não responder'}
                     </button>
-                  </div>
+                  </article>
                 );
               })}
             </div>
@@ -190,17 +285,22 @@ export function BiographyWizard({ onDone, onClose }: { onDone: () => void; onClo
         })()}
 
         {step.kind === 'story' && (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             <div>
-              <p className="t-eyebrow text-gold">{FREE_STORY_TITLE}</p>
+              <p className="t-eyebrow text-gold">Espaço de escrita livre</p>
+              <h2 className="t-h2 mt-1 text-ivory">{FREE_STORY_TITLE}</h2>
               <p className="t-body mt-2 text-lavender">{FREE_STORY_DESC}</p>
             </div>
-            <textarea
-              rows={12} value={story}
-              onChange={(e) => setStory(e.target.value)}
-              onBlur={() => story.trim() && void persist(FREE_STORY_ID, FREE_STORY_TITLE, 'story', story, false, 'free')}
-              className="w-full resize-y rounded-lg border border-line bg-obsidian-sunken px-4 py-3 text-ivory placeholder:text-lavender/50 focus-visible:outline-2 focus-visible:outline-gold"
-            />
+            <div className="mm-journal-paper rounded-2xl border p-5 sm:p-7">
+              <textarea
+                aria-label={FREE_STORY_TITLE}
+                rows={13} value={story}
+                onChange={(e) => setStory(e.target.value)}
+                onBlur={() => story.trim() && void persist(FREE_STORY_ID, FREE_STORY_TITLE, 'story', story, false, 'free')}
+                className="mm-journal-input w-full border-0 bg-transparent px-0 py-0 text-ivory placeholder:text-lavender/50 focus-visible:outline-none"
+                placeholder="Comece por onde quiser…"
+              />
+            </div>
             <p className="t-caption text-lavender/70">Facultativo — pode escrever o quanto quiser, sem ordem nem pressa. Salvo automaticamente ao sair do campo.</p>
           </div>
         )}
@@ -209,32 +309,33 @@ export function BiographyWizard({ onDone, onClose }: { onDone: () => void; onClo
           <div className="flex flex-col gap-5">
             <div>
               <p className="t-eyebrow text-gold">Sua linha do tempo</p>
-              <p className="t-body mt-1 text-lavender">Registre acontecimentos marcantes — ajudam a Jornada a situar cada fase da sua vida.</p>
+              <h2 className="t-h2 mt-1 text-ivory">Acontecimentos que marcaram você</h2>
+              <p className="t-body mt-2 text-lavender">Registre marcos da sua história — ajudam a Jornada a situar cada fase da sua vida.</p>
             </div>
             <ul className="flex flex-col gap-2">
               {(bio.data?.events ?? []).map((e) => (
-                <li key={e.id} className="flex items-start justify-between gap-3 rounded-xl border border-line bg-obsidian-sunken/60 px-4 py-3">
+                <li key={e.id} className="mm-bio-event">
                   <div className="min-w-0">
                     <p className="t-body text-ivory">{e.title}</p>
-                    <p className="t-caption text-lavender">
+                    <p className="t-caption mt-0.5 text-lavender">
                       {[e.approx_when, e.category].filter(Boolean).join(' · ')}
                       {e.description ? ` — ${e.description}` : ''}
                     </p>
                   </div>
-                  <button type="button" aria-label="Excluir acontecimento" onClick={() => delEvent.mutate(e.id)} className="text-lavender/60 hover:text-red-300">
+                  <button type="button" aria-label="Excluir acontecimento" onClick={() => delEvent.mutate(e.id)} className="mm-bio-ev-del">
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </li>
               ))}
-              {!(bio.data?.events.length) && <li className="t-caption text-lavender/60">Nenhum acontecimento registrado ainda.</li>}
+              {!(bio.data?.events.length) && <li className="t-caption text-lavender/60">Nenhum acontecimento registrado ainda — o passo é opcional.</li>}
             </ul>
-            <div className="grid gap-2 rounded-xl border border-line p-4 sm:grid-cols-2">
-              <input value={evForm.title} onChange={(e) => setEvForm((f) => ({ ...f, title: e.target.value }))} placeholder="Acontecimento (ex.: mudança de cidade aos 19)" className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory sm:col-span-2" />
-              <input value={evForm.approx_when} onChange={(e) => setEvForm((f) => ({ ...f, approx_when: e.target.value }))} placeholder="Quando? (ano ou idade)" className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory" />
-              <select value={evForm.category} onChange={(e) => setEvForm((f) => ({ ...f, category: e.target.value }))} className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory">
+            <div className="grid gap-2.5 rounded-2xl border border-line bg-obsidian-sunken/40 p-5 sm:grid-cols-2">
+              <input value={evForm.title} onChange={(e) => setEvForm((f) => ({ ...f, title: e.target.value }))} placeholder="Acontecimento (ex.: mudança de cidade aos 19)" className="mm-bio-field sm:col-span-2" />
+              <input value={evForm.approx_when} onChange={(e) => setEvForm((f) => ({ ...f, approx_when: e.target.value }))} placeholder="Quando? (ano ou idade)" className="mm-bio-field" />
+              <select value={evForm.category} onChange={(e) => setEvForm((f) => ({ ...f, category: e.target.value }))} className="mm-bio-field mm-bio-select">
                 {EVENT_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
-              <input value={evForm.description} onChange={(e) => setEvForm((f) => ({ ...f, description: e.target.value }))} placeholder="Descrição breve (opcional)" className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory sm:col-span-2" />
+              <input value={evForm.description} onChange={(e) => setEvForm((f) => ({ ...f, description: e.target.value }))} placeholder="Descrição breve (opcional)" className="mm-bio-field sm:col-span-2" />
               <Button type="button" size="sm" variant="outline" className="sm:col-span-2" onClick={addEvent} disabled={!evForm.title.trim()}>
                 <Plus className="h-4 w-4" /> Adicionar acontecimento
               </Button>
@@ -249,10 +350,10 @@ export function BiographyWizard({ onDone, onClose }: { onDone: () => void; onClo
             {assistData && assistData.suggested_events.length > 0 && (
               <ul className="flex flex-col gap-2">
                 {assistData.suggested_events.map((ev, i) => (
-                  <li key={i} className="flex items-start justify-between gap-3 rounded-xl border border-gold/30 bg-gold/5 px-4 py-3">
+                  <li key={i} className="mm-bio-event !border-gold/40 !bg-gold/5">
                     <div className="min-w-0">
-                      <p className="t-body text-ivory">{ev.title} <Badge variant="muted">sugerido</Badge></p>
-                      <p className="t-caption text-lavender">{[ev.approx_when, ev.category].filter(Boolean).join(' · ')}{ev.description ? ` — ${ev.description}` : ''}</p>
+                      <p className="t-body text-ivory">{ev.title} <Badge variant="gold">sugerido</Badge></p>
+                      <p className="t-caption mt-0.5 text-lavender">{[ev.approx_when, ev.category].filter(Boolean).join(' · ')}{ev.description ? ` — ${ev.description}` : ''}</p>
                     </div>
                     <Button type="button" size="sm" variant="outline" onClick={() => confirmSuggested(ev)}>Confirmar</Button>
                   </li>
@@ -266,12 +367,13 @@ export function BiographyWizard({ onDone, onClose }: { onDone: () => void; onClo
           <div className="flex flex-col gap-5">
             <div>
               <p className="t-eyebrow text-gold">Perguntas complementares</p>
-              <p className="t-body mt-1 text-lavender">
+              <h2 className="t-h2 mt-1 text-ivory">Aprofundamentos sugeridos pela IA</h2>
+              <p className="t-body mt-2 text-lavender">
                 A IA identificou lacunas no seu contexto e propôs aprofundamentos. São opcionais — responda só o que fizer sentido.
               </p>
             </div>
             {!assistData && (
-              <Button type="button" variant="outline" onClick={runAssist} disabled={assist.isPending}>
+              <Button type="button" variant="outline" className="w-fit" onClick={runAssist} disabled={assist.isPending}>
                 {assist.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-gold" />}
                 Gerar perguntas complementares
               </Button>
@@ -279,35 +381,43 @@ export function BiographyWizard({ onDone, onClose }: { onDone: () => void; onClo
             {assistData && assistData.followup_questions.length === 0 && (
               <p className="t-caption text-lavender/70">Nenhuma lacuna relevante identificada — seu contexto já está bem coberto.</p>
             )}
-            {(assistData?.followup_questions ?? []).map((fq) => (
-              <div key={fq.id} className="flex flex-col gap-1.5">
-                <label htmlFor={`fq-${fq.id}`} className="t-body text-ivory">{fq.text}</label>
-                {fq.why && <p className="t-caption text-lavender/60">{fq.why}</p>}
+            {(assistData?.followup_questions ?? []).map((fq, i) => (
+              <article key={fq.id} className="mm-bio-q" data-reveal={String(Math.min(i * 60, 240))}>
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-3.5 w-3.5 text-gold" />
+                  <span className="mm-bio-q-num">Complementar {i + 1}</span>
+                </div>
+                <p className="mm-bio-q-text">{fq.text}</p>
+                {fq.why && <p className="t-caption mt-1 text-lavender/60">{fq.why}</p>}
                 <textarea
-                  id={`fq-${fq.id}`} rows={2} value={followupAnswers[fq.id] ?? ''}
+                  aria-label={fq.text}
+                  rows={2} value={followupAnswers[fq.id] ?? ''}
                   onChange={(e) => setFollowupAnswers((m) => ({ ...m, [fq.id]: e.target.value }))}
-                  className="w-full resize-y rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold"
+                  className="mm-bio-input mt-3"
+                  placeholder="Escreva com suas palavras…"
                 />
-              </div>
+              </article>
             ))}
           </div>
         )}
 
         {step.kind === 'review' && (
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-6">
             <div>
-              <p className="t-eyebrow text-gold">Revisão do seu contexto</p>
-              <p className="t-body mt-1 text-lavender">
+              <p className="t-eyebrow text-gold">Última etapa</p>
+              <h2 className="t-h2 mt-1 text-ivory">Revise seu contexto</h2>
+              <p className="t-body mt-2 text-lavender">
                 {answeredCount} respostas · {(bio.data?.events ?? []).length} acontecimentos ·{' '}
                 {(bio.data?.answers ?? []).filter((a) => a.source === 'adaptive').length} complementares
               </p>
+              <p className="t-caption mt-1 text-lavender/70">Toque em um capítulo para voltar e editar antes de autorizar.</p>
             </div>
             <ul className="grid gap-2 sm:grid-cols-2">
               {BIO_SECTIONS.map((sec, i) => {
                 const n = sec.questions.filter((q) => answers[q.id]?.text.trim()).length;
                 return (
                   <li key={sec.key}>
-                    <button type="button" onClick={() => setStepIdx(1 + i)} className="flex w-full items-center justify-between rounded-xl border border-line px-4 py-3 text-left hover:border-gold/50">
+                    <button type="button" onClick={() => void goTo(1 + i)} className="mm-lens-item !w-full !justify-between rounded-xl border border-line bg-obsidian-sunken/50 px-4 py-3">
                       <span className="t-body text-ivory">{sec.title}</span>
                       <span className="t-caption text-lavender">{n}/{sec.questions.length}</span>
                     </button>
@@ -315,17 +425,20 @@ export function BiographyWizard({ onDone, onClose }: { onDone: () => void; onClo
                 );
               })}
             </ul>
-            <label className="flex items-start gap-3 rounded-xl border border-line bg-obsidian-sunken/60 p-4">
-              <input type="checkbox" checked={authorized} onChange={(e) => setAuthorized(e.target.checked)} className="mt-1 accent-[#d4af37]" />
-              <span className="t-body text-lavender">
-                Autorizo que este contexto biográfico — respostas, relato livre, acontecimentos e complementares — seja utilizado
-                pela inteligência artificial para gerar e personalizar a Minha Jornada. Posso editar ou revogar depois em Meu Contexto Pessoal.
-              </span>
-            </label>
+            <div className="mm-bio-auth">
+              <label className="mm-bio-auth-check">
+                <input type="checkbox" checked={authorized} onChange={(e) => setAuthorized(e.target.checked)} />
+                <span className="mm-bio-auth-box"><Check className="h-3.5 w-3.5" strokeWidth={3} /></span>
+                <span className="t-body text-ivory/90">
+                  Autorizo que este contexto biográfico — respostas, relato livre, acontecimentos e complementares — seja utilizado
+                  pela inteligência artificial para gerar e personalizar a Minha Jornada. Posso editar ou revogar depois em Meu Contexto Pessoal.
+                </span>
+              </label>
+            </div>
           </div>
         )}
 
-        <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4">
+        <div className="mm-bio-foot">
           <Button type="button" variant="ghost" size="sm" onClick={() => setStepIdx((i) => Math.max(i - 1, 0))} disabled={stepIdx === 0}>
             <ArrowLeft className="h-4 w-4" /> Voltar
           </Button>
@@ -336,7 +449,8 @@ export function BiographyWizard({ onDone, onClose }: { onDone: () => void; onClo
             </Button>
           ) : (
             <Button onClick={goNext} disabled={saving}>
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : isLast ? 'Continuar' : 'Continuar'}
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              Continuar
               <ArrowRight className="h-4 w-4" />
             </Button>
           )}
