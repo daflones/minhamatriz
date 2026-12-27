@@ -7,6 +7,8 @@ import { sparkCelebration, StaggerWords } from '@/components/effects/effects';
 import { useAuth } from '@/features/auth/auth-context';
 import { usePublishedPractices } from '@/features/reading/content-service';
 import { SectionBody } from '@/features/matrix/HouseReadingPage';
+import { BiographyWizard } from '@/features/jornada/BiographyWizard';
+import { useBiography } from '@/features/jornada/biography-service';
 import { supabase } from '@/lib/supabase';
 import {
   useProducts, useProductQuote, usePurchase, useCreditBalance,
@@ -760,12 +762,6 @@ export function OnboardingPage() {
 }
 /* ---------- Leituras premium (Essência / Jornada) — livro digital ---------- */
 
-const INTERVIEW_QUESTIONS = [
-  'Que fase da vida você sente que está atravessando agora?',
-  'O que você gostaria de compreender melhor sobre si mesma(o)?',
-  'Há algum padrão que se repete nas suas relações ou escolhas?',
-];
-
 const READING_STATUS_LABEL: Record<string, string> = {
   queued: 'Sua leitura entrou na fila…',
   planning: 'Analisando como suas energias se conectam…',
@@ -907,8 +903,9 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
   }, [published]);
   const chapters = useReadingChapters(reading.data?.id, published);
   const [selected, setSelected] = React.useState<number | null>(null);
-  const [showInterview, setShowInterview] = React.useState(false);
-  const [answers, setAnswers] = React.useState<string[]>(INTERVIEW_QUESTIONS.map(() => ''));
+  const bio = useBiography();
+  const [editContext, setEditContext] = React.useState(false);
+  const bioDone = !!bio.data?.meta.completed_at;
 
   const lastKey = `mm:reading:last:${reading.data?.id}`;
   React.useEffect(() => {
@@ -933,13 +930,32 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
   if (reading.isLoading) return <CentelhaLoading compact message="Abrindo sua leitura…" />;
   const r = reading.data;
 
+  // Minha Jornada: o questionário biográfico antecede a geração.
+  if (kind === 'minha_jornada' && user) {
+    if (editContext || (!r && bio.data && !bioDone)) {
+      return (
+        <BiographyWizard
+          onDone={() => { setEditContext(false); void bio.refetch(); }}
+          onClose={editContext ? () => setEditContext(false) : undefined}
+        />
+      );
+    }
+  }
+
   if (r?.status === 'failed') {
     return (
       <div className="rounded-2xl border border-line bg-plum-deep/60 p-6">
-        <ErrorState description={r.error === 'NO_MATRIX' ? 'Calcule e salve sua matriz primeiro.' : 'A geração foi interrompida — você pode continuar de onde parou.'} />
-        <Button className="mt-4" onClick={() => start.mutate({})} disabled={start.isPending}>
-          {start.isPending ? 'Retomando…' : 'Continuar geração'}
-        </Button>
+        <ErrorState description={
+          r.error === 'NO_MATRIX' ? 'Calcule e salve sua matriz primeiro.'
+          : r.error === 'BIOGRAPHY_REQUIRED' ? 'Complete seu contexto biográfico para gerar a leitura.'
+          : 'A geração foi interrompida — você pode continuar de onde parou.'} />
+        {r.error === 'BIOGRAPHY_REQUIRED' && kind === 'minha_jornada' && user ? (
+          <Button className="mt-4" onClick={() => setEditContext(true)}>Completar meu contexto</Button>
+        ) : (
+          <Button className="mt-4" onClick={() => start.mutate({})} disabled={start.isPending}>
+            {start.isPending ? 'Retomando…' : 'Continuar geração'}
+          </Button>
+        )}
       </div>
     );
   }
@@ -984,6 +1000,11 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
               <Button className="mt-5" onClick={() => pick(1)}>
                 <BookOpen className="h-4 w-4" /> Começar a ler
               </Button>
+              {kind === 'minha_jornada' && (
+                <button type="button" onClick={() => setEditContext(true)} className="t-caption mt-4 block text-lavender/70 underline-offset-2 hover:text-gold hover:underline">
+                  Meu Contexto Pessoal
+                </button>
+              )}
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               {list.map((c) => {
@@ -1016,35 +1037,17 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
           ? 'Sua leitura é gerada em etapas: análise global da matriz, 16 capítulos com cruzamentos fundamentados e revisão editorial. Fica salva para você revisitar quando quiser.'
           : 'Entre na sua conta para gerar a leitura personalizada.'}
       />
-      {kind === 'minha_jornada' && user && (
+      {kind === 'minha_jornada' && user && bioDone && (
         <div className="mt-5">
-          <button type="button" onClick={() => setShowInterview((v) => !v)} className="t-caption text-gold underline-offset-2 hover:underline">
-            {showInterview ? 'Ocultar entrevista guiada' : 'Responder entrevista guiada (opcional, aprofunda a leitura)'}
+          <button type="button" onClick={() => setEditContext(true)} className="t-caption text-gold underline-offset-2 hover:underline">
+            Meu Contexto Pessoal — revisar respostas, relato e acontecimentos
           </button>
-          {showInterview && (
-            <div className="mt-3 flex flex-col gap-3">
-              {INTERVIEW_QUESTIONS.map((q, i) => (
-                <div key={i} className="flex flex-col gap-1.5">
-                  <label htmlFor={`iv-${i}`} className="t-caption text-lavender">{q}</label>
-                  <textarea id={`iv-${i}`} value={answers[i]} rows={2}
-                    onChange={(e) => setAnswers((a) => a.map((v, j) => (j === i ? e.target.value : v)))}
-                    className="rounded-lg border border-line bg-obsidian-sunken px-3 py-2 text-ivory focus-visible:outline-2 focus-visible:outline-gold" />
-                </div>
-              ))}
-              <p className="t-caption text-lavender/70">Suas respostas entram apenas nesta leitura — não ficam salvas nem treinam modelos.</p>
-            </div>
-          )}
         </div>
       )}
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <Button
           disabled={!user || start.isPending}
-          onClick={() => {
-            const interview = kind === 'minha_jornada'
-              ? INTERVIEW_QUESTIONS.map((q, i) => ({ q, a: answers[i] })).filter((i) => i.a.trim())
-              : [];
-            start.mutate(interview.length ? { interview } : {});
-          }}
+          onClick={() => start.mutate({})}
         >
           {start.isPending ? 'Iniciando…' : 'Gerar minha leitura'}
         </Button>

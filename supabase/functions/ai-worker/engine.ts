@@ -267,6 +267,36 @@ export function createReadingEngine(d: EngineDeps) {
     for (const p of pracs ?? []) practiceIds.push(p.id);
 
     if (reading.kind === 'minha_jornada') {
+      // Contexto biográfico autorizado — respostas ORIGINAIS (nunca resumos),
+      // relato livre, acontecimentos confirmados e respostas adaptativas.
+      const [bioAnswers, bioEvents] = await Promise.all([
+        rest(`/biography_answers?user_id=eq.${reading.user_id}&use_in_ai=eq.true&status=eq.answered&select=section_key,question,answer,source&order=created_at.asc&limit=300`),
+        rest(`/biography_events?user_id=eq.${reading.user_id}&use_in_ai=eq.true&confirmed=eq.true&select=title,description,category,approx_when&order=created_at.asc&limit=100`),
+      ]);
+      const bioParts: string[] = [];
+      const sections = new Map<string, string[]>();
+      for (const a of bioAnswers ?? []) {
+        const key = a.section_key ?? a.source ?? 'contexto';
+        const line = `P: ${a.question}\nR: ${a.answer}`;
+        if (!sections.has(key)) sections.set(key, []);
+        sections.get(key)!.push(line);
+      }
+      for (const [sec, lines] of sections) bioParts.push(`## ${sec}\n${lines.join('\n')}`);
+      const evLines = (bioEvents ?? []).map((e: { title: string; description?: string; category?: string; approx_when?: string }) =>
+        `- ${e.title}${e.approx_when ? ` (${e.approx_when})` : ''}${e.category ? ` [${e.category}]` : ''}${e.description ? `: ${e.description}` : ''}`);
+      if (evLines.length) bioParts.push(`## acontecimentos confirmados\n${evLines.join('\n')}`);
+      // Análise integrada da Minha Essência, quando já publicada.
+      const ess = (await rest(`/readings?user_id=eq.${reading.user_id}&kind=eq.minha_essencia&status=eq.published&select=id&limit=1`))?.[0];
+      if (ess) {
+        const chs = await rest(`/reading_chapters?reading_id=eq.${ess.id}&status=in.(generated,audited)&select=chapter_number,title,content&order=chapter_number&limit=16`);
+        const digest = (chs ?? []).map((c: { chapter_number: number; title: string | null; content?: { introduction?: string; sections?: { content_markdown?: string }[] } }) =>
+          `Cap. ${c.chapter_number} — ${c.title}: ${(c.content?.introduction ?? '')} ${(c.content?.sections ?? []).map((s) => s.content_markdown ?? '').join(' ')}`
+        ).join('\n').slice(0, 5000);
+        if (digest) extras.essence = `MINHA ESSÊNCIA (leitura já publicada — análise integrada para a Jornada):\n${digest}`;
+      }
+      if (bioParts.length) {
+        extras.biography = `CONTEXTO BIOGRÁFICO DO USUÁRIO (autorizado — respostas originais; use para relacionar a história da pessoa às energias, identificar conexões e personalizar TODOS os capítulos onde for relevante, não apenas o de ciclos):\n${bioParts.join('\n\n').slice(0, 12000)}`;
+      }
       const interview = reading.input?.interview as { q?: string; a?: string }[] | undefined;
       const qa = (interview ?? []).filter((i) => i?.a?.trim()).map((i) => `P: ${i.q}\nR: ${i.a}`).join('\n').slice(0, 2000);
       if (qa) extras.shared = `Entrevista guiada (respostas do usuário):\n${qa}`;
@@ -435,6 +465,8 @@ export function createReadingEngine(d: EngineDeps) {
       spec.extra === 'cycle' && ctx.extras.cycle,
       (spec.extra === 'recurring' || spec.extra === 'money' || spec.extra === 'overview') && ctx.extras.profiles,
       spec.extra === 'practices' && `Práticas disponíveis (id · tipo · título) — sugira só ids desta lista:\n${ctx.extras.practices || '(nenhuma cadastrada)'}`,
+      ctx.extras.biography,
+      ctx.extras.essence,
       ctx.extras.shared,
     ].filter(Boolean).join('\n\n');
     return `CAPÍTULO ${spec.n}/16 — "${spec.title}" (key: ${spec.key})\nFUNÇÃO DO CAPÍTULO: ${spec.brief}\n\n` +
@@ -473,6 +505,17 @@ export function createReadingEngine(d: EngineDeps) {
     try {
       while (Date.now() - t0 < READING_BUDGET_MS) {
         if (reading.status === 'queued') {
+          // Minha Jornada exige o questionário biográfico concluído e autorizado.
+          if (reading.kind === 'minha_jornada') {
+            const [meta, consent] = await Promise.all([
+              rest(`/biography_meta?user_id=eq.${reading.user_id}&select=completed_at,authorized_at&limit=1`),
+              rest(`/consents?user_id=eq.${reading.user_id}&kind=eq.biography_for_ai&select=granted`),
+            ]);
+            if (!meta?.[0]?.completed_at || consent?.[0]?.granted !== true) {
+              await rest(`/readings?id=eq.${readingId}`, { method: 'PATCH', body: JSON.stringify({ status: 'failed', error: 'BIOGRAPHY_REQUIRED' }) });
+              return json({ status: 'failed', error: 'BIOGRAPHY_REQUIRED' }, 403);
+            }
+          }
           const need = reading.kind === 'minha_essencia' ? 'essence.report' : 'journey.report';
           const ok = await rpc('has_entitlement', { p_user: reading.user_id, p_key: need });
           if (!ok) {
@@ -498,7 +541,7 @@ export function createReadingEngine(d: EngineDeps) {
           const tPlan = Date.now();
           const g = await llmCall(ESSENCE_SYSTEM,
             `Realize a ANÁLISE GLOBAL desta matriz (etapa de planejamento — ainda não é a leitura).\n\n${c.matrixLines}\n\n` +
-            `${c.extras.chakras ?? ''}\n${c.extras.cycle ?? ''}\n${c.extras.karmic ?? ''}\n${c.extras.shared ?? ''}\n\n` +
+            `${c.extras.chakras ?? ''}\n${c.extras.cycle ?? ''}\n${c.extras.karmic ?? ''}\n${c.extras.biography ?? ''}\n${c.extras.essence ?? ''}\n${c.extras.shared ?? ''}\n\n` +
             `Fichas publicadas disponíveis (ref — título):\n${sourceIndex}\n\n` +
             `Produza o MAPA GLOBAL DE CONEXÕES: identifique os temas mais significativos e investigue relações entre áreas ` +
             `(talentos×relacionamentos, identidade×prosperidade, linhagens×propósitos, kármico×talentos, chakras×posições, ciclos×matriz natal, ` +

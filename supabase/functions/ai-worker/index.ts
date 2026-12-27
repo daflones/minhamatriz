@@ -301,6 +301,55 @@ const advanceReading = createReadingEngine({
   restHeaders: headers, json,
 });
 
+// Assistente do contexto biográfico — Gemini identifica lacunas (até 5
+// perguntas adaptativas) e sugere acontecimentos para a linha do tempo.
+async function biographyAssist(userId: string) {
+  const [answers, events, mtx] = await Promise.all([
+    rest(`/biography_answers?user_id=eq.${userId}&use_in_ai=eq.true&status=eq.answered&select=section_key,question,answer,source&order=created_at.asc&limit=200`),
+    rest(`/biography_events?user_id=eq.${userId}&confirmed=eq.true&select=title,category,approx_when&limit=60`),
+    rest(`/matrices?user_id=eq.${userId}&is_primary=eq.true&select=snapshot&limit=1`),
+  ]);
+  const bioText = (answers ?? []).map((a: { section_key?: string; question: string; answer: string; source?: string }) =>
+    `[${a.section_key ?? a.source ?? 'contexto'}] ${a.question}\n→ ${a.answer}`).join('\n\n').slice(0, 9000);
+  const evText = (events ?? []).map((e: { title: string; category?: string; approx_when?: string }) =>
+    `- ${e.title}${e.approx_when ? ` (${e.approx_when})` : ''}${e.category ? ` [${e.category}]` : ''}`).join('\n').slice(0, 2000);
+  const snap = mtx?.[0]?.snapshot;
+  const matrixBrief = snap?.positions
+    ? `Posições da matriz: ${Object.entries(snap.positions).map(([k, v]) => `${k}=${v}`).join(', ')}. Chave kármica: ${(snap.karmicKey ?? []).join('-')}.`
+    : '';
+
+  if (!LLM.key) return json({ error: 'AI_UNAVAILABLE' }, 503);
+  const r = await fetch(LLM.url, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${LLM.key}`, 'Content-Type': 'application/json', ...LLM.headers },
+    body: JSON.stringify({
+      model: AI_MODEL,
+      temperature: 0.5,
+      max_tokens: 2500,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: `Você é o assistente de contexto biográfico da Minha Jornada (autoconhecimento). Analise as respostas do usuário e produza SOMENTE JSON com dois campos:
+- "followup_questions": até 5 perguntas complementares em pt-BR que aprofundariam a compreensão da história e dos objetivos. Regras: NÃO repita informações já dadas nem o conteúdo do relato livre; perguntas abertas, nunca indutivas; cada uma com "id" (slug único), "text" (a pergunta) e "why" (lacuna que cobre, 1 frase).
+- "suggested_events": até 8 acontecimentos biográficos relevantes EXTRAÍDOS das respostas (infância, formação, amor, carreira, dinheiro, espiritualidade, mudanças, conquistas). Cada um com "title" (curto), "description" (1-2 frases), "category" (uma de: infância, adolescência, formação, amor, família, carreira, dinheiro, espiritualidade, saúde, mudança, conquista, outro) e "approx_when" (idade ou ano aproximado, ou "" se desconhecido). Não invente fatos — só o que as respostas sustentam.
+Se não houver lacunas nem eventos identificáveis, retorne arrays vazios.` },
+        { role: 'user', content: `MATRIZ (contexto, não pergunte sobre ela):\n${matrixBrief || '(sem matriz)'}\n\nRESPOSTAS DO QUESTIONÁRIO:\n${bioText || '(nenhuma resposta ainda)'}\n\nEVENTOS JÁ REGISTRADOS:\n${evText || '(nenhum)'}` },
+      ],
+    }),
+  });
+  if (!r.ok) return json({ error: `llm ${r.status}` }, 502);
+  const data = await r.json();
+  const text = String(data.choices?.[0]?.message?.content ?? '');
+  try {
+    const parsed = JSON.parse(text.replace(/```(?:json)?/g, '').trim());
+    return json({
+      followup_questions: Array.isArray(parsed.followup_questions) ? parsed.followup_questions.slice(0, 5) : [],
+      suggested_events: Array.isArray(parsed.suggested_events) ? parsed.suggested_events.slice(0, 8) : [],
+    });
+  } catch {
+    return json({ followup_questions: [], suggested_events: [] });
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return new Response('method', { status: 405, headers: CORS });
@@ -331,6 +380,13 @@ Deno.serve(async (req) => {
     const auth = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SERVICE_KEY, Authorization: authorization } });
     if (!auth.ok) return json({ error: 'UNAUTHORIZED' }, 401);
     const caller = await auth.json();
+
+    // Assistente do contexto biográfico (Minha Jornada): perguntas adaptativas
+    // e sugestões de linha do tempo — resposta síncrona via Gemini.
+    if (body?.action === 'biography_assist') {
+      return await biographyAssist(String(caller.id));
+    }
+
     const requestedId = body.jobId;
     const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (typeof requestedId !== 'string' || !uuid.test(requestedId) || typeof caller.id !== 'string' || !uuid.test(caller.id)) return json({ error: 'INVALID_REQUEST' }, 400);
