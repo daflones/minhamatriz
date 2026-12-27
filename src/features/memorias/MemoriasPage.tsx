@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Grid3x3, TriangleAlert } from 'lucide-react';
+import { Grid3x3 } from 'lucide-react';
 import {
   arcanaById, arcanaRoman, findIndividualProgram, INDIVIDUAL_KARMIC_PROGRAMS,
   karmicKeyString,
@@ -173,16 +173,6 @@ export function MemoriasPage() {
           description={`A combinação ${keyString} não consta nos ${INDIVIDUAL_KARMIC_PROGRAMS.length} programas individuais.`}
         />
       )}
-
-      <aside className="flex items-start gap-3 rounded-xl border border-gold/25 bg-gold/5 p-4" role="note">
-        <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
-        <p className="t-caption text-lavender">
-          Conteúdo simbólico e arquetípico — possibilidades de identificação, não
-          sentenças sobre quem você é ou o que acontecerá. Não é terapia,
-          diagnóstico clínico nem previsão de eventos. Fonte: catálogo metodológico
-          expandido ({catalog.version}, {INDIVIDUAL_KARMIC_PROGRAMS.length} programas individuais).
-        </p>
-      </aside>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, HeartHandshake, Plus, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, HeartHandshake, Plus } from 'lucide-react';
 import {
   computePrimary, computeNatalMatrix, parseBirthDate, arcanaById, arcanaRoman,
   jointResult, findJointProgram, karmicKeyString, computeWheelIntervals, type RelationType, RELATION_TYPES,
@@ -334,15 +334,6 @@ export function ConexaoDetailPage() {
 
       {/* Leituras conjuntas com IA */}
       <NossaLeituraPanel connectionId={conn.id} />
-
-      <aside className="flex items-start gap-3 rounded-xl border border-gold/25 bg-gold/5 p-4" role="note">
-        <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
-        <p className="t-caption text-lavender">
-          A compatibilidade indica padrões e dinâmicas simbólicas do vínculo — não
-          decide se um relacionamento “dá certo”. Nenhuma outra pessoa aparece na
-          conta sem consentimento e leituras conjuntas guardam suas privacidades.
-        </p>
-      </aside>
     </article>
   );
 }

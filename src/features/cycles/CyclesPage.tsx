@@ -5,7 +5,8 @@ import { useMatrix } from '@/features/matrix/matrix-context';
 import { MatrixDiagram } from '@/components/domain/MatrixDiagram';
 import { Button } from '@/components/ui/button';
 import { Badge, EmptyState } from '@/components/ui/feedback';
-import { useCycleInterpretations } from '@/features/reading/content-service';
+import { useCycleInterpretations, useCycleEnergies, useMesaProtocol } from '@/features/reading/content-service';
+import { SectionBody } from '@/features/matrix/HouseReadingPage';
 import { CycleOrbit } from '@/components/geometria';
 import { Gate } from '@/features/commerce/Gate';
 
@@ -124,9 +125,10 @@ export function ChapterPage() {
   const { result, birthDateIso } = useMatrix();
   const navigate = useNavigate();
   const chapterIndex = Number(id);
-  const fichas = useCycleInterpretations(
-    result?.chapters.find((c) => c.chapterIndex === chapterIndex)?.values ?? [],
-  );
+  const chapterValues = result?.chapters.find((c) => c.chapterIndex === chapterIndex)?.values ?? [];
+  const fichas = useCycleInterpretations(chapterValues);
+  const energies = useCycleEnergies(chapterValues);
+  const mesa = useMesaProtocol(chapterIndex);
 
   if (!result || !birthDateIso) {
     return (
@@ -173,10 +175,26 @@ export function ChapterPage() {
         title={`Mesa ${ch.chapterIndex} — ${ch.ageStart} a ${ch.ageEnd} anos`}
         description="As cinco energias deste capítulo e a leitura completa do período fazem parte da Minha Jornada — ou desta mesa individualmente."
       >
+      {mesa.data && mesa.data.sections.length > 0 && (
+        <section className="rounded-2xl border border-gold/25 bg-gold/5 p-5">
+          <p className="t-eyebrow mb-1 text-gold">Leitura do capítulo</p>
+          <h2 className="t-h3 text-ivory">{mesa.data.title}</h2>
+          <div className="mt-4 flex flex-col gap-4">
+            {mesa.data.sections.map((s) => (
+              <div key={s.heading}>
+                <p className="t-eyebrow mb-1 text-gold">{s.heading}</p>
+                <div className="t-body text-lavender"><SectionBody text={s.text} /></div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       <ol className="space-y-3">
         {ch.values.map((v, i) => {
           const arcana = arcanaById(v);
           const ficha = fichas.data?.get(`${chapterIndex}:${i + 1}:${v}`);
+          const energy = energies.data?.get(v);
           return (
             <li key={i} className="rounded-xl border border-line bg-plum-deep/60 p-4">
               <div className="flex items-center gap-4">
@@ -196,20 +214,25 @@ export function ChapterPage() {
                   <p className="t-caption mt-1 whitespace-pre-wrap text-lavender">{ficha.bodyText}</p>
                 </div>
               )}
+              {!ficha && energy && energy.sections.length > 0 && (
+                <details className="mt-3 border-t border-line pt-3">
+                  <summary className="t-caption cursor-pointer text-gold hover:underline">
+                    {energy.title} — interpretação da energia no ciclo
+                  </summary>
+                  <div className="mt-3 flex flex-col gap-3">
+                    {energy.sections.map((s) => (
+                      <div key={s.heading}>
+                        <p className="t-caption font-medium text-ivory">{s.heading}</p>
+                        <div className="t-caption mt-1 text-lavender"><SectionBody text={s.text} /></div>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              )}
             </li>
           );
         })}
       </ol>
-
-      {!(fichas.data?.size) && (
-        <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-5">
-          <p className="t-ui text-ivory">Leitura editorial do capítulo</p>
-          <p className="t-body mt-2 text-lavender">
-            A interpretação desta mesa depende do catálogo de ciclos publicado pela
-            equipe editorial — a estrutura já cruza as cinco energias com a base.
-          </p>
-        </div>
-      )}
       </Gate>
     </article>
   );

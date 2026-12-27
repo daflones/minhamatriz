@@ -332,6 +332,69 @@ export function useCycleInterpretations(arcanaIds: readonly number[]) {
   });
 }
 
+/* ---------- Energias do ciclo (Roda da Vida) e protocolos de mesa ---------- */
+
+export interface CycleEnergyReading {
+  title: string;
+  sections: { heading: string; text: string }[];
+}
+
+/** Textos das energias na roda — 1 linha por energia (energy_id = arcana). */
+export function useCycleEnergies(energyIds: readonly number[]) {
+  const key = [...new Set(energyIds.filter((a) => a > 0))].sort((a, b) => a - b).join(',');
+  return useQuery({
+    queryKey: ['content', 'cycle-energies', key],
+    enabled: key.length > 0,
+    queryFn: async (): Promise<Map<number, CycleEnergyReading>> => {
+      const map = new Map<number, CycleEnergyReading>();
+      if (!supabase || !key) return map;
+      const { data, error } = await supabase
+        .from('cycle_energies')
+        .select('energy_id, title, body')
+        .eq('locale', 'pt-BR')
+        .eq('status', 'published')
+        .in('energy_id', key.split(',').map(Number));
+      if (error) throw new Error(error.message);
+      for (const r of data ?? []) {
+        const body = r.body as { sections?: { heading: string; text: string }[] };
+        map.set(r.energy_id, { title: r.title ?? '', sections: body.sections ?? [] });
+      }
+      return map;
+    },
+    staleTime: 60_000,
+  });
+}
+
+export interface MesaProtocolReading {
+  title: string;
+  sections: { heading: string; text: string }[];
+}
+
+/** Protocolo editorial do capítulo (1–16). */
+export function useMesaProtocol(chapterIndex: number) {
+  return useQuery({
+    queryKey: ['content', 'mesa-protocol', chapterIndex],
+    enabled: chapterIndex >= 1 && chapterIndex <= 16,
+    queryFn: async (): Promise<MesaProtocolReading | null> => {
+      if (!supabase) return null;
+      const { data, error } = await supabase
+        .from('mesa_protocols')
+        .select('title, body')
+        .eq('chapter_index', chapterIndex)
+        .eq('locale', 'pt-BR')
+        .eq('status', 'published')
+        .order('revision', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!data) return null;
+      const body = data.body as { sections?: { heading: string; text: string }[] };
+      return { title: data.title ?? '', sections: body.sections ?? [] };
+    },
+    staleTime: 60_000,
+  });
+}
+
 /* ---------- Núcleos relacionais (Nossa Conexão) ---------- */
 
 export interface RelationshipCoreReading {

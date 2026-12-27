@@ -126,7 +126,6 @@ export function PublicLayout() {
           </div>
           <p className="t-caption max-w-md text-lavender/80">
             Plataforma de autoconhecimento espiritual e interpretação simbólica.
-            Não é diagnóstico, previsão factual ou terapia clínica.
           </p>
         </div>
       </footer>
