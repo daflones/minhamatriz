@@ -600,7 +600,7 @@ export function PerfilPage() {
   const { user, signOut } = useAuth();
   const [profileTab,setProfileTab]=React.useState<'account'|'library'>('account');
   return (
-    <div className="mm-profile mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div className="mm-profile mx-auto flex w-full max-w-4xl flex-col gap-6">
       <header>
         <p className="t-eyebrow text-gold">Perfil</p>
         <h1 className="t-h1 mt-2 text-ivory">Seu espaço pessoal</h1><p className="t-body mt-3 text-lavender">Gerencie sua conta, seu acesso e suas preferências de privacidade.</p>
@@ -944,7 +944,7 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
 
   if (r?.status === 'failed') {
     return (
-      <div className="mx-auto w-full max-w-3xl rounded-2xl border border-line bg-plum-deep/60 p-6">
+      <div className="mx-auto w-full max-w-4xl rounded-2xl border border-line bg-plum-deep/60 p-6">
         <ErrorState description={
           r.error === 'NO_MATRIX' ? 'Calcule e salve sua matriz primeiro.'
           : r.error === 'BIOGRAPHY_REQUIRED' ? 'Complete seu contexto biográfico para gerar a leitura.'
@@ -962,7 +962,7 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
 
   if (r && r.status !== 'published') {
     return (
-      <div className="mx-auto w-full max-w-3xl rounded-2xl border border-line bg-plum-deep/60 p-8 text-center">
+      <div className="mx-auto w-full max-w-4xl rounded-2xl border border-line bg-plum-deep/60 p-8 text-center">
         <CentelhaLoading compact message={READING_STATUS_LABEL[r.status] ?? 'Preparando…'} />
         <div className="mx-auto mt-5 h-1.5 max-w-sm overflow-hidden rounded-full bg-obsidian-sunken">
           <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${(r.chapters_done / r.chapters_total) * 100}%` }} />
@@ -978,7 +978,7 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
     const list = chapters.data ?? [];
     const current = selected != null ? list.find((c) => c.chapter_number === selected) : null;
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
         {current ? (
           <div className="rounded-2xl border border-line bg-plum-deep/60 p-6 sm:p-8">
             <ChapterView
@@ -1031,7 +1031,7 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl rounded-2xl border border-line bg-plum-deep/60 p-6">
+    <div className="mx-auto w-full max-w-4xl rounded-2xl border border-line bg-plum-deep/60 p-6">
       <ContentPending
         description={user
           ? 'Sua leitura é gerada em etapas: análise global da matriz, 16 capítulos com cruzamentos fundamentados e revisão editorial. Fica salva para você revisitar quando quiser.'
@@ -1060,7 +1060,7 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
 
 export function EssenciaPage() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <header>
         <p className="t-eyebrow text-gold">Nível 2</p>
         <h1 className="t-h1 mt-2 text-ivory">Minha Essência</h1>
