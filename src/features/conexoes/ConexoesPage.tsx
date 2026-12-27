@@ -286,7 +286,7 @@ export function ConexaoDetailPage() {
 
       <SoulConnectionGate connectionId={conn.id}>
       {/* Nove pontos */}
-      <section className="rounded-2xl border border-line bg-plum-deep/60 p-5" data-tilt={4}>
+      <section className="rounded-2xl border border-line bg-plum-deep/60 p-5">
         <p className="t-eyebrow mb-4 text-gold">Nove pontos do vínculo</p>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
           {JOINT_POSITIONS.map(([key, label]) => (
@@ -324,7 +324,7 @@ export function ConexaoDetailPage() {
         )}
       </section>
 
-      <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-4" data-tilt={2}>
+      <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-4">
         <MatrixDiagram positions={joint.positions} wheelIntervals={computeWheelIntervals(joint.positions)} reveal />
         <p className="t-caption mt-2 text-center text-lavender">
           Matriz conjunta — sobreposição dos nove pontos de ambas as matrizes.
@@ -550,7 +550,7 @@ function JointCoreAccordion({
 }) {
   const contextKey = CORE_CONTEXT_KEY[relationType];
   return (
-    <section className="rounded-2xl border border-line bg-plum-deep/60 p-5" data-tilt={3}>
+    <section className="rounded-2xl border border-line bg-plum-deep/60 p-5">
       <p className="t-eyebrow mb-1 text-gold">Interpretação de cada ponto</p>
       <p className="t-caption mb-4 text-lavender">
         A leitura editorial de cada energia na posição do vínculo, com o contexto do seu tipo de relação.
