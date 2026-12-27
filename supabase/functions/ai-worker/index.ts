@@ -238,11 +238,13 @@ const KIND_INSTRUCTIONS: Record<string, string> = {
     'Gere a leitura "Nossa Essência": síntese da matriz CONJUNTA do vínculo ' +
     '(a sobreposição das duas pessoas), com base nas fontes de relationship_cores. ' +
     'O sujeito da leitura é SEMPRE o vínculo e a dinâmica entre os dois — nunca ' +
-    'uma das pessoas isoladamente. Não use o nome de nenhum dos membros como sujeito.',
+    'uma das pessoas isoladamente. Não use o nome de nenhum dos membros como sujeito. ' +
+    'Estruture em 3-5 blocos curtos com títulos.',
   nossa_jornada:
     'Gere a leitura "Nossa Jornada": síntese profunda DO VÍNCULO cruzando ' +
     'a matriz conjunta, as fontes e o contexto compartilhado. O sujeito é o ' +
-    'relacionamento entre as duas pessoas — nunca uma delas isoladamente.',
+    'relacionamento entre as duas pessoas — nunca uma delas isoladamente. ' +
+    'Estruture em 4-6 capítulos narrativos curtos.',
 };
 
 async function generate(kind: string, prompt: string, sources: Source[]) {
@@ -260,7 +262,7 @@ async function generate(kind: string, prompt: string, sources: Source[]) {
     body: JSON.stringify({
       model: AI_MODEL,
       temperature: 0.4,
-      max_tokens: 1400,
+      max_tokens: 8192,
       messages: [
         { role: 'system', content: SYSTEM_PROMPT },
         { role: 'user', content:
