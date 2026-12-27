@@ -15,7 +15,7 @@ const PROVIDERS: Record<string, { url: string; key: string; model: string; heade
   openrouter: {
     url: 'https://openrouter.ai/api/v1/chat/completions',
     key: Deno.env.get('OPENROUTER_API_KEY') ?? '',
-    model: 'meta-llama/llama-3.3-70b-instruct',
+    model: 'google/gemini-3.7-flash',
     headers: {
       'HTTP-Referer': 'https://daflones.github.io/minhamatriz/',
       'X-Title': 'Minha Matriz',
