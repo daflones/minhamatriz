@@ -18,22 +18,25 @@ export async function persistMatrix(birthDateIso: string, result: NatalMatrixRes
   if (!supabase) return;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
-  // Só uma matriz primária por usuário — rebaixar as demais antes de gravar.
-  const { data: existing } = await supabase
+  // Uma matriz por conta: recalcular substitui a primária existente
+  // (mesma linha), nunca acumula matrizes no banco.
+  const { data: primary } = await supabase
     .from('matrices')
     .select('id')
     .eq('user_id', user.id)
-    .eq('birth_date', birthDateIso)
-    .eq('methodology_version', result.methodologyVersion)
     .eq('is_primary', true)
+    .order('created_at', { ascending: false })
     .limit(1);
-  if (existing && existing.length > 0) {
+  if (primary && primary.length > 0) {
     await supabase
       .from('matrices')
-      .update({ is_primary: false })
-      .eq('user_id', user.id)
-      .eq('is_primary', true)
-      .neq('id', existing[0]!.id);
+      .update({
+        birth_date: birthDateIso,
+        methodology_version: result.methodologyVersion,
+        snapshot: result,
+        is_primary: true,
+      })
+      .eq('id', primary[0]!.id);
     return;
   }
   await supabase

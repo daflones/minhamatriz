@@ -135,11 +135,18 @@ export function ConexoesPage() {
   };
 
   const remove = (c: SavedConnection) => {
+    const prev = connections;
     const next = connections.filter((x) => x.id !== c.id);
     setConnections(next);
     saveConnections(next);
     if (user && supabase) {
-      void supabase.from('connections').delete().eq('id', c.id);
+      void supabase.from('connections').delete().eq('id', c.id).then(({ error }) => {
+        if (error) {
+          setConnections(prev);
+          saveConnections(prev);
+          window.alert('Não foi possível excluir a conexão. Tente novamente.');
+        }
+      });
     }
   };
 
@@ -300,7 +307,11 @@ export function ConexaoDetailPage() {
 
   const removeConn = () => {
     saveConnections(connections.filter((x) => x.id !== conn.id));
-    if (user && supabase) void supabase.from('connections').delete().eq('id', conn.id);
+    if (user && supabase) {
+      void supabase.from('connections').delete().eq('id', conn.id).then(({ error }) => {
+        if (error) window.alert('Não foi possível excluir a conexão. Tente novamente.');
+      });
+    }
     navigate('/app/conexoes');
   };
 
