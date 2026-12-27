@@ -322,6 +322,20 @@ export function createReadingEngine(d: EngineDeps) {
     } catch { /* log nunca derruba o motor */ }
   }
 
+  // Upsert de capítulo tolerante a corrida: se outra invocação do motor
+  // gravou o mesmo capítulo primeiro (409/duplicate key), segue em frente.
+  async function upsertChapter(readingId: string, row: Record<string, unknown>) {
+    try {
+      await rest('/reading_chapters?on_conflict=reading_id,chapter_number', {
+        method: 'POST',
+        headers: { ...d.restHeaders, Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify(row),
+      });
+    } catch (e) {
+      if (!/409|duplicate key/i.test(String(e))) throw e;
+    }
+  }
+
   function parseJson(text: string): Record<string, unknown> | null {
     const t = text.replace(/```(?:json)?/g, '').trim();
     const i = t.indexOf('{'), j = t.lastIndexOf('}');
@@ -527,11 +541,9 @@ export function createReadingEngine(d: EngineDeps) {
           const gate = chapterCoverage(spec, c);
           if (!gate.ok) {
             await logStep(readingId, { step: 'chapter_pending', chapter_number: spec.n, model: rModel, validation: { coverage: gate.detail, missing: gate.missing } });
-            await rest(`/reading_chapters?on_conflict=reading_id,chapter_number`, {
-              method: 'POST',
-              headers: { ...d.restHeaders, Prefer: 'resolution=merge-duplicates,return=representation' },
-              body: JSON.stringify({ reading_id: readingId, chapter_number: spec.n, chapter_key: spec.key, title: spec.title, status: 'pending_source', audit: { coverage: gate.detail, missing: gate.missing } }),
-            });
+            await upsertChapter(readingId, {
+              reading_id: readingId, chapter_number: spec.n, chapter_key: spec.key, title: spec.title, status: 'pending_source', audit: { coverage: gate.detail, missing: gate.missing } },
+            );
             continue;
           }
 
@@ -560,13 +572,9 @@ export function createReadingEngine(d: EngineDeps) {
             if (!parsed) continue;
             if (!problems.length || attempt === 1) chapter = parsed;
           }
-          await rest(`/reading_chapters?on_conflict=reading_id,chapter_number`, {
-            method: 'POST',
-            headers: { ...d.restHeaders, Prefer: 'resolution=merge-duplicates,return=representation' },
-            body: JSON.stringify(chapter
-              ? { reading_id: readingId, chapter_number: spec.n, chapter_key: spec.key, title: chapter.title ?? spec.title, subtitle: chapter.subtitle ?? null, content: chapter, status: 'generated', audit: problems.length ? { problems } : null }
-              : { reading_id: readingId, chapter_number: spec.n, chapter_key: spec.key, title: spec.title, status: 'failed', audit: { problems } }),
-          });
+          await upsertChapter(readingId, chapter
+            ? { reading_id: readingId, chapter_number: spec.n, chapter_key: spec.key, title: chapter.title ?? spec.title, subtitle: chapter.subtitle ?? null, content: chapter, status: 'generated', audit: problems.length ? { problems } : null }
+            : { reading_id: readingId, chapter_number: spec.n, chapter_key: spec.key, title: spec.title, status: 'failed', audit: { problems } });
           const doneCount = done.size + (chapter ? 1 : 0);
           await rest(`/readings?id=eq.${readingId}`, {
             method: 'PATCH',
