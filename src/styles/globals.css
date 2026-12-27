@@ -889,6 +889,8 @@ img, svg, video {
 
 /* ── Questionário biográfico — Meu Contexto Pessoal ────────────────── */
 .mm-bio-shell { display:grid; gap:1.5rem; align-items:start; }
+.mm-bio-head { grid-column:1 / -1; }
+@media(min-width:1024px){ .mm-bio-panel { grid-column:2; } }
 @media(min-width:1024px){ .mm-bio-shell{ grid-template-columns:minmax(15rem,19rem) minmax(0,1fr); } }
 .mm-bio-rail { position:sticky; top:1rem; }
 .mm-bio-steps { display:flex; flex-direction:column; gap:.2rem; }
