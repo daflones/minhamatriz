@@ -71,7 +71,7 @@ function HouseReadingBody({
   const idx = order.indexOf(houseCode);
 
   return (
-    <article className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+    <article className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <nav className="flex items-center justify-between" aria-label="Navegação entre casas">
         <Button variant="ghost" size="sm" onClick={onPrev}>
           <ArrowLeft className="h-4 w-4" /> {order[(idx + 31) % 32]}
