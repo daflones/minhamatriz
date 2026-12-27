@@ -113,6 +113,7 @@ export { JournalPage as DiarioPage } from './JournalPage';
 
 export function OraculoPage() {
   const { user } = useAuth();
+  const { result: matrix } = useMatrix();
   const [question, setQuestion] = React.useState('');
   const [answer, setAnswer] = React.useState<{ text: string; citations: { ref: string; title: string }[]; provider: string } | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -130,7 +131,7 @@ export function OraculoPage() {
     setBusy(true);
     try {
       const { askOracle } = await import('@/features/ai/ai-service');
-      const result = await askOracle(question.trim());
+      const result = await askOracle(question.trim(), matrix ?? undefined);
       setAnswer({ text: result.text, citations: result.citations, provider: result.provider });
       if(result.provider !== "error")window.dispatchEvent(new CustomEvent("mm:experience-sound",{detail:"oracle"}));
       void qc.invalidateQueries({ queryKey: ['credit-balance'] });
@@ -159,7 +160,6 @@ export function OraculoPage() {
         {answer && <div className="mm-oracle-reply" role={answer.provider === 'error' ? 'alert' : undefined}>
           <div className="flex items-center gap-3"><LogoSymbol className="h-7 w-7 text-gold" /><p className="t-eyebrow text-gold">Seu Oráculo</p></div>
           <p className="t-body mt-3 whitespace-pre-wrap break-words text-ivory">{answer.text}</p>
-          {answer.citations.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{answer.citations.map(c => <Badge key={c.ref} variant="muted">{c.ref} · {c.title}</Badge>)}</div>}
         </div>}
         <p className="t-caption mt-3 text-lavender">O Oráculo oferece perspectivas simbólicas para refletir e escolher com autonomia, não previsões ou decisões prontas.</p>
         {user && (
@@ -223,11 +223,6 @@ function OracleHistory() {
             {open === e.id && (
               <div className="border-t border-line/50 px-4 pb-4 pt-3">
                 <p className="t-body whitespace-pre-wrap text-ivory">{e.answer}</p>
-                {e.citations.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {e.citations.map((c) => <Badge key={c.ref} variant="muted">{c.ref} · {c.title}</Badge>)}
-                  </div>
-                )}
               </div>
             )}
           </li>

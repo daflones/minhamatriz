@@ -14,7 +14,7 @@ import { MatrixDiagram } from '@/components/domain/MatrixDiagram';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/feedback';
 import { SoulConnectionHero } from '@/components/geometria/SoulConnection';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/primitives';
 import { SectionBody } from '@/features/matrix/HouseReadingPage';
 import { useRelationshipCore, useKarmicProgram } from '@/features/reading/content-service';
@@ -515,11 +515,35 @@ function ConnectionProductGate({
 
 function NossaLeituraPanel({ connectionId }: { connectionId: string }) {
   const { user } = useAuth();
+  const qc = useQueryClient();
   const [kind, setKind] = React.useState<'nossa_essencia' | 'nossa_jornada'>('nossa_essencia');
   const [shared, setShared] = React.useState('');
   const [reading, setReading] = React.useState<{ text: string; citations: { ref: string; title: string }[] } | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+
+  // Leituras já geradas para este vínculo (uma por tipo) — persistidas em ai_jobs.
+  const { data: saved } = useQuery({
+    queryKey: ['nossa-leitura', connectionId],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await supabase!
+        .from('ai_jobs')
+        .select('kind, output, created_at')
+        .in('kind', ['nossa_essencia', 'nossa_jornada'])
+        .eq('status', 'succeeded')
+        .eq('input->>connection_id', connectionId)
+        .order('created_at', { ascending: false });
+      const map = new Map<string, string>();
+      for (const r of data ?? []) {
+        if (!map.has(r.kind)) map.set(r.kind, (r.output as { text?: string } | null)?.text ?? '');
+      }
+      return map;
+    },
+    staleTime: 30_000,
+  });
+  const savedText = saved?.get(kind) ?? null;
+  const shownText = reading?.text ?? savedText;
 
   const run = async () => {
     setBusy(true); setError(null);
@@ -530,6 +554,7 @@ function NossaLeituraPanel({ connectionId }: { connectionId: string }) {
         ...(shared.trim() ? { shared_context: shared.trim() } : {}),
       });
       setReading({ text: r.text, citations: r.citations });
+      void qc.invalidateQueries({ queryKey: ['nossa-leitura', connectionId] });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Erro ao gerar.');
     } finally {
@@ -566,23 +591,20 @@ function NossaLeituraPanel({ connectionId }: { connectionId: string }) {
           />
         </label>
       )}
-      {reading ? (
-        <p className="t-body mt-3 whitespace-pre-wrap text-ivory">{reading.text}</p>
+      {shownText ? (
+        <p className="t-body mt-3 whitespace-pre-wrap text-ivory">{shownText}</p>
       ) : (
         <p className="t-caption mt-3 text-lavender">
-          Leitura adquirida para este vínculo — gere quantas vezes quiser.
+          Leitura única por tipo de vínculo — gerada uma vez e disponível para reler quando quiser.
         </p>
       )}
       {error && <p className="t-caption mt-2 text-destructive">{error}</p>}
-      <Button className="mt-4" variant="outline" size="sm" onClick={run} disabled={busy}>
-        {busy ? 'Gerando…' : reading ? 'Gerar novamente' : `Gerar ${kind === 'nossa_essencia' ? 'Nossa Essência' : 'Nossa Jornada'}`}
-      </Button>
-      </ConnectionProductGate>
-      {reading && reading.citations.length > 0 && (
-        <p className="t-caption mt-3 text-lavender/70">
-          Fontes: {reading.citations.map((c) => c.ref).join(' · ')}
-        </p>
+      {!savedText && !reading && (
+        <Button className="mt-4" variant="outline" size="sm" onClick={run} disabled={busy}>
+          {busy ? 'Gerando…' : `Gerar ${kind === 'nossa_essencia' ? 'Nossa Essência' : 'Nossa Jornada'}`}
+        </Button>
       )}
+      </ConnectionProductGate>
     </section>
   );
 }

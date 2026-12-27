@@ -29,7 +29,7 @@ async function findSources(question: string): Promise<AiCitation[]> {
   return sources.slice(0, 6);
 }
 
-export async function askOracle(question: string): Promise<AiJobResult> {
+export async function askOracle(question: string, matrix?: unknown): Promise<AiJobResult> {
   const provider = resolveProvider();
 
   if (supabase) {
@@ -40,7 +40,7 @@ export async function askOracle(question: string): Promise<AiJobResult> {
       const { data: job, error } = await supabase.from('ai_jobs').insert({
         user_id: user.id, kind: 'oraculo' as AiJobRequest['kind'],
         status: 'queued', provider: 'openai',
-        input: { question },
+        input: { question, ...(matrix ? { matrix } : {}) },
       }).select('id').single();
       if (error) throw new Error(error.message);
 

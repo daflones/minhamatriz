@@ -18,7 +18,7 @@ export async function persistMatrix(birthDateIso: string, result: NatalMatrixRes
   if (!supabase) return;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
-  //  primary snapshot       —  
+  // Só uma matriz primária por usuário — rebaixar as demais antes de gravar.
   const { data: existing } = await supabase
     .from('matrices')
     .select('id')
@@ -27,7 +27,20 @@ export async function persistMatrix(birthDateIso: string, result: NatalMatrixRes
     .eq('methodology_version', result.methodologyVersion)
     .eq('is_primary', true)
     .limit(1);
-  if (existing && existing.length > 0) return;
+  if (existing && existing.length > 0) {
+    await supabase
+      .from('matrices')
+      .update({ is_primary: false })
+      .eq('user_id', user.id)
+      .eq('is_primary', true)
+      .neq('id', existing[0]!.id);
+    return;
+  }
+  await supabase
+    .from('matrices')
+    .update({ is_primary: false })
+    .eq('user_id', user.id)
+    .eq('is_primary', true);
   await supabase.from('matrices').insert({
     user_id: user.id,
     birth_date: birthDateIso,

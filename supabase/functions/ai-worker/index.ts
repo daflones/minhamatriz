@@ -372,9 +372,14 @@ Deno.serve(async (req) => {
 
     if (job.kind === 'oraculo') {
       const question = prompt;
-      const mtx = (await rest(
-        `/matrices?user_id=eq.${job.user_id}&is_primary=eq.true&select=snapshot&order=created_at.desc&limit=1`,
-      ))?.[0]?.snapshot;
+      // Prefere a matriz que o usuário está vendo (enviada pelo app);
+      // fallback: snapshot primário salvo no banco.
+      const inputMtx = job.input?.matrix as { positions?: Record<string, number> } | undefined;
+      const mtx = (inputMtx?.positions && Object.keys(inputMtx.positions).length
+        ? inputMtx
+        : (await rest(
+            `/matrices?user_id=eq.${job.user_id}&is_primary=eq.true&select=snapshot&order=created_at.desc&limit=1`,
+          ))?.[0]?.snapshot);
       if (mtx && Object.keys(mtx.positions ?? {}).length) {
         const ctx = await matrixContext(mtx, 'matriz do usuário', true);
         prompt = `Pergunta do usuário: ${question}\n\n${ctx.prompt}\n\nUse apenas fichas correspondentes às posições do mapa. Não deduza previsões de datas ou eventos. Se o ciclo atual não estiver explicitamente identificado nas fontes, não invente a energia do período.`;
@@ -421,6 +426,25 @@ Deno.serve(async (req) => {
         });
         return json({ error: 'NO_CONNECTION' }, 400);
       }
+      // Uma leitura por tipo por vínculo: se já existe uma gerada com
+      // sucesso para esta conexão, devolve a mesma em vez de regerar.
+      const prev = (await rest(
+        `/ai_jobs?user_id=eq.${job.user_id}&kind=eq.${job.kind}&status=eq.succeeded` +
+        `&input->>connection_id=eq.${connId}&select=output,citations,model&order=created_at.desc&limit=1`,
+      ))?.[0];
+      if (prev?.output?.text) {
+        await rest(`/ai_jobs?id=eq.${jobId}`, {
+          method: 'PATCH',
+          body: JSON.stringify({
+            status: 'succeeded',
+            output: prev.output,
+            citations: prev.citations ?? [],
+            model: prev.model ?? AI_MODEL,
+            finished_at: new Date().toISOString(),
+          }),
+        });
+        return json({ ok: true, reused: true });
+      }
       const need = `compatibility:${connId}:${job.kind === 'nossa_essencia' ? 'essence' : 'journey'}`;
       if (!await rpc('has_entitlement', { p_user: job.user_id, p_key: need })) {
         await rest(`/ai_jobs?id=eq.${jobId}`, {
@@ -446,6 +470,12 @@ Deno.serve(async (req) => {
     }
 
     const gen = await generate(job.kind, prompt, sources);
+    // Remove marcações internas de fonte do texto exibido ao usuário.
+    gen.text = gen.text
+      .replace(/\s*\[FONTE:[^\]]*\]/g, '')
+      .replace(/^\s*\*{0,2}Fontes\*{0,2}:?[^\n]*$/gim, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
     // Exibe apenas as fontes que o modelo realmente citou ([FONTE: ref]).
     // Sem citação reconhecível, limita as primeiras 6 para não inundar a UI.
     const citedRefs = new Set<string>();
