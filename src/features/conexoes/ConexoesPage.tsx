@@ -603,7 +603,7 @@ function NossaLeituraPanel({ connectionId }: { connectionId: string }) {
         </label>
       )}
       {shownText ? (
-        <p className="t-body mt-3 whitespace-pre-wrap text-ivory">{shownText}</p>
+        <div className="t-body mt-3 text-ivory"><SectionBody text={shownText} /></div>
       ) : (
         <p className="t-caption mt-3 text-lavender">
           Leitura única por tipo de vínculo — gerada uma vez e disponível para reler quando quiser.
