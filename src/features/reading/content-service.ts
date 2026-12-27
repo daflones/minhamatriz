@@ -365,36 +365,6 @@ export function useCycleEnergies(energyIds: readonly number[]) {
   });
 }
 
-export interface MesaProtocolReading {
-  title: string;
-  sections: { heading: string; text: string }[];
-}
-
-/** Protocolo editorial do capítulo (1–16). */
-export function useMesaProtocol(chapterIndex: number) {
-  return useQuery({
-    queryKey: ['content', 'mesa-protocol', chapterIndex],
-    enabled: chapterIndex >= 1 && chapterIndex <= 16,
-    queryFn: async (): Promise<MesaProtocolReading | null> => {
-      if (!supabase) return null;
-      const { data, error } = await supabase
-        .from('mesa_protocols')
-        .select('title, body')
-        .eq('chapter_index', chapterIndex)
-        .eq('locale', 'pt-BR')
-        .eq('status', 'published')
-        .order('revision', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (error) throw new Error(error.message);
-      if (!data) return null;
-      const body = data.body as { sections?: { heading: string; text: string }[] };
-      return { title: data.title ?? '', sections: body.sections ?? [] };
-    },
-    staleTime: 60_000,
-  });
-}
-
 /* ---------- Núcleos relacionais (Nossa Conexão) ---------- */
 
 export interface RelationshipCoreReading {

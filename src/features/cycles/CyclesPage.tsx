@@ -5,7 +5,7 @@ import { useMatrix } from '@/features/matrix/matrix-context';
 import { MatrixDiagram } from '@/components/domain/MatrixDiagram';
 import { Button } from '@/components/ui/button';
 import { Badge, EmptyState } from '@/components/ui/feedback';
-import { useCycleInterpretations, useCycleEnergies, useMesaProtocol } from '@/features/reading/content-service';
+import { useCycleInterpretations, useCycleEnergies } from '@/features/reading/content-service';
 import { SectionBody } from '@/features/matrix/HouseReadingPage';
 import { CycleOrbit } from '@/components/geometria';
 import { Gate } from '@/features/commerce/Gate';
@@ -128,7 +128,6 @@ export function ChapterPage() {
   const chapterValues = result?.chapters.find((c) => c.chapterIndex === chapterIndex)?.values ?? [];
   const fichas = useCycleInterpretations(chapterValues);
   const energies = useCycleEnergies(chapterValues);
-  const mesa = useMesaProtocol(chapterIndex);
 
   if (!result || !birthDateIso) {
     return (
@@ -175,21 +174,6 @@ export function ChapterPage() {
         title={`Mesa ${ch.chapterIndex} — ${ch.ageStart} a ${ch.ageEnd} anos`}
         description="As cinco energias deste capítulo e a leitura completa do período fazem parte da Minha Jornada — ou desta mesa individualmente."
       >
-      {mesa.data && mesa.data.sections.length > 0 && (
-        <section className="rounded-2xl border border-gold/25 bg-gold/5 p-5">
-          <p className="t-eyebrow mb-1 text-gold">Leitura do capítulo</p>
-          <h2 className="t-h3 text-ivory">{mesa.data.title}</h2>
-          <div className="mt-4 flex flex-col gap-4">
-            {mesa.data.sections.map((s) => (
-              <div key={s.heading}>
-                <p className="t-eyebrow mb-1 text-gold">{s.heading}</p>
-                <div className="t-body text-lavender"><SectionBody text={s.text} /></div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
       <ol className="space-y-3">
         {ch.values.map((v, i) => {
           const arcana = arcanaById(v);
