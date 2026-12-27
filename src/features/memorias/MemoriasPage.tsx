@@ -95,7 +95,7 @@ export function MemoriasPage() {
   const editorial = published.data ?? editorialByCode.get(keyString);
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <header className="relative">
         <MemoryPortal size={140} intensity={0.75} className="absolute -top-6 right-0 opacity-80" />
         <p className="t-eyebrow text-gold">Memórias da Alma</p>
