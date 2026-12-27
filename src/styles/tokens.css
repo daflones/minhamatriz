@@ -54,7 +54,7 @@
 /* CSS custom properties fora do @theme (acessíveis em qualquer contexto) */
 :root {
   --content-max: 76rem;
-  --reading-measure: 68ch;
+  --reading-measure: 105ch;
   --sidebar-w: 16rem;
   --sidebar-w-compact: 4.5rem;
   --topbar-h: 4rem;

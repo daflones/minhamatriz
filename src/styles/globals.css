@@ -110,6 +110,7 @@ img, svg, video {
 /* Utilitário de leitura longa */
 .prose-reading {
   max-width: var(--reading-measure);
+  margin-inline: auto;
   font-size: clamp(1.0625rem, 1.2vw, 1.125rem);
   line-height: 1.75;
 }
