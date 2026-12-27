@@ -975,6 +975,4 @@ img, svg, video {
 }
 @media(prefers-reduced-motion:reduce){ .mm-bio-progress>div{transition:none;} }
 
-/* Medida de leitura: linhas longas cansam — limita a ~105 caracteres */
-.mm-reading-acc-body :is(p, li, blockquote, .mm-def-row, .mm-md-h4, .mm-quote-block),
-.prose-reading :is(p, li, blockquote, .mm-def-row, .mm-md-h4) { max-width: 105ch; }
+
