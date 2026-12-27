@@ -116,7 +116,7 @@ export function MatrixPage() {
             </div>
             <div className="mm-editorial-panel rounded-2xl border p-5">
               {selected ? (
-                <HouseDetailPanel code={selected} positions={result.positions} />
+                <HouseDetailPanel code={selected} positions={result.positions} preview />
               ) : (
                 <p className="t-body text-lavender">Escolha uma posição na lista.</p>
               )}

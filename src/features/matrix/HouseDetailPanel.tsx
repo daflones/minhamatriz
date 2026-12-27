@@ -30,11 +30,14 @@ export function HouseDetailPanel({
   positions,
   onOpenReading,
   compact,
+  preview,
 }: {
   code: HouseCode;
   positions: MatrixPositions;
   onOpenReading?: () => void;
   compact?: boolean;
+  /** Prévia ampliada da interpretação — só na aba Números. */
+  preview?: boolean;
 }) {
   const navigate = useNavigate();
   const house = houseByCode(code);
@@ -83,7 +86,7 @@ export function HouseDetailPanel({
           {interpretation.summary && (
             <p className="t-body text-lavender">{interpretation.summary}</p>
           )}
-          {previewSections(interpretation.sections).map((s) => (
+          {preview && previewSections(interpretation.sections).map((s) => (
             <div key={s.heading} className="flex flex-col gap-1">
               <p className="t-eyebrow text-gold">{s.heading}</p>
               <div className="t-body text-lavender"><SectionBody text={s.text} /></div>
