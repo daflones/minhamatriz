@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, HeartHandshake, Plus } from 'lucide-react';
+import { ArrowLeft, HeartHandshake, Plus, Trash2 } from 'lucide-react';
 import {
   computePrimary, computeNatalMatrix, parseBirthDate, arcanaById, arcanaRoman,
   jointResult, findJointProgram, karmicKeyString, computeWheelIntervals, type RelationType, RELATION_TYPES,
@@ -13,12 +13,11 @@ import { DateField } from '@/components/domain/DateField';
 import { MatrixDiagram } from '@/components/domain/MatrixDiagram';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/feedback';
-import { Separator } from '@/components/ui/primitives';
 import { SoulConnectionHero } from '@/components/geometria/SoulConnection';
 import { useQueryClient } from '@tanstack/react-query';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/primitives';
 import { SectionBody } from '@/features/matrix/HouseReadingPage';
-import { useRelationshipCore } from '@/features/reading/content-service';
+import { useRelationshipCore, useKarmicProgram } from '@/features/reading/content-service';
 import { useEntitled } from '@/features/commerce/Gate';
 import {
   useConnectionBenefits, useProductQuote, usePurchase, formatBRL,
@@ -132,6 +131,15 @@ export function ConexoesPage() {
     navigate(`/app/conexoes/${c.id}`);
   };
 
+  const remove = (c: SavedConnection) => {
+    const next = connections.filter((x) => x.id !== c.id);
+    setConnections(next);
+    saveConnections(next);
+    if (user && supabase) {
+      void supabase.from('connections').delete().eq('id', c.id);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -158,11 +166,20 @@ export function ConexoesPage() {
 
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {connections.map((c) => (
-          <li key={c.id}>
-            <Link to={`/app/conexoes/${c.id}`} className="block rounded-xl border border-line bg-plum-deep/60 p-4 transition-colors hover:border-gold/50" data-tilt={6}>
+          <li key={c.id} className="relative">
+            <Link to={`/app/conexoes/${c.id}`} className="block rounded-xl border border-line bg-plum-deep/60 p-4 pr-10 transition-colors hover:border-gold/50" data-tilt={6}>
               <p className="t-ui text-ivory">{c.name}</p>
               <p className="t-caption mt-1 text-lavender">{ROLE_LABELS[c.role]}</p>
             </Link>
+            <button
+              type="button"
+              onClick={() => remove(c)}
+              aria-label={`Excluir conexão ${c.name}`}
+              title="Excluir conexão"
+              className="absolute right-2 top-2 rounded-md p-1.5 text-lavender/50 transition-colors hover:bg-red-500/10 hover:text-red-300"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
           </li>
         ))}
       </ul>
@@ -250,9 +267,19 @@ function NewConnectionForm({ onCreate, onCancel }: { onCreate: (c: SavedConnecti
 export function ConexaoDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { result: mine, birthDateIso: myBirth } = useMatrix();
+  const { user } = useAuth();
   const connections = React.useMemo(loadConnections, []);
   const conn = connections.find((c) => c.id === id);
   const navigate = useNavigate();
+
+  const jointCode = React.useMemo(() => {
+    if (!mine || !myBirth || !conn) return '';
+    try {
+      const t = computeNatalMatrix(parseBirthDate(conn.birthDateIso));
+      return karmicKeyString(jointResult(computePrimary(mine.birthDate), computePrimary(t.birthDate)).karmicKey);
+    } catch { return ''; }
+  }, [mine, myBirth, conn]);
+  const jointKarmic = useKarmicProgram(jointCode, 'joint');
 
   if (!mine || !myBirth) {
     return <EmptyState title="Calcule sua matriz primeiro" action={<Button asChild><Link to="/calcular">Calcular</Link></Button>} />;
@@ -268,11 +295,22 @@ export function ConexaoDetailPage() {
   );
   const jointProgram = findJointProgram(joint.karmicKey);
 
+  const removeConn = () => {
+    saveConnections(connections.filter((x) => x.id !== conn.id));
+    if (user && supabase) void supabase.from('connections').delete().eq('id', conn.id);
+    navigate('/app/conexoes');
+  };
+
   return (
     <article className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <Button variant="ghost" size="sm" className="self-start" onClick={() => navigate('/app/conexoes')}>
-        <ArrowLeft className="h-4 w-4" /> Conexões
-      </Button>
+      <div className="flex items-center justify-between gap-2">
+        <Button variant="ghost" size="sm" className="self-start" onClick={() => navigate('/app/conexoes')}>
+          <ArrowLeft className="h-4 w-4" /> Conexões
+        </Button>
+        <Button variant="ghost" size="sm" className="text-lavender/70 hover:text-red-300" onClick={removeConn}>
+          <Trash2 className="h-4 w-4" /> Excluir
+        </Button>
+      </div>
       <header className="mm-connection-header">
         <div className="min-w-0">
           <p className="t-eyebrow text-gold">{ROLE_LABELS[conn.role]}</p>
@@ -306,22 +344,36 @@ export function ConexaoDetailPage() {
       <section className="rounded-2xl border border-line bg-plum-deep/60 p-5">
         <p className="t-eyebrow mb-2 text-gold">Bagagem kármica compartilhada</p>
         <p className="t-ui text-ivory">Chave conjunta {karmicKeyString(joint.karmicKey)}</p>
-        {jointProgram ? (
-          <div className="mt-3">
-            <p className="t-card text-ivory">
-              {jointProgram.title || `Programa conjunto ${jointProgram.codeString}`}
-            </p>
-            {jointProgram.editorialStatus === 'pending_title' && (
-              <p className="t-caption mt-1 text-lavender">Título autoral aguardando aprovação editorial.</p>
-            )}
-            <Separator className="my-3" />
-            <p className="t-caption text-lavender">
-              Aprendizados e padrões simbólicos compartilhados do vínculo — a narrativa expandida segue o catálogo editorial.
-            </p>
-          </div>
-        ) : (
-          <p className="t-body mt-2 text-lavender">Combinação sem programa catalogado (uma das 9 caudas exclusivas de casal ainda sem nome editorial).</p>
-        )}
+        {(() => {
+          const karmicSections = (jointKarmic.data?.sections ?? []).filter(
+            (s) => s.heading !== 'Cruzamentos e limites da leitura' &&
+              (conn.role === 'romantic' || s.heading !== 'Leitura a Dois'),
+          );
+          const programTitle = jointKarmic.data?.title || jointProgram?.title;
+          if (!programTitle && karmicSections.length === 0) {
+            return (
+              <p className="t-body mt-2 text-lavender">Combinação sem programa catalogado (uma das 9 caudas exclusivas de casal ainda sem nome editorial).</p>
+            );
+          }
+          return (
+            <div className="mt-3 flex flex-col gap-4">
+              <div>
+                <p className="t-card text-ivory">
+                  {programTitle || `Programa conjunto ${jointProgram?.codeString ?? jointCode}`}
+                </p>
+                {jointProgram?.editorialStatus === 'pending_title' && (
+                  <p className="t-caption mt-1 text-lavender">Título autoral aguardando aprovação editorial.</p>
+                )}
+              </div>
+              {karmicSections.map((s) => (
+                <div key={s.heading}>
+                  <p className="t-eyebrow mb-1.5 text-gold">{s.heading}</p>
+                  <div className="t-body text-lavender"><SectionBody text={s.text} /></div>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
       </section>
 
       <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-4">

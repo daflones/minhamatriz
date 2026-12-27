@@ -93,32 +93,93 @@ async function findSources(q: string): Promise<Source[]> {
   return sources.slice(0, 6);
 }
 
+/** Posições da matriz conjunta com núcleo editorial em relationship_cores. */
+const JOINT_CORE_KEYS = ['E', 'A', 'B', 'W', 'K', 'J', 'S', 'D', 'AMOR', 'R', 'M', 'DINHEIRO', 'Y'];
+
+/** relation_type → chave de contexto editorial em relationship_cores.body.contexts. */
+const REL_CONTEXT_KEY: Record<string, string> = {
+  romantic: 'amorosa', friendship: 'amizade', parent_child: 'pais_filhos',
+  family: 'familiar', professional: 'profissional',
+  partnership: 'sociedade_empresarial', other: 'outras',
+};
+
+const REL_LABEL_PT: Record<string, string> = {
+  romantic: 'amoroso', friendship: 'amizade', parent_child: 'pais e filhos',
+  family: 'familiar', professional: 'profissional',
+  partnership: 'sociedade', other: 'outra conexão',
+};
+
 /** Monta prompt + fontes publicadas a partir de um snapshot de matriz (pessoal ou conjunta). */
 async function matrixContext(mtx: {
   positions?: Record<string, number>;
   karmicKey?: number[];
   purposes?: { personal?: number; social?: number; universal?: number };
-}, label: string, allPositions = false) {
+}, label: string, allPositions = false, opts?: {
+  joint?: boolean;
+  karmicScope?: 'individual' | 'joint';
+  relationType?: string;
+}) {
   const pos = mtx.positions ?? {};
-  const keys = allPositions ? Object.keys(pos).filter(k => /^[A-Z0-9]+$/.test(k) && Number.isInteger(pos[k]) && pos[k] >= 1 && pos[k] <= 22) : ['E', 'A', 'B', 'D', 'J', 'S', 'SEX', 'K', 'AMOR', 'DINHEIRO'];
+  const keys = opts?.joint
+    ? JOINT_CORE_KEYS.filter((k) => pos[k])
+    : allPositions ? Object.keys(pos).filter(k => /^[A-Z0-9]+$/.test(k) && Number.isInteger(pos[k]) && pos[k] >= 1 && pos[k] <= 22) : ['E', 'A', 'B', 'D', 'J', 'S', 'SEX', 'K', 'AMOR', 'DINHEIRO'];
   const lines = keys.filter((k) => pos[k]).map((k) => `Casa ${k}: energia ${pos[k]}`);
   const prompt = `Posições da ${label}:\n${lines.join('\n')}\n` +
     `Chave kármica: ${(mtx.karmicKey ?? []).join('-')}\n` +
     `Propósitos: pessoal ${mtx.purposes?.personal}, social ${mtx.purposes?.social}, universal ${mtx.purposes?.universal}`;
   const sources: Source[] = [];
-  const fichas = await rest(
-    `/house_interpretations?status=eq.published&locale=eq.pt-BR&select=house_code,arcana_id,title,summary,body` +
-    `&or=(${keys.filter((k) => pos[k]).map((k) => `and(house_code.eq.${k},arcana_id.eq.${pos[k]})`).join(',')})`,
-  );
-  for (const f of fichas ?? []) {
-    sources.push({ source: 'house_interpretations', ref: `${f.house_code}×${f.arcana_id}`, title: f.title,
-      excerpt: [f.summary, ...(f.body?.sections ?? []).map((s: { text: string }) => s.text)].filter(Boolean).join('\n').slice(0, 1200) });
+
+  if (opts?.joint) {
+    // Matriz conjunta → fontes de relationship_cores (leitura do vínculo,
+    // não das casas individuais), com o contexto do tipo de relação.
+    const romantic = opts.relationType === 'romantic';
+    const ctxKey = REL_CONTEXT_KEY[opts.relationType ?? ''] ?? 'outras';
+    const rows = await rest(
+      `/relationship_cores?status=eq.published&locale=eq.pt-BR&select=position,arcana_id,title,summary,body` +
+      `&or=(${keys.filter((k) => pos[k]).map((k) => `and(position.eq.${k},arcana_id.eq.${pos[k]})`).join(',')})` +
+      `&order=revision.desc&limit=200`,
+    );
+    const seen = new Set<string>();
+    for (const f of rows ?? []) {
+      const dedup = `${f.position}:${f.arcana_id}`;
+      if (seen.has(dedup)) continue;
+      seen.add(dedup);
+      const body = f.body ?? {};
+      const sections = (body.sections ?? []).filter(
+        (s: { heading?: string }) => romantic || s.heading !== 'Leitura a Dois',
+      );
+      const ctxPhrase = body.contexts?.[ctxKey];
+      sources.push({
+        source: 'relationship_cores', ref: `${f.position}×${f.arcana_id}`, title: f.title,
+        excerpt: [
+          f.summary,
+          ctxPhrase ? `Contexto do vínculo (${REL_LABEL_PT[opts.relationType ?? ''] ?? opts.relationType}): ${ctxPhrase}` : '',
+          ...sections.map((s: { text?: string }) => s.text),
+        ].filter(Boolean).join('\n').slice(0, 1400),
+      });
+    }
+  } else {
+    const fichas = await rest(
+      `/house_interpretations?status=eq.published&locale=eq.pt-BR&select=house_code,arcana_id,title,summary,body` +
+      `&or=(${keys.filter((k) => pos[k]).map((k) => `and(house_code.eq.${k},arcana_id.eq.${pos[k]})`).join(',')})`,
+    );
+    for (const f of fichas ?? []) {
+      sources.push({ source: 'house_interpretations', ref: `${f.house_code}×${f.arcana_id}`, title: f.title,
+        excerpt: [f.summary, ...(f.body?.sections ?? []).map((s: { text: string }) => s.text)].filter(Boolean).join('\n').slice(0, 1200) });
+    }
   }
   const kk = (mtx.karmicKey ?? []).join('-');
   if (kk) {
-    const kp = (await rest(`/karmic_program_content?code_string=eq.${kk}&status=eq.published&select=code_string,title,body&limit=1`))?.[0];
-    if (kp) sources.push({ source: 'karmic_program_content', ref: kp.code_string, title: kp.title,
-      excerpt: [kp.body?.past_life_narrative, kp.body?.transmutation].filter(Boolean).join('\n').slice(0, 1200) });
+    const kp = (await rest(`/karmic_program_content?code_string=eq.${kk}&scope=eq.${opts?.karmicScope ?? 'individual'}&status=eq.published&select=code_string,title,body&order=revision.desc&limit=1`))?.[0];
+    if (kp) {
+      const secs = (kp.body?.sections ?? []) as { heading?: string; text?: string }[];
+      const romantic = opts?.relationType === 'romantic';
+      const excerpt = secs.length
+        ? secs.filter((s) => (romantic || s.heading !== 'Leitura a Dois') && s.heading !== 'Cruzamentos e limites da leitura')
+            .map((s) => s.text).filter(Boolean).join('\n').slice(0, 1400)
+        : [kp.body?.past_life_narrative, kp.body?.transmutation].filter(Boolean).join('\n').slice(0, 1200);
+      sources.push({ source: 'karmic_program_content', ref: kp.code_string, title: kp.title, excerpt });
+    }
   }
 
   // Fundamentação metodológica (uso interno — editorial_references).
@@ -173,11 +234,14 @@ const KIND_INSTRUCTIONS: Record<string, string> = {
     'Gere a leitura "Minha Jornada": síntese profunda cruzando a matriz, as fontes ' +
     'e o relato pessoal fornecido. Estruture em capítulos narrativos curtos.',
   nossa_essencia:
-    'Gere a leitura "Nossa Essência": síntese da matriz conjunta do vínculo ' +
-    'com base nas fontes.',
+    'Gere a leitura "Nossa Essência": síntese da matriz CONJUNTA do vínculo ' +
+    '(a sobreposição das duas pessoas), com base nas fontes de relationship_cores. ' +
+    'O sujeito da leitura é SEMPRE o vínculo e a dinâmica entre os dois — nunca ' +
+    'uma das pessoas isoladamente. Não use o nome de nenhum dos membros como sujeito.',
   nossa_jornada:
-    'Gere a leitura "Nossa Jornada": síntese profunda do vínculo cruzando ' +
-    'a matriz conjunta, as fontes e o contexto compartilhado.',
+    'Gere a leitura "Nossa Jornada": síntese profunda DO VÍNCULO cruzando ' +
+    'a matriz conjunta, as fontes e o contexto compartilhado. O sujeito é o ' +
+    'relacionamento entre as duas pessoas — nunca uma delas isoladamente.',
 };
 
 async function generate(kind: string, prompt: string, sources: Source[]) {
@@ -363,7 +427,13 @@ Deno.serve(async (req) => {
         });
         return json({ error: 'NO_ENTITLEMENT' }, 403);
       }
-      const ctx = await matrixContext(conn.joint_snapshot, `matriz conjunta do vínculo "${conn.display_name}" (${conn.relation_type})`);
+      const relLabel = REL_LABEL_PT[conn.relation_type] ?? conn.relation_type;
+      const ctx = await matrixContext(
+        conn.joint_snapshot,
+        `matriz conjunta do vínculo "${conn.display_name}" (relação ${relLabel})`,
+        false,
+        { joint: true, karmicScope: 'joint', relationType: String(conn.relation_type ?? '') },
+      );
       prompt = ctx.prompt;
       sources.push(...ctx.sources);
       // contexto compartilhado opcional enviado pelo usuário

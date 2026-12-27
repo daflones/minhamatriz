@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Badge, EmptyState } from '@/components/ui/feedback';
 import { useCycleInterpretations, useCycleEnergies } from '@/features/reading/content-service';
 import { SectionBody } from '@/features/matrix/HouseReadingPage';
-import { CycleOrbit } from '@/components/geometria';
 import { Gate } from '@/features/commerce/Gate';
 
 /** Ciclos — roda + linha do tempo + 16 mesas. */
@@ -74,16 +73,6 @@ export function CyclesPage() {
                 </div>
               );
             })()}
-          </div>
-          <div className="flex items-center gap-4 rounded-2xl border border-line bg-plum-deep/60 p-5">
-            <CycleOrbit size={90} />
-            <div>
-              <p className="t-ui text-ivory">Nota metodológica</p>
-              <p className="t-caption mt-2 text-lavender">
-                Energias se repetem por desenho do cálculo — a mesa é um conjunto de
-                influências, não energias distintas garantidas.
-              </p>
-            </div>
           </div>
         </aside>
       </div>

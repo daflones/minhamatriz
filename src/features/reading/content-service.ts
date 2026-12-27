@@ -412,3 +412,39 @@ export function useRelationshipCore(position: string, arcanaId: number) {
     staleTime: 60_000,
   });
 }
+
+export interface KarmicProgramReading {
+  title: string;
+  sections: { heading: string; text: string }[];
+  revision: number;
+}
+
+/** Programa kármico publicado — scope 'individual' (Memórias da Alma) ou 'joint' (conexões). */
+export function useKarmicProgram(codeString: string, scope: 'individual' | 'joint') {
+  return useQuery({
+    queryKey: ['content', 'karmic-program', scope, codeString],
+    enabled: !!codeString,
+    queryFn: async (): Promise<KarmicProgramReading | null> => {
+      if (!supabase || !codeString) return null;
+      const { data, error } = await supabase
+        .from('karmic_program_content')
+        .select('title, body, revision')
+        .eq('code_string', codeString)
+        .eq('scope', scope)
+        .eq('locale', 'pt-BR')
+        .eq('status', 'published')
+        .order('revision', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!data) return null;
+      const body = data.body as { sections?: { heading: string; text: string }[] };
+      return {
+        title: data.title ?? '',
+        sections: body.sections ?? [],
+        revision: data.revision,
+      };
+    },
+    staleTime: 60_000,
+  });
+}
