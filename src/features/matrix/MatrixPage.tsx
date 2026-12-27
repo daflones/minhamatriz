@@ -272,19 +272,15 @@ function PurposeText({ kind, arcanaId }: { kind: PurposeKind; arcanaId: number }
     );
   }
   return (
-    <details className="prose-reading group">
-      <summary className="t-caption cursor-pointer text-gold hover:underline">
-        {reading.data.title} — ler interpretação
-      </summary>
-      <div className="mt-3 flex flex-col gap-3">
-        {reading.data.sections.map((s) => (
-          <div key={s.heading}>
-            <p className="t-caption font-medium text-ivory">{s.heading}</p>
-            <p className="t-caption mt-1 whitespace-pre-wrap text-lavender/85">{s.text}</p>
-          </div>
-        ))}
-      </div>
-    </details>
+    <div className="mt-3 flex flex-col gap-3">
+      <p className="t-caption font-medium text-gold">{reading.data.title}</p>
+      {reading.data.sections.map((s) => (
+        <div key={s.heading}>
+          <p className="t-caption font-medium text-ivory">{s.heading}</p>
+          <p className="t-caption mt-1 whitespace-pre-wrap text-lavender/85">{s.text}</p>
+        </div>
+      ))}
+    </div>
   );
 }
 
