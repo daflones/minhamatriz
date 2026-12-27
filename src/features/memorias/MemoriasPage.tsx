@@ -147,13 +147,15 @@ export function MemoriasPage() {
           <Separator />
           <EditorialSection title="Transmutação" text={editorial.editorial.transmutation} />
 
-          {editorial.expansion && editorial.expansion.length > 0 && (
+          {editorial.expansion && editorial.expansion.filter((s) => s.heading !== 'Cruzamentos e limites da leitura').length > 0 && (
             <>
               <Separator />
               <p className="t-eyebrow text-gold">Expansão editorial</p>
-              {editorial.expansion.map((s) => (
-                <EditorialSection key={s.heading} title={s.heading} text={s.text} />
-              ))}
+              {editorial.expansion
+                .filter((s) => s.heading !== 'Cruzamentos e limites da leitura')
+                .map((s) => (
+                  <EditorialSection key={s.heading} title={s.heading} text={s.text} />
+                ))}
             </>
           )}
         </article>

@@ -555,6 +555,7 @@ function JointCoreAccordion({
             arcanaId={positions[pos] ?? 0}
             contextKey={contextKey}
             relationLabel={ROLE_LABELS[relationType]}
+            coupleReading={relationType === 'romantic'}
           />
         ))}
       </Accordion>
@@ -563,13 +564,14 @@ function JointCoreAccordion({
 }
 
 function CoreAccordionItem({
-  position, label, arcanaId, contextKey, relationLabel,
+  position, label, arcanaId, contextKey, relationLabel, coupleReading,
 }: {
   position: string;
   label: string;
   arcanaId: number;
   contextKey: string;
   relationLabel: string;
+  coupleReading: boolean;
 }) {
   const { data, isLoading } = useRelationshipCore(position, arcanaId);
   const arcana = arcanaId > 0 ? arcanaById(arcanaId) : null;
@@ -607,7 +609,10 @@ function CoreAccordionItem({
                 {contextPhrase}
               </p>
             )}
-            {data.sections.map((s) => (
+            {(coupleReading
+              ? data.sections
+              : data.sections.filter((s) => s.heading !== 'Leitura a Dois')
+            ).map((s) => (
               <div key={s.heading}>
                 <p className="t-eyebrow mb-1.5 text-gold">{s.heading}</p>
                 <div className="t-body text-lavender"><SectionBody text={s.text} /></div>
