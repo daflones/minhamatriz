@@ -6,6 +6,7 @@ import { useMatrix } from '@/features/matrix/matrix-context';
 import { sparkCelebration, StaggerWords } from '@/components/effects/effects';
 import { useAuth } from '@/features/auth/auth-context';
 import { usePublishedPractices } from '@/features/reading/content-service';
+import { SectionBody } from '@/features/matrix/HouseReadingPage';
 import { supabase } from '@/lib/supabase';
 import {
   useProducts, useProductQuote, usePurchase, useCreditBalance,
@@ -159,7 +160,7 @@ export function OraculoPage() {
         {busy && <div className="mm-oracle-reply"><CentelhaLoading compact message="Seu Oráculo está preparando a resposta…"/></div>}
         {answer && <div className="mm-oracle-reply" role={answer.provider === 'error' ? 'alert' : undefined}>
           <div className="flex items-center gap-3"><LogoSymbol className="h-7 w-7 text-gold" /><p className="t-eyebrow text-gold">Seu Oráculo</p></div>
-          <p className="t-body mt-3 whitespace-pre-wrap break-words text-ivory">{answer.text}</p>
+          <div className="t-body mt-3 text-ivory"><SectionBody text={answer.text} /></div>
         </div>}
         <p className="t-caption mt-3 text-lavender">O Oráculo oferece perspectivas simbólicas para refletir e escolher com autonomia, não previsões ou decisões prontas.</p>
         {user && (
@@ -222,7 +223,7 @@ function OracleHistory() {
             </button>
             {open === e.id && (
               <div className="border-t border-line/50 px-4 pb-4 pt-3">
-                <p className="t-body whitespace-pre-wrap text-ivory">{e.answer}</p>
+                <div className="t-body text-ivory"><SectionBody text={e.answer} /></div>
               </div>
             )}
           </li>
