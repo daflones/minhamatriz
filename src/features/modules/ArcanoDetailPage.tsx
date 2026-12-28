@@ -6,11 +6,17 @@ import { ArchetypeCardFrame } from './ArchetypeGallery';
 import { ArcanoLibraryActions } from './PersonalLibrary';
 import { useMatrix } from '@/features/matrix/matrix-context';
 import { SectionBody } from '@/features/matrix/HouseReadingPage';
-import { useArcanaProfile, usePublishedPractices, useEnergyManifestations, useEditorialMediaUrl } from '@/features/reading/content-service';
+import { useArcanaProfile, useArcanaRepresentation, usePublishedPractices, useEnergyManifestations, useEditorialMediaUrl } from '@/features/reading/content-service';
 import { Button } from '@/components/ui/button';
 import { ContentPending, EmptyState } from '@/components/ui/feedback';
 import { Separator } from '@/components/ui/primitives';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+
+const REPRESENTATIONS: { key: 'mitologia' | 'cosmovisao' | 'natureza'; label: string }[] = [
+  { key: 'mitologia', label: 'Mitologia' },
+  { key: 'cosmovisao', label: 'Cosmovisão' },
+  { key: 'natureza', label: 'Forças da natureza' },
+];
 
 const PROFILE_TABS = [
   { key: 'fundamentos', label: 'Fundamentos' },
@@ -103,7 +109,7 @@ export function ArcanoDetailPage() {
           <div className="mt-7">
             <p className="t-eyebrow text-lavender">Simbolismo arquetípico</p>
             <div className="mm-lens-list mt-3" role="tablist" aria-label="Lentes de contemplação">
-              {PROFILE_TABS.map((r, i) => (
+              {[...PROFILE_TABS, ...REPRESENTATIONS].map((r, i) => (
                 <button
                   key={r.key}
                   type="button"
@@ -122,11 +128,15 @@ export function ArcanoDetailPage() {
       </div>
 
       <section className="flex flex-col gap-4">
-        <ArcanaProfilePanel
-          title={rep === 'fundamentos' ? profile.data?.title : undefined}
-          sections={groupProfileSections(profile.data?.sections)[rep as ProfileTabKey]}
-          arcanaName={arcana.name}
-        />
+        {PROFILE_TABS.some((t) => t.key === rep) ? (
+          <ArcanaProfilePanel
+            title={rep === 'fundamentos' ? profile.data?.title : undefined}
+            sections={groupProfileSections(profile.data?.sections)[rep as ProfileTabKey]}
+            arcanaName={arcana.name}
+          />
+        ) : (
+          <ArcanaRepPanel arcanaId={arcana.id} representation={rep} repLabel={REPRESENTATIONS.find((r) => r.key === rep)?.label ?? rep} arcanaName={arcana.name} />
+        )}
       </section>
 
       <EnergyPractices arcanaId={arcana.id} />
@@ -194,6 +204,24 @@ function ArcanaProfilePanel({ title, sections, arcanaName }: { title?: string; s
           <div className="t-body text-lavender"><SectionBody text={s.text} /></div>
         </div>
       ))}
+    </div>
+  );
+}
+
+function ArcanaRepPanel({ arcanaId, representation, repLabel, arcanaName }: { arcanaId: number; representation: string; repLabel: string; arcanaName: string }) {
+  const rep = useArcanaRepresentation(arcanaId, representation);
+  return (
+    <div className="rounded-2xl border border-line bg-plum-deep/60 p-6">
+      {rep.data ? (
+        <div className="prose-reading">
+          <h3 className="t-card text-ivory">{rep.data.title}</h3>
+          <div className="t-body mt-3 text-lavender"><SectionBody text={rep.data.bodyText} /></div>
+        </div>
+      ) : (
+        <ContentPending
+          description={`A representação “${repLabel}” de ${arcanaName} está em redação editorial. Esta lente oferece uma forma de contemplar a energia — as manifestações artísticas oficiais da coleção estão em produção.`}
+        />
+      )}
     </div>
   );
 }

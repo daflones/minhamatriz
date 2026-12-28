@@ -19,6 +19,14 @@ export interface HouseReading {
   testFixture?: boolean;
 }
 
+/** Remove o preâmbulo meta-instrucional "**Como ler.** …" que abre seções
+ *  de mitologia/cosmovisão/natureza — instrução editorial, não conteúdo. */
+function stripComoLer(text: string): string {
+  const blocks = text.split(/\n{2,}/);
+  if (blocks.length && /^\s*\*{0,2}\s*Como ler\b/i.test(blocks[0])) blocks.shift();
+  return blocks.join('\n\n').trim();
+}
+
 /**
  * Fixture técnica mínima para verificar renderização em ambiente local.
  * Rotulada TESTE — não é conteúdo editorial (IMPLEMENTACAO §5).
@@ -112,7 +120,7 @@ export function useArcanaRepresentation(arcanaId: number, representation: string
       const body = data.body as { text?: string; sections?: { heading: string; text: string }[] };
       return {
         title: data.title,
-        bodyText: body.text ?? (body.sections ?? []).map((s) => `**${s.heading}**\n${s.text}`).join('\n\n'),
+        bodyText: stripComoLer(body.text ?? (body.sections ?? []).map((s) => `**${s.heading}**\n${s.text}`).join('\n\n')),
         imagePath: data.image_path ?? null,
       };
     },
@@ -210,7 +218,7 @@ export function useArcanaProfile(arcanaId: number) {
       if (error) throw new Error(error.message);
       if (!data) return null;
       const body = data.body as { sections?: { heading: string; text: string }[] };
-      return { title: data.title, sections: body.sections ?? [] };
+      return { title: data.title, sections: (body.sections ?? []).map((s) => ({ ...s, text: stripComoLer(s.text) })) };
     },
     staleTime: 60_000,
   });

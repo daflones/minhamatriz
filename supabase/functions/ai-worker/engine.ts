@@ -200,6 +200,14 @@ interface ReadingCtx {
    práticas, meditações, mantras e cristais ficam no Templo, não na leitura. */
 const PROFILE_KEEP = /ess[êe]ncia espiritual|linguagem simb[óo]lica|arqu[ée]tipo|potenciais e dons|manifesta na luz|encontra sua sombra|aprendizados da alma|vida contempor[âa]nea/i;
 
+/** Remove o preâmbulo meta-instrucional "**Como ler.** …" das fontes
+ *  arquetípicas — instrução editorial, não conteúdo interpretativo. */
+function stripComoLer(text: string): string {
+  const blocks = text.split(/\n{2,}/);
+  if (blocks.length && /^\s*\*{0,2}\s*Como ler\b/i.test(blocks[0])) blocks.shift();
+  return blocks.join('\n\n').trim();
+}
+
 function sectionsText(body: unknown, keep?: RegExp): string {
   const secs = (body as { sections?: { heading?: string; text?: string }[] })?.sections;
   if (!Array.isArray(secs)) return '';
@@ -271,12 +279,21 @@ export function createReadingEngine(d: EngineDeps) {
     }
     coverage.houses.missing = pairs.filter(([k]) => !fichaByKey.has(k)).map(([k, v]) => `${k}x${v}`);
 
-    /* ---- Fundamentos canônicos das energias (perfil universal §24.9).
-       As representações mitologia/cosmovisão/forças da natureza foram retiradas
-       do produto — não entram nas leituras. ---- */
+    /* ---- Fundamentos canônicos das energias (perfil universal §24.9) +
+       representações esotéricas (mitologia/cosmovisão/natureza — camada de
+       aprofundamento, nunca autoridade de polaridade). O preâmbulo meta
+       "**Como ler.**" é removido das fontes. ---- */
     const energyIds = [...new Set(pairs.map(([, v]) => v))];
-    const profiles = await rest(`/arcana_profiles?status=eq.published&locale=eq.pt-BR&select=energy_id,title,body&limit=30`);
+    const [profiles, reps] = await Promise.all([
+      rest(`/arcana_profiles?status=eq.published&locale=eq.pt-BR&select=energy_id,title,body&limit=30`),
+      rest(`/arcana_representations?status=eq.published&locale=eq.pt-BR&select=arcana_id,representation,title,body&limit=80`),
+    ]);
     const profByEnergy = new Map<number, any>((profiles ?? []).map((p: any) => [p.energy_id, p]));
+    const repByArcana = new Map<number, any[]>();
+    for (const r of reps ?? []) {
+      const arr = repByArcana.get(r.arcana_id) ?? [];
+      arr.push(r); repByArcana.set(r.arcana_id, arr);
+    }
     // Para a Jornada, as energias da Roda também são relevantes — incluir todas as 22 se houver
     const allEnergyIds = isJourney ? [...new Set([...energyIds, ...Array.from({ length: 22 }, (_, i) => i + 1)])] : energyIds;
     for (const eid of allEnergyIds) {
@@ -286,6 +303,17 @@ export function createReadingEngine(d: EngineDeps) {
         const shadowSec = (p.body?.sections ?? []).find((s: { heading?: string }) => /sombra/i.test(String(s.heading ?? '')));
         energyText.set(eid, `FUNDAMENTO CANÔNICO — ${p.title}\n${core || '(perfil sem seções interpretativas)'}`);
         if (shadowSec?.text) energyShadow.set(eid, String(shadowSec.text).slice(0, 1500));
+      }
+      const rs = repByArcana.get(eid) ?? [];
+      if (rs.length) {
+        const repText = rs.map((r: any) => {
+          const raw = typeof r.body?.text === 'string' ? r.body.text
+            : (r.body?.sections ?? []).map((s: { heading?: string; text?: string }) => `${s.heading ?? ''}: ${s.text ?? ''}`).join('\n\n');
+          const cleaned = stripComoLer(raw);
+          return `Representação ${r.representation} — ${r.title}:\n${cleaned.slice(0, 3500)}`;
+        }).join('\n\n');
+        const prev = energyText.get(eid) ?? '';
+        energyText.set(eid, `${prev}\n\nCAMADA ESOTÉRICA (simbolismo/arquetípico — aprofundamento, não autoridade de polaridade):\n${repText}`);
       }
     }
 
