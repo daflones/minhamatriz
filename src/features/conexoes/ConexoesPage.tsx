@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, HeartHandshake, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Gem, HeartHandshake, Plus, Route, Sparkles, Trash2 } from 'lucide-react';
 import {
   computePrimary, computeNatalMatrix, parseBirthDate, arcanaById, arcanaRoman,
   jointResult, findJointProgram, karmicKeyString, computeWheelIntervals, type RelationType, RELATION_TYPES,
@@ -398,6 +398,9 @@ export function ConexaoDetailPage() {
       </div>
       </SoulConnectionGate>
 
+      {/* Upsell das leituras do vínculo — visível só para quem ainda não possui cada uma */}
+      <ConnectionUpsell connectionId={conn.id} />
+
       {/* Leituras conjuntas com IA */}
       <NossaLeituraPanel connectionId={conn.id} />
     </article>
@@ -518,6 +521,92 @@ function ConnectionProductGate({
         >
           {purchase.isPending ? 'Processando…' : 'Adquirir para esta conexão'}
         </Button>
+      )}
+      {error && <p role="alert" className="t-caption mt-2 text-red-300">{error}</p>}
+    </div>
+  );
+}
+
+/** As três leituras do vínculo — vitrine de upsell dentro da conexão. */
+const CONN_UPSELL = [
+  {
+    productId: 'conexao_almas', level: 'soul_connection',
+    name: 'Conexão de Almas', icon: Gem,
+    pitch: 'A essência deste vínculo — matriz conjunta, nove pontos e bagagem compartilhada.',
+  },
+  {
+    productId: 'nossa_essencia', level: 'essence',
+    name: 'Nossa Essência', icon: Sparkles,
+    pitch: 'A arquitetura do encontro — o que a sobreposição das energias revela sobre esta conexão.',
+  },
+  {
+    productId: 'nossa_jornada', level: 'journey',
+    name: 'Nossa Jornada', icon: Route,
+    pitch: 'A trajetória do vínculo — ciclos de profundidade, aprendizados e caminhos de integração.',
+  },
+] as const;
+
+function ConnectionUpsell({ connectionId }: { connectionId: string }) {
+  const soul = useEntitled(`compatibility:${connectionId}:soul_connection`);
+  const ess = useEntitled(`compatibility:${connectionId}:essence`);
+  const jour = useEntitled(`compatibility:${connectionId}:journey`);
+  const missing = [!soul.entitled, !ess.entitled, !jour.entitled];
+  if (missing.every((m) => !m)) return null;
+  if (soul.loading || ess.loading || jour.loading) return null;
+  return (
+    <section className="rounded-2xl border border-gold/25 bg-gold/5 p-5">
+      <p className="t-eyebrow mb-1 text-gold">Leituras deste vínculo</p>
+      <p className="t-caption mb-4 text-lavender">
+        Escolha a profundidade da leitura — cada uma é gerada uma vez e fica disponível para reler.
+      </p>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {CONN_UPSELL.map((p, i) => (
+          <ConnectionUpsellCard key={p.productId} connectionId={connectionId} {...p} hidden={missing[i] === false} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ConnectionUpsellCard({
+  connectionId, productId, level, name, pitch, icon: Icon, hidden,
+}: {
+  connectionId: string; productId: string; level: string; name: string;
+  pitch: string; icon: React.ComponentType<{ className?: string }>; hidden?: boolean;
+}) {
+  const { user } = useAuth();
+  const { entitled } = useEntitled(`compatibility:${connectionId}:${level}`);
+  const { data: quote } = useProductQuote(user ? productId : null, connectionId);
+  const purchase = usePurchase();
+  const [error, setError] = React.useState<string | null>(null);
+  if (hidden || entitled || !user) return null;
+  const price = quote?.final_cents ?? quote?.price_cents;
+  return (
+    <div className="flex flex-col rounded-xl border border-line bg-obsidian-sunken/60 p-4">
+      <Icon className="h-5 w-5 text-gold" />
+      <p className="t-ui mt-2 text-ivory">{name}</p>
+      <p className="t-caption mt-1 flex-1 text-lavender">{pitch}</p>
+      {quote?.eligible && price != null ? (
+        <>
+          <p className="t-body mt-3 text-ivory">
+            {formatBRL(price)}
+            {quote.condition === 'special' && (
+              <span className="t-caption ml-1 text-gold">· valor de quem já tem leitura</span>
+            )}
+          </p>
+          <Button
+            className="mt-2 w-full" size="sm"
+            disabled={purchase.isPending}
+            onClick={() => {
+              setError(null);
+              purchase.mutate({ productId, scope: connectionId }, { onError: (e) => setError(e.message) });
+            }}
+          >
+            {purchase.isPending ? 'Processando…' : 'Adquirir'}
+          </Button>
+        </>
+      ) : (
+        <p className="t-caption mt-3 text-lavender/70">{quote?.reason ?? 'Verificando…'}</p>
       )}
       {error && <p role="alert" className="t-caption mt-2 text-red-300">{error}</p>}
     </div>

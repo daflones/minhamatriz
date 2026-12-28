@@ -248,6 +248,9 @@ async function oracleContext(question: string, mtx: {
   karmicKey?: number[];
   purposes?: { personal?: number; social?: number; universal?: number };
   chakras?: { rows?: { name: string; psychic: number; energetic: number; emotional: number }[] };
+  birthDate?: { year?: number; month?: number; day?: number };
+  chapters?: { chapterIndex: number; ageStart: number; ageEnd: number; values?: number[] }[];
+  wheelIntervals?: { segmentIndex: number; ageStart: number; ageEnd: number; label?: string; arcanaId?: number; isAnchor?: boolean }[];
 }) {
   const pos = mtx.positions ?? {};
   const picked = new Set<string>(['E', 'A']);
@@ -258,7 +261,7 @@ async function oracleContext(question: string, mtx: {
   const energyIds = [...new Set(keys.map((k) => pos[k]))];
 
   const lines = keys.map((k) => `Casa ${k}: energia ${pos[k]}`);
-  const prompt = `PERGUNTA: ${question}\n\nPosições da matriz relevantes à pergunta:\n${lines.join('\n')}\n` +
+  let prompt = `PERGUNTA: ${question}\n\nPosições da matriz relevantes à pergunta:\n${lines.join('\n')}\n` +
     `Chave kármica: ${(mtx.karmicKey ?? []).join('-')}\n` +
     `Propósitos: pessoal ${mtx.purposes?.personal}, social ${mtx.purposes?.social}, universal ${mtx.purposes?.universal}\n` +
     `(A matriz possui 32 posições; estas são as pertinentes à pergunta — responda a partir delas, não percorra o mapa inteiro.)`;
@@ -324,6 +327,38 @@ async function oracleContext(question: string, mtx: {
       texts.push(`${f.chakra} · ${f.dimension} (energia ${f.arcana_id}) — ${f.title}\n${sectionsText(f.body)}`);
     }
     if (texts.length) sources.push({ source: 'chakra_interpretations', ref: 'chakras', title: 'Chakras do usuário', excerpt: texts.join('\n\n') });
+  }
+
+  /* ---- Energia atual da Roda da Vida (contexto temporal da pessoa) ---- */
+  const birth = mtx.birthDate?.year
+    ? new Date(mtx.birthDate.year, (mtx.birthDate.month ?? 1) - 1, mtx.birthDate.day ?? 1)
+    : null;
+  const age = birth ? Math.floor((Date.now() - birth.getTime()) / (365.25 * 24 * 3600 * 1000)) : null;
+  const chapters = mtx.chapters ?? [];
+  const cur = age != null ? chapters.find((c) => age >= c.ageStart && age <= c.ageEnd) : undefined;
+  if (cur) {
+    const seg = (mtx.wheelIntervals ?? []).filter((w) => w.segmentIndex === cur.chapterIndex - 1);
+    const currentPoint = seg.find((w) => age! >= w.ageStart && age! < w.ageEnd);
+    const curEnergy = currentPoint?.arcanaId;
+    prompt += `\n\nRODA DA VIDA (contexto temporal calculado):\n` +
+      `Idade: ${age} anos · Mesa atual: ${cur.chapterIndex} (${cur.ageStart}–${cur.ageEnd} anos) — energias ${(cur.values ?? []).join(', ')}\n` +
+      (curEnergy ? `Energia vigente neste momento: ${curEnergy}` : 'Energia vigente: não determinada');
+    const [cycRows, mesaRows] = await Promise.all([
+      curEnergy ? rest(`/cycle_energies?status=eq.published&locale=eq.pt-BR&energy_id=eq.${curEnergy}&select=energy_id,title,body&order=revision.desc&limit=1`) : Promise.resolve([]),
+      rest(`/mesa_protocols?status=eq.published&locale=eq.pt-BR&chapter_index=eq.${cur.chapterIndex}&select=chapter_index,title,body&order=revision.desc&limit=1`),
+    ]);
+    const cyc = cycRows?.[0];
+    if (cyc) {
+      const kb = sectionsText(cyc.body) || String(cyc.body?.body_markdown ?? '');
+      sources.push({ source: 'cycle_energies', ref: `ciclo|${cyc.energy_id}`, title: cyc.title,
+        excerpt: `ENERGIA DE CICLO VIGENTE — ${cyc.title}\n${kb.slice(0, 8000)}` });
+    }
+    const mesa = mesaRows?.[0];
+    if (mesa) {
+      const kb = sectionsText(mesa.body) || String(mesa.body?.body_markdown ?? '');
+      sources.push({ source: 'mesa_protocols', ref: `mesa|${mesa.chapter_index}`, title: mesa.title,
+        excerpt: `PROTOCOLO DA MESA ATUAL — ${mesa.title}\n${kb.slice(0, 8000)}` });
+    }
   }
   return { prompt, sources };
 }

@@ -389,7 +389,7 @@ export function LandingPage() {
                 <p className="t-caption mt-0.5 text-lavender">Leitura avulsa por vínculo · também disponível sem leitura individual</p>
               </div>
               <div className="shrink-0 text-right">
-                <p className="t-h3 text-ivory">R$ 9,90</p>
+                <p className="t-h3 text-ivory">R$ 27,90</p>
                 <p className="t-caption text-lavender">por vínculo</p>
               </div>
             </div>
@@ -448,17 +448,17 @@ export function LandingPage() {
           <div className="mt-10 grid gap-4 lg:grid-cols-3">
             {[
               {
-                id: 'matriz', pillar: 'Descobrir', name: 'Minha Matriz Completa', cents: 3990,
+                id: 'matriz', pillar: 'Descobrir', name: 'Minha Matriz Completa', cents: 2790,
                 copy: 'Conheça o universo que existe em você.',
                 items: ['Interpretação completa das 32 casas', 'Essência, talentos e propósitos', 'Canais do amor, dinheiro e linhagens', 'Bagagem kármica e chakras', 'Memórias da Alma completas'],
               },
               {
-                id: 'essencia', pillar: 'Compreender', name: 'Minha Essência', cents: 7990, badge: 'Mais escolhida',
+                id: 'essencia', pillar: 'Compreender', name: 'Minha Essência', cents: 5790, badge: 'Mais escolhida',
                 copy: 'Descubra como todas as partes de você se conectam.',
-                items: ['Tudo da Minha Matriz Completa', 'Leitura integrada e cruzamentos', 'Memórias da Alma completas', '10 créditos do Oráculo'],
+                items: ['Tudo da Minha Matriz Completa', 'Leitura integrada e cruzamentos', '10 créditos do Oráculo'],
               },
               {
-                id: 'jornada', pillar: 'Integrar', name: 'Minha Jornada', cents: 14990,
+                id: 'jornada', pillar: 'Integrar', name: 'Minha Jornada', cents: 9790,
                 copy: 'Sua Matriz encontra a história que você viveu.',
                 items: ['Tudo da Minha Essência', 'Entrevista e linha do tempo pessoal', 'As 16 Mesas da Vida', '30 créditos + 1 Conexão de Almas'],
               },
@@ -514,7 +514,7 @@ export function LandingPage() {
                 </p>
               </div>
               <div className="text-center lg:pr-4">
-                <p className="t-h2 text-ivory">R$ 29,90</p>
+                <p className="t-h2 text-ivory">R$ 24,90</p>
                 <p className="t-caption text-lavender">por mês</p>
                 <Button className="mt-5" size="lg" variant="outline" asChild>
                   <Link to="/calcular">Conhecer <ArrowRight className="h-4 w-4" /></Link>

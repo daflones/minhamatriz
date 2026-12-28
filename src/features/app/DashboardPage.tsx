@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { useEffect } from 'react';
 import { persistMatrix } from '@/features/matrix/matrix-persistence';
@@ -13,6 +14,8 @@ import { EmptyState } from '@/components/ui/feedback';
 import { formatDateBR } from '@/lib/utils';
 import { BrandEmblem } from '@/components/brand/BrandAtmosphere';
 import { InstitutionalShare } from './InstitutionalShare';
+import { useEntitled } from '@/features/commerce/Gate';
+import { useProductQuote, usePurchase, formatBRL } from '@/features/commerce/commerce-service';
 
 /**
  * Meu Universo — hub pessoal com cartões reais que funcionam hoje
@@ -89,6 +92,9 @@ export function DashboardPage() {
         <InstitutionalShare />
       </section>
       
+      {/* Upsell do próximo nível — some para quem já tem a Jornada */}
+      {user && <UpgradeCard />}
+
       {/* Módulos */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <ModuleCard to="/app/matriz" icon={<Grid3x3 className="h-5 w-5" />} title="Minha Matriz" desc="As 32 posições, propósitos, canais e chakras." available />
@@ -98,6 +104,59 @@ export function DashboardPage() {
         <ModuleCard to="/app/planos" icon={<Crown className="h-5 w-5" />} title="Planos e leituras" desc="Essência, Jornada e leituras tradicionais." available={false} />
       </section>
     </div>
+  );
+}
+
+/** Vitrine do próximo nível de leitura — cobra só a diferença (upgrade). */
+function UpgradeCard() {
+  const hasJourney = useEntitled('journey.report');
+  const hasEssence = useEntitled('essence.report');
+  const next = hasJourney.entitled ? null
+    : hasEssence.entitled ? { id: 'jornada', name: 'Minha Jornada', pitch: 'Sua matriz encontra a história que você viveu — 24 capítulos em cinco livros, as 16 Mesas da Vida e práticas para a sua trajetória.' }
+    : { id: 'essencia', name: 'Minha Essência', pitch: 'A leitura integrada da sua arquitetura energética — 16 capítulos que conectam essência, talentos, canais e propósitos.' };
+  const { data: quote } = useProductQuote(next?.id ?? null);
+  const purchase = usePurchase();
+  const [error, setError] = React.useState<string | null>(null);
+  if (!next || hasJourney.loading || hasEssence.loading) return null;
+  const price = quote?.final_cents ?? quote?.price_cents;
+  return (
+    <section className="mm-editorial-panel rounded-2xl border border-gold/30 bg-gold/5 p-6" data-tilt={5}>
+      <p className="t-eyebrow text-gold">Aprofundar sua jornada</p>
+      <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 max-w-xl">
+          <h2 className="t-h3 text-ivory">{next.name}</h2>
+          <p className="t-body mt-2 text-lavender">{next.pitch}</p>
+          {quote?.eligible && price != null && (
+            <p className="t-body mt-3 text-ivory">
+              {formatBRL(price)}
+              {quote.is_upgrade && quote.deduction_cents ? (
+                <span className="t-caption ml-2 text-lavender">
+                  pagamento único · abate {formatBRL(quote.deduction_cents)} do que você já possui
+                </span>
+              ) : (
+                <span className="t-caption ml-2 text-lavender">pagamento único · acesso permanente</span>
+              )}
+            </p>
+          )}
+          {error && <p role="alert" className="t-caption mt-2 text-red-300">{error}</p>}
+        </div>
+        <div className="flex shrink-0 flex-col gap-2">
+          {quote?.eligible ? (
+            <Button
+              disabled={purchase.isPending}
+              onClick={() => {
+                setError(null);
+                purchase.mutate({ productId: next.id }, { onError: (e) => setError(e.message) });
+              }}
+            >
+              {purchase.isPending ? 'Processando…' : 'Fazer upgrade'}
+            </Button>
+          ) : (
+            <Button variant="outline" asChild><Link to="/app/planos">Ver todos os planos</Link></Button>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
 

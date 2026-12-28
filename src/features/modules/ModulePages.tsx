@@ -250,7 +250,6 @@ const MAIN_PRODUCT_FEATURES: Record<string, string[]> = {
     'Tudo da Minha Matriz Completa',
     'Leitura integrada e cruzamentos entre energias',
     'Padrões emocionais, afetivos e comportamentais',
-    'Memórias da Alma completas',
     '10 créditos de cortesia para o Oráculo',
   ],
   jornada: [
@@ -512,7 +511,7 @@ function SoulConnectionCard({ products }: { products: CommerceProduct[] | undefi
 /* ---------- Página pública de jornadas (pré-login, sem assinatura) ---------- */
 
 const PUBLIC_FALLBACK_PRICES: Record<string, number> = {
-  matriz: 3990, essencia: 7990, jornada: 14990,
+  matriz: 2790, essencia: 5790, jornada: 9790,
 };
 
 export function PublicPlansPage() {
