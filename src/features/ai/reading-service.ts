@@ -27,6 +27,7 @@ export interface ChapterConnection {
 }
 
 export interface ChapterContent {
+  book?: string;
   introduction?: string;
   sections?: { heading: string; content_markdown: string; position_refs?: string[] }[];
   energy_connections?: ChapterConnection[];

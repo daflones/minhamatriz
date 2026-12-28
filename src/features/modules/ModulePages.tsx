@@ -776,8 +776,9 @@ function md(text: string): string[] {
     .split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 }
 
-function ChapterView({ chapter, onBack, onPrev, onNext }: {
+function ChapterView({ chapter, total, onBack, onPrev, onNext }: {
   chapter: ReadingChapter;
+  total?: number;
   onBack: () => void;
   onPrev?: () => void;
   onNext?: () => void;
@@ -790,9 +791,10 @@ function ChapterView({ chapter, onBack, onPrev, onNext }: {
     <article className="flex flex-col gap-6">
       <div className="flex items-center gap-3">
         <button type="button" onClick={onBack} className="t-caption text-gold hover:underline">← Índice</button>
-        <span className="t-caption text-lavender/60">Capítulo {chapter.chapter_number} de 16</span>
+        <span className="t-caption text-lavender/60">Capítulo {chapter.chapter_number}{total ? ` de ${total}` : ''}</span>
       </div>
       <header>
+        {c.book && <p className="t-eyebrow text-gold/70">{c.book}</p>}
         <p className="t-eyebrow text-gold">{chapter.subtitle || `Capítulo ${chapter.chapter_number}`}</p>
         <h2 className="t-h1 mt-2 text-ivory"><StaggerWords>{chapter.title}</StaggerWords></h2>
       </header>
@@ -911,7 +913,8 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
   React.useEffect(() => {
     if (published && selected === null) {
       const last = Number(localStorage.getItem(lastKey) ?? 0);
-      if (last >= 1 && last <= 16) setSelected(last);
+      const maxCh = reading.data?.chapters_total ?? 16;
+      if (last >= 1 && last <= maxCh) setSelected(last);
     }
   }, [published, lastKey]);
   const pick = (n: number | null) => {
@@ -983,6 +986,7 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
           <div className="rounded-2xl border border-line bg-plum-deep/60 p-6 sm:p-8">
             <ChapterView
               chapter={current}
+              total={list.length}
               onBack={() => pick(null)}
               onPrev={current.chapter_number > 1 ? () => pick(current.chapter_number - 1) : undefined}
               onNext={current.chapter_number < list.length ? () => pick(current.chapter_number + 1) : undefined}
@@ -995,7 +999,7 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
               <h2 className="t-h1 mt-3 text-ivory">{list[0]?.title ?? 'Sua leitura'}</h2>
               {list[0]?.subtitle && <p className="t-body mt-2 text-lavender">{list[0].subtitle}</p>}
               <p className="t-caption mt-4 text-lavender/70">
-                16 capítulos · gerada em {new Date(r.updated_at).toLocaleDateString('pt-BR')}
+                {list.length} capítulos · gerada em {new Date(r.updated_at).toLocaleDateString('pt-BR')}
               </p>
               <Button className="mt-5" onClick={() => pick(1)}>
                 <BookOpen className="h-4 w-4" /> Começar a ler
@@ -1006,24 +1010,38 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
                 </button>
               )}
             </div>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {list.map((c) => {
-                const pending = c.status === 'pending_source' || c.status === 'failed';
-                return (
-                  <button
-                    key={c.id} type="button" onClick={() => !pending && pick(c.chapter_number)}
-                    disabled={pending}
-                    className={`mm-chapter-tile group rounded-xl border border-line bg-plum-deep/40 p-4 text-left transition-colors ${pending ? 'opacity-50' : 'hover:border-gold/50'}`}
-                  >
-                    <span className="t-matrix-number text-[0.72rem] text-gold">{String(c.chapter_number).padStart(2, '0')}</span>
-                    <span className="t-ui mt-1 block text-ivory group-hover:text-gold">{c.title}</span>
-                    {pending
-                      ? <span className="t-caption mt-0.5 block text-lavender">Em elaboração — será liberado em breve</span>
-                      : c.subtitle && <span className="t-caption mt-0.5 block text-lavender">{c.subtitle}</span>}
-                  </button>
-                );
-              })}
-            </div>
+            {(() => {
+              // Jornada: capítulos agrupados pelos cinco livros quando o conteúdo os declara.
+              const groups = new Map<string, typeof list>();
+              for (const c of list) {
+                const g = c.content?.book ?? '';
+                if (!groups.has(g)) groups.set(g, []);
+                groups.get(g)!.push(c);
+              }
+              return [...groups.entries()].map(([book, items]) => (
+                <div key={book || 'all'} className="flex flex-col gap-2">
+                  {book && <p className="t-eyebrow text-gold/80">{book}</p>}
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {items.map((c) => {
+                      const pending = c.status === 'pending_source' || c.status === 'failed';
+                      return (
+                        <button
+                          key={c.id} type="button" onClick={() => !pending && pick(c.chapter_number)}
+                          disabled={pending}
+                          className={`mm-chapter-tile group rounded-xl border border-line bg-plum-deep/40 p-4 text-left transition-colors ${pending ? 'opacity-50' : 'hover:border-gold/50'}`}
+                        >
+                          <span className="t-matrix-number text-[0.72rem] text-gold">{String(c.chapter_number).padStart(2, '0')}</span>
+                          <span className="t-ui mt-1 block text-ivory group-hover:text-gold">{c.title}</span>
+                          {pending
+                            ? <span className="t-caption mt-0.5 block text-lavender">Em elaboração — será liberado em breve</span>
+                            : c.subtitle && <span className="t-caption mt-0.5 block text-lavender">{c.subtitle}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ));
+            })()}
           </>
         )}
       </div>
@@ -1034,7 +1052,7 @@ function ReadingBook({ kind }: { kind: 'minha_essencia' | 'minha_jornada' }) {
     <div className="mx-auto w-full max-w-4xl rounded-2xl border border-line bg-plum-deep/60 p-6">
       <ContentPending
         description={user
-          ? 'Sua leitura é gerada em etapas: análise global da matriz, 16 capítulos com cruzamentos fundamentados e revisão editorial. Fica salva para você revisitar quando quiser.'
+          ? `Sua leitura é gerada em etapas: análise global da matriz, capítulos com cruzamentos fundamentados e revisão editorial. Fica salva para você revisitar quando quiser.`
           : 'Entre na sua conta para gerar a leitura personalizada.'}
       />
       {kind === 'minha_jornada' && user && bioDone && (
@@ -1065,14 +1083,14 @@ export function EssenciaPage() {
         <p className="t-eyebrow text-gold">Nível 2</p>
         <h1 className="t-h1 mt-2 text-ivory">Minha Essência</h1>
         <p className="t-body mt-3 text-lavender">
-          Tudo em você está conectado. Uma leitura em 16 capítulos que revela como as energias da sua matriz se relacionam — salva para você revisitar sempre.
+          Tudo em você está conectado. Uma leitura que revela como as energias da sua matriz se relacionam — salva para você revisitar sempre.
         </p>
       </header>
       <Gate
         feature="essence.report"
         productId="essencia"
         title="Minha Essência"
-        description="Descubra como todas as partes de você se conectam — a leitura integrada da sua matriz em 16 capítulos."
+        description="Descubra como todas as partes de você se conectam — a leitura integrada da sua matriz."
       >
         <ReadingBook kind="minha_essencia" />
       </Gate>
@@ -1094,7 +1112,7 @@ export function JornadaPage() {
         feature="journey.report"
         productId="jornada"
         title="Minha Jornada"
-        description="Sua matriz encontra a história que você viveu — a leitura completa em 16 capítulos, com entrevista opcional."
+        description="Sua matriz encontra a história que você viveu — a leitura completa integrada à sua biografia e aos seus ciclos."
       >
         <ReadingBook kind="minha_jornada" />
         <Button asChild variant="outline" className="self-start">
