@@ -18,6 +18,7 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { MatrixDiagram, MatrixHouseList } from '@/components/domain/MatrixDiagram';
 import { HouseDetailPanel } from './HouseDetailPanel';
+import { SectionBody } from './HouseReadingPage';
 import { Gate } from '@/features/commerce/Gate';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -313,13 +314,15 @@ function PurposeText({ kind, arcanaId }: { kind: PurposeKind; arcanaId: number }
     );
   }
   return (
-    <div className="mt-3 flex flex-col gap-3">
-      <p className="t-caption font-medium text-gold">{reading.data.title}</p>
+    <div className="prose-reading mt-3 flex flex-col gap-4">
+      <p className="t-card font-medium text-gold">{reading.data.title}</p>
       {reading.data.sections.map((s) => (
-        <div key={s.heading}>
+        <section key={s.heading}>
           <p className="t-caption font-medium text-ivory">{s.heading}</p>
-          <p className="t-caption mt-1 whitespace-pre-wrap text-lavender/85">{s.text}</p>
-        </div>
+          <div className="t-body mt-1 text-lavender/90">
+            <SectionBody text={s.text} />
+          </div>
+        </section>
       ))}
     </div>
   );
@@ -424,7 +427,9 @@ function ChakraReadingDialog({ cell, onClose }: {
                 {reading.data.sections.map((s) => (
                   <section key={s.heading} className="mt-4">
                     <h3 className="t-card text-gold">{s.heading}</h3>
-                    <p className="t-body mt-2 whitespace-pre-wrap text-lavender">{s.text}</p>
+                    <div className="t-body mt-2 text-lavender">
+                      <SectionBody text={s.text} />
+                    </div>
                   </section>
                 ))}
               </div>
