@@ -10,6 +10,21 @@ import type { AdminRole } from './admin-service';
 
 export type EditorialStatus = 'draft' | 'review' | 'published' | 'archived';
 
+/** PostgREST limita ~1000 linhas por request — pagina até esgotar. */
+const PAGE_SIZE = 1000;
+
+async function fetchAllPages<T>(
+  fetchPage: (from: number, to: number) => Promise<{ data: T[] | null; error: { message: string } | null }>,
+): Promise<T[]> {
+  const out: T[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await fetchPage(from, from + PAGE_SIZE - 1);
+    if (error) throw new Error(error.message);
+    out.push(...(data ?? []));
+    if (!data || data.length < PAGE_SIZE) return out;
+  }
+}
+
 export interface HouseFicha {
   id: string;
   house_code: HouseCode;
@@ -42,14 +57,15 @@ export function useHouseFichas() {
     queryKey: ['cms', 'house-fichas'],
     queryFn: async (): Promise<HouseFicha[]> => {
       if (!supabase) return [];
-      const { data, error } = await supabase
-        .from('house_interpretations')
-        .select('id, house_code, arcana_id, locale, status, revision, title, summary, body, published_at, updated_at')
-        .order('house_code')
-        .order('arcana_id')
-        .order('revision', { ascending: false });
-      if (error) throw new Error(error.message);
-      return data as HouseFicha[];
+      return fetchAllPages<HouseFicha>((from, to) =>
+        supabase!
+          .from('house_interpretations')
+          .select('id, house_code, arcana_id, locale, status, revision, title, summary, body, published_at, updated_at')
+          .order('house_code')
+          .order('arcana_id')
+          .order('revision', { ascending: false })
+          .range(from, to) as unknown as Promise<{ data: HouseFicha[] | null; error: { message: string } | null }>,
+      );
     },
   });
 }
@@ -192,12 +208,15 @@ export function useEditorialCoverage() {
       if (!supabase) return {};
       const entries = await Promise.all(
         Object.entries(COVERAGE_SPECS).map(async ([table, cols]) => {
-          const { data, error } = await supabase!.from(table).select(cols);
-          if (error) {
-            console.warn(`[coverage] ${table}: ${error.message}`);
+          try {
+            const rows = await fetchAllPages<CoverageRow>((from, to) =>
+              supabase!.from(table).select(cols).range(from, to) as unknown as Promise<{ data: CoverageRow[] | null; error: { message: string } | null }>,
+            );
+            return [table, rows] as const;
+          } catch (e) {
+            console.warn(`[coverage] ${table}: ${e instanceof Error ? e.message : e}`);
             return [table, []] as const;
           }
-          return [table, (data ?? []) as unknown as CoverageRow[]] as const;
         }),
       );
       return Object.fromEntries(entries);

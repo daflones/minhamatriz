@@ -92,8 +92,16 @@ function CoveragePanel({ canPublish }: { canPublish: boolean }) {
   if (fichas.isLoading) return <Skeleton className="h-64" />;
   if (fichas.isError) return <ErrorState onRetry={() => fichas.refetch()} />;
 
-  const byKey = new Map(fichas.data!.map((f) => [`${f.house_code}|${f.arcana_id}`, f]));
-  const published = fichas.data!.filter((f) => f.status === 'published').length;
+  // dados vêm ordenados por revision desc — o Map fica com a última ocorrência,
+  // então guardamos explicitamente a maior revisão por casa×energia
+  const byKey = new Map<string, HouseFicha>();
+  for (const f of fichas.data!) {
+    const k = `${f.house_code}|${f.arcana_id}`;
+    const prev = byKey.get(k);
+    if (!prev || f.revision > prev.revision) byKey.set(k, f);
+  }
+  const cells = [...byKey.values()];
+  const published = cells.filter((f) => f.status === 'published').length;
   const total = HOUSE_DEFINITIONS.length * ARCANA.length;
 
   return (
