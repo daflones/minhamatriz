@@ -450,7 +450,7 @@ export function LandingPage() {
               {
                 id: 'matriz', pillar: 'Descobrir', name: 'Minha Matriz Completa', cents: 3990,
                 copy: 'Conheça o universo que existe em você.',
-                items: ['Interpretação completa das 32 casas', 'Essência, talentos e propósitos', 'Canais do amor, dinheiro e linhagens', 'Bagagem kármica e chakras'],
+                items: ['Interpretação completa das 32 casas', 'Essência, talentos e propósitos', 'Canais do amor, dinheiro e linhagens', 'Bagagem kármica e chakras', 'Memórias da Alma completas'],
               },
               {
                 id: 'essencia', pillar: 'Compreender', name: 'Minha Essência', cents: 7990, badge: 'Mais escolhida',

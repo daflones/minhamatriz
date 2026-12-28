@@ -118,9 +118,9 @@ export function MemoriasPage() {
       {program && editorial ? (
         <Gate
           feature="karma.full"
-          productId="memorias_alma"
+          productId="matriz"
           title={`Memórias da Alma — ${program.title}`}
-          description="Seu programa kármico está identificado. A experiência completa — memória simbólica, infância, luz e sombra, transmutação — está disponível como aprofundamento avulso ou dentro da Minha Essência."
+          description="Seu programa kármico está identificado. A experiência completa — memória simbólica, infância, luz e sombra, transmutação — acompanha todas as jornadas da plataforma."
         >
         <article className="flex flex-col gap-5 rounded-2xl border border-line bg-plum-deep/60 p-6" data-reveal="80">
           <div className="flex flex-wrap items-center gap-2">

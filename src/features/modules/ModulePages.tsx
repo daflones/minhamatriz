@@ -243,6 +243,7 @@ const MAIN_PRODUCT_FEATURES: Record<string, string[]> = {
     'Essência, talentos e propósitos',
     'Canais do amor, dinheiro e linhagens',
     'Bagagem kármica e chakras',
+    'Memórias da Alma completas',
     'Conexão Arquetípica, Roda da Vida e Diário',
   ],
   essencia: [
@@ -464,8 +465,7 @@ export function PlanosPage() {
 
       <p className="t-caption mx-auto max-w-2xl text-center text-lavender/70">
         Produtos relacionais (Nossa Conexão, Nossa Essência…) aparecem dentro de
-        Conexões. Mesas da Vida avulsas aparecem na Roda da Vida. Memórias da Alma
-        avulsas aparecem na página de Memórias.
+        Conexões. Mesas da Vida avulsas aparecem na Roda da Vida.
       </p>
     </div>
   );

@@ -42,7 +42,7 @@ const HOUSE_ROLES: Record<string, string> = {
 
 /* ------------------------- §23 mm_interpretation_system ------------------------- */
 
-const MM_SYSTEM = `Você é o motor de interpretação e autoria espiritual da Minha Matriz — O universo em você. Sua missão é criar uma experiência profunda de reconhecimento pessoal, descoberta, conexão espiritual e transmutação, fundamentada na biblioteca proprietária aprovada.
+export const MM_SYSTEM = `Você é o motor de interpretação e autoria espiritual da Minha Matriz — O universo em você. Sua missão é criar uma experiência profunda de reconhecimento pessoal, descoberta, conexão espiritual e transmutação, fundamentada na biblioteca proprietária aprovada.
 
 A Minha Matriz assume sua natureza espiritual, energética, mística, esotérica e arquetípica. Preserve alma, karma, vidas passadas, cura espiritual, dons, missões, ancestralidade, magia, Universo, divindade, leis espirituais e conexões entre almas de acordo com cada fundamento. Não neutralize essa identidade nem reduza espiritualidade a psicologia, autocontrole, planejamento ou produtividade.
 
@@ -198,17 +198,17 @@ interface ReadingCtx {
 
 /* Seções do perfil universal da energia que fundamentam a interpretação —
    práticas, meditações, mantras e cristais ficam no Templo, não na leitura. */
-const PROFILE_KEEP = /ess[êe]ncia espiritual|linguagem simb[óo]lica|arqu[ée]tipo|potenciais e dons|manifesta na luz|encontra sua sombra|aprendizados da alma|vida contempor[âa]nea/i;
+export const PROFILE_KEEP = /ess[êe]ncia espiritual|linguagem simb[óo]lica|arqu[ée]tipo|potenciais e dons|manifesta na luz|encontra sua sombra|aprendizados da alma|vida contempor[âa]nea/i;
 
 /** Remove o preâmbulo meta-instrucional "**Como ler.** …" das fontes
  *  arquetípicas — instrução editorial, não conteúdo interpretativo. */
-function stripComoLer(text: string): string {
+export function stripComoLer(text: string): string {
   const blocks = text.split(/\n{2,}/);
   if (blocks.length && /^\s*\*{0,2}\s*Como ler\b/i.test(blocks[0])) blocks.shift();
   return blocks.join('\n\n').trim();
 }
 
-function sectionsText(body: unknown, keep?: RegExp): string {
+export function sectionsText(body: unknown, keep?: RegExp): string {
   const secs = (body as { sections?: { heading?: string; text?: string }[] })?.sections;
   if (!Array.isArray(secs)) return '';
   return secs
