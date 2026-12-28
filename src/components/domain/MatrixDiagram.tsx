@@ -80,6 +80,8 @@ export interface MatrixDiagramProps {
   /** Animação de formação progressiva (MatrixReveal). */
   reveal?: boolean;
   highlightHouses?: readonly HouseCode[];
+  /** Rótulo alternativo por casa (ex.: nomenclatura da matriz conjunta). */
+  labelFor?: (code: HouseCode) => string;
   className?: string;
   id?: string;
 }
@@ -92,6 +94,7 @@ export const MatrixDiagram = memo(function MatrixDiagram({
   showWheel = true,
   reveal = false,
   highlightHouses,
+  labelFor,
   className,
   id = 'matrix-diagram',
 }: MatrixDiagramProps) {
@@ -313,7 +316,7 @@ export const MatrixDiagram = memo(function MatrixDiagram({
             transform={`translate(${p.x} ${p.y})`}
             role="button"
             tabIndex={0}
-            aria-label={`Casa ${house.label}: energia ${arcanaRoman(value)}, ${arcanaById(value).name}`}
+            aria-label={`Casa ${labelFor?.(house.code) ?? house.label}: energia ${arcanaRoman(value)}, ${arcanaById(value).name}`}
             aria-pressed={selectedHouse === house.code}
             onClick={() => onSelectHouse?.(house.code)}
             onKeyDown={(e) => {
@@ -374,14 +377,23 @@ export function MatrixHouseList({
   positions,
   onSelectHouse,
   selectedHouse,
+  codes,
+  labelFor,
 }: {
   positions: MatrixPositions;
   selectedHouse?: HouseCode | null;
   onSelectHouse?: (code: HouseCode) => void;
+  /** Subconjunto de casas a exibir (padrão: todas as 32). */
+  codes?: readonly HouseCode[];
+  /** Rótulo alternativo por casa (ex.: nomenclatura da matriz conjunta). */
+  labelFor?: (code: HouseCode) => string;
 }) {
+  const houses = codes
+    ? HOUSE_DEFINITIONS.filter((h) => codes.includes(h.code))
+    : HOUSE_DEFINITIONS;
   return (
-    <ul className="divide-y divide-line" aria-label="Lista das 32 posições da matriz">
-      {HOUSE_DEFINITIONS.map((house) => {
+    <ul className="divide-y divide-line" aria-label="Lista das posições da matriz">
+      {houses.map((house) => {
         const value = positions[house.code];
         const arcana = arcanaById(value);
         const active = selectedHouse === house.code;
@@ -405,7 +417,7 @@ export function MatrixHouseList({
                 <span className="t-ui block truncate text-ivory">
                   {arcanaRoman(value)} — {arcana.name}
                 </span>
-                <span className="t-caption block truncate text-lavender">{house.label}</span>
+                <span className="t-caption block truncate text-lavender">{labelFor?.(house.code) ?? house.label}</span>
               </span>
             </button>
           </li>

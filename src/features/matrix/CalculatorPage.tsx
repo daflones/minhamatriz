@@ -291,12 +291,18 @@ export function CalculatorPage() {
           </SheetHeader>
           {selected && (mode === 'conexao' ? joint?.joint.positions : result?.positions) && (
             <div className="mt-4">
-              <HouseDetailPanel
-                code={selected}
-                positions={(mode === 'conexao' ? joint?.joint.positions : result?.positions)!}
-                onOpenReading={() => setSheetOpen(false)}
-                compact
-              />
+              {mode === 'conexao' && joint ? (
+                CONNECTION_CODES.includes(selected) ? (
+                  <JointDetailPanel code={selected} positions={joint.joint.positions} user={!!user} />
+                ) : null
+              ) : (
+                <HouseDetailPanel
+                  code={selected}
+                  positions={result!.positions}
+                  onOpenReading={() => setSheetOpen(false)}
+                  compact
+                />
+              )}
             </div>
           )}
         </SheetContent>
@@ -304,6 +310,28 @@ export function CalculatorPage() {
     </div>
   );
 }
+
+/** Posições da conexão com núcleo editorial em relationship_cores —
+ *  rótulos e significados do vínculo (não da matriz individual). */
+const CONNECTION_HOUSES: ReadonlyArray<{ code: HouseCode; label: string; meaning: string }> = [
+  { code: 'E', label: 'Essência do vínculo', meaning: 'A energia central da relação — o que sustenta o vínculo no íntimo.' },
+  { code: 'A', label: 'Retrato em conjunto', meaning: 'Como a conexão aparece para o mundo e para as pessoas ao redor.' },
+  { code: 'B', label: 'Essência superior', meaning: 'O potencial mais elevado do vínculo — o que ele pode alcançar.' },
+  { code: 'W', label: 'Céu do vínculo', meaning: 'Saberes e habilidades que a relação traz de experiências anteriores.' },
+  { code: 'K', label: 'Terra do vínculo', meaning: 'O talento e o dom predominante da conexão.' },
+  { code: 'J', label: 'Carma relacional', meaning: 'O padrão de amor e vínculo que se repete dentro da relação.' },
+  { code: 'S', label: 'Bagagem kármica', meaning: 'Padrões e lições kármicas compartilhados pelo casal.' },
+  { code: 'D', label: 'Bagagem do vínculo', meaning: 'O que cada um carrega de histórias e pendências para dentro da conexão.' },
+  { code: 'AMOR', label: 'Canal relacional', meaning: 'O centro do canal amoroso da conexão.' },
+  { code: 'R', label: 'Interseção', meaning: 'Onde amor e recursos se encontram na vida do vínculo.' },
+  { code: 'M', label: 'Como gastávamos juntos', meaning: 'A dinâmica compartilhada de gastos, sustento e abundância.' },
+  { code: 'DINHEIRO', label: 'Canal material', meaning: 'O centro do canal financeiro da conexão.' },
+  { code: 'Y', label: 'Recursos', meaning: 'Os recursos e a prosperidade material do vínculo.' },
+];
+
+const CONNECTION_CODES = CONNECTION_HOUSES.map((h) => h.code);
+const CONNECTION_LABEL = new Map(CONNECTION_HOUSES.map((h) => [h.code, h.label]));
+const connectionLabel = (code: HouseCode) => CONNECTION_LABEL.get(code) ?? '';
 
 /** Nove pontos da matriz conjunta — mesmos rótulos de /app/conexoes. */
 const JOINT_POINTS = [
@@ -422,6 +450,12 @@ function JointResult({ data, user, selected, onSelectHouse }: {
   const navigate = useNavigate();
   const { joint, myName, otherName, myIso, otherIso } = data;
   const relationLabel = RELATION_TYPES.find((r) => r.id === data.relation)?.label ?? '';
+  // Só as 13 posições com núcleo de conexão são selecionáveis — as demais
+  // casas da matriz conjunta não têm nomenclatura/edição do vínculo.
+  const jointSelected = selected && CONNECTION_CODES.includes(selected) ? selected : null;
+  const onSelectJointHouse = (code: HouseCode) => {
+    if (CONNECTION_CODES.includes(code)) onSelectHouse(code);
+  };
 
   return (
     <>
@@ -445,8 +479,9 @@ function JointResult({ data, user, selected, onSelectHouse }: {
             <MatrixDiagram
               positions={joint.positions}
               wheelIntervals={computeWheelIntervals(joint.positions)}
-              selectedHouse={selected}
-              onSelectHouse={onSelectHouse}
+              selectedHouse={jointSelected}
+              onSelectHouse={onSelectJointHouse}
+              labelFor={connectionLabel}
               reveal
             />
             <p className="t-caption mt-3 text-center text-lavender">
@@ -457,12 +492,12 @@ function JointResult({ data, user, selected, onSelectHouse }: {
           <div className="flex flex-col gap-5">
             <div className="rounded-2xl border border-line bg-plum-deep/60 p-5">
               <p className="t-eyebrow text-gold">Detalhe da posição</p>
-              {selected ? (
+              {jointSelected ? (
                 <div className="mt-3">
-                  <HouseDetailPanel code={selected} positions={joint.positions} compact />
+                  <JointDetailPanel code={jointSelected} positions={joint.positions} user={user} />
                 </div>
               ) : (
-                <p className="t-body mt-3 text-lavender">Selecione uma casa no mapa.</p>
+                <p className="t-body mt-3 text-lavender">Selecione uma posição do vínculo no mapa.</p>
               )}
             </div>
 
@@ -501,10 +536,51 @@ function JointResult({ data, user, selected, onSelectHouse }: {
       </AnimatePresence>
 
       <section className="mt-10 rounded-2xl border border-line bg-obsidian-sunken/60 p-4 sm:p-6">
-        <h2 className="t-card mb-2 text-ivory">Todas as posições da conexão</h2>
-        <MatrixHouseList positions={joint.positions} selectedHouse={selected} onSelectHouse={onSelectHouse} />
+        <h2 className="t-card mb-2 text-ivory">Posições do vínculo</h2>
+        <MatrixHouseList
+          positions={joint.positions}
+          selectedHouse={jointSelected}
+          onSelectHouse={onSelectJointHouse}
+          codes={CONNECTION_CODES}
+          labelFor={connectionLabel}
+        />
       </section>
     </>
+  );
+}
+
+/** Painel de detalhe de uma posição do vínculo: nomenclatura e significado
+ *  da conexão (não da matriz individual) + energia. Sem interpretação
+ *  editorial — essa fica na conta, como aquisição. */
+function JointDetailPanel({ code, positions, user }: { code: HouseCode; positions: JointMatrixResult['positions']; user: boolean }) {
+  const navigate = useNavigate();
+  const house = CONNECTION_HOUSES.find((h) => h.code === code);
+  const arcanaId = positions[code];
+  const arcana = arcanaById(arcanaId);
+  if (!house) return null;
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="t-eyebrow text-lavender">Posição {code} · {house.label}</p>
+          <h3 className="t-h3 mt-1 text-ivory">
+            {arcanaRoman(arcanaId)} — {arcana.name}
+          </h3>
+        </div>
+        <span className="t-matrix-number flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-gold bg-plum text-2xl text-ivory">
+          {arcanaId}
+        </span>
+      </div>
+      <p className="t-caption text-gold">{arcana.essence}</p>
+      <p className="t-body text-lavender">{house.meaning}</p>
+      <Button
+        className="mt-1 self-start"
+        onClick={() => navigate(user ? '/app/conexoes' : '/cadastro')}
+      >
+        {user ? 'Ler a interpretação do vínculo' : 'Criar conta para ler o vínculo'}
+        <ArrowRight className="h-4 w-4" />
+      </Button>
+    </div>
   );
 }
 
