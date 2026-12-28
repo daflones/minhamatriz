@@ -361,7 +361,7 @@ function UniversoCard({ product }: { product: CommerceProduct }) {
       <ul className="t-body mt-4 grid list-inside list-disc gap-1 text-lavender sm:grid-cols-2">
         <li>30 créditos mensais para o Oráculo</li>
         <li>Uma Conexão de Almas por mês</li>
-        <li>Catálogo exclusivo do Templo Interior</li>
+        <li>Práticas de integração das energias</li>
         <li>Conteúdos arquetípicos aprofundados</li>
       </ul>
       <p className="t-caption mt-3 text-lavender">

@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   Sparkles, Home, Grid3x3, Route, Hourglass, RefreshCcw,
-  Users, Orbit, Church, BookOpen, MessageCircleQuestion,
+  Users, Orbit, BookOpen, MessageCircleQuestion,
   LogOut, PanelLeftClose, PanelLeftOpen, Sun, Eye, Moon, CircleUser, Bell, ShieldCheck, Gem,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -47,7 +47,6 @@ const NAV_GROUPS: { id: string; label: string; items: NavItem[] }[] = [
     label: 'Conectar',
     items: [
       { to: '/app/arquetipos', label: 'Conexão Arquetípica', icon: Orbit },
-      { to: '/app/templo', label: 'Templo Interior', icon: Church },
       { to: '/app/diario', label: 'Meu Diário', icon: BookOpen },
       { to: '/app/oraculo', label: 'Oráculo', icon: MessageCircleQuestion },
     ],

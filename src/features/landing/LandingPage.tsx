@@ -13,7 +13,7 @@ import { MatrixDiagram } from '@/components/domain/MatrixDiagram';
 import { Button } from '@/components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/primitives';
 import { LogoSymbol } from '@/components/brand/LogoSymbol';
-import { EnergyTile, MemoryPreview, CyclePreview, ConnectionPreview, TemplePreview } from './LandingVisuals';
+import { EnergyTile, MemoryPreview, CyclePreview, ConnectionPreview } from './LandingVisuals';
 import { ArchetypeCardFrame } from '@/features/modules/ArchetypeGallery';
 import { ORACLE_QUESTIONS } from '@/features/modules/oracle-questions';
 
@@ -428,16 +428,6 @@ export function LandingPage() {
         </div>
       </Section>
 
-      <Section id="templo-interior">
-        <Reveal>
-          <p className="t-eyebrow text-gold">Templo Interior · Integração das energias</p>
-          <h2 className="t-h2 mt-3 text-ivory"><StaggerWords>Mais do que conhecer sua energia. <em className="editorial-accent">Viver a conexão com ela.</em></StaggerWords></h2>
-          <p className="t-lead mt-4 max-w-3xl text-lavender">Sua matriz não precisa terminar na leitura. O Templo Interior é o espaço de transformar a descoberta em vivência, explorando práticas contemplativas relacionadas às energias do seu mapa.</p>
-          <div className="mt-8"><TemplePreview energy={demo.positions.E}/></div>
-          <p className="t-caption mt-5 text-lavender">Práticas disponibilizadas conforme a publicação do acervo editorial.</p>
-        </Reveal>
-      </Section>
-
       <Section id="diario">
         <div className="grid items-center gap-8 lg:grid-cols-2">
           <Reveal><div className="mm-galaxy-panel rounded-2xl p-6 sm:p-8"><div className="mm-landing-journal-preview"><div className="flex items-center gap-2 text-gold"><PenLine className="h-4 w-4"/><span className="t-eyebrow">Nova página</span></div><p className="t-card mt-4 text-ivory">O que está vivo em você hoje?</p><div className="mm-landing-paper-lines mt-3"/><span className="t-caption mt-3 block text-lavender">Prévia do espaço de escrita</span></div></div></Reveal>
@@ -515,7 +505,7 @@ export function LandingPage() {
                 <ul className="t-body mt-5 grid list-inside list-disc gap-1 text-lavender sm:grid-cols-2">
                   <li>30 créditos mensais do Oráculo</li>
                   <li>Uma Conexão de Almas por mês</li>
-                  <li>Catálogo exclusivo do Templo Interior</li>
+                  <li>Práticas de integração das energias</li>
                   <li>Conteúdos arquetípicos aprofundados</li>
                 </ul>
                 <p className="t-caption mt-4 text-lavender/70">

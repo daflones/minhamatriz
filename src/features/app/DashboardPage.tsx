@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useEffect } from 'react';
 import { persistMatrix } from '@/features/matrix/matrix-persistence';
 import {
-  Sparkles, Grid3x3, CircleDot, Layers, HeartHandshake, BookOpenText,
+  Sparkles, Grid3x3, CircleDot, Layers, HeartHandshake,
   ScrollText, Orbit, PenLine, Crown, Lock, ArrowRight,
 } from 'lucide-react';
 import { arcanaById, arcanaRoman } from '@domain/index';
@@ -94,7 +94,6 @@ export function DashboardPage() {
         <ModuleCard to="/app/matriz" icon={<Grid3x3 className="h-5 w-5" />} title="Minha Matriz" desc="As 32 posições, propósitos, canais e chakras." available />
         <ModuleCard to="/app/ciclos" icon={<CircleDot className="h-5 w-5" />} title="Ciclos da Vida" desc="Roda 0–80 e os 16 capítulos de cinco energias." available />
         <ModuleCard to="/app/arquetipos" icon={<Layers className="h-5 w-5" />} title="Conexão Arquetípica" desc="As 22 energias e suas manifestações." available />
-        <ModuleCard to="/app/templo" icon={<BookOpenText className="h-5 w-5" />} title="Templo Interior" desc="Meditações, mantras e práticas simbólicas." available />
         <ModuleCard to="/app/oraculo" icon={<Orbit className="h-5 w-5" />} title="Meu Oráculo" desc="Um espaço para perguntas, descobertas e reflexões. Requer acesso ativo." available={false} />
         <ModuleCard to="/app/planos" icon={<Crown className="h-5 w-5" />} title="Planos e leituras" desc="Essência, Jornada e leituras tradicionais." available={false} />
       </section>
