@@ -372,6 +372,9 @@ export const MatrixDiagram = memo(function MatrixDiagram({
   );
 });
 
+/** Códigos longos não cabem na coluna da lista — exibição abreviada. */
+const SHORT_CODE: Partial<Record<HouseCode, string>> = { DINHEIRO: 'DIN' };
+
 /** Alternativa acessível em lista: mesma informação do diagrama em texto. */
 export function MatrixHouseList({
   positions,
@@ -409,7 +412,7 @@ export function MatrixHouseList({
                 active && 'bg-plum',
               )}
             >
-              <span className="t-caption w-8 shrink-0 font-medium text-lavender">{house.code}</span>
+              <span className="t-caption w-8 shrink-0 font-medium text-lavender">{SHORT_CODE[house.code] ?? house.code}</span>
               <span className="t-matrix-number flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line-strong text-[0.95rem] text-ivory">
                 {value}
               </span>

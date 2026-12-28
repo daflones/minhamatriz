@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import { arcanaById, arcanaRoman, computeNatalMatrix, computePrimary, computeWheelIntervals, jointResult, karmicKeyString, parseBirthDate, RELATION_TYPES, type HouseCode, type JointMatrixResult, type RelationType } from '@domain/index';
+import { arcanaById, arcanaRoman, computeNatalMatrix, computePrimary, computeWheelIntervals, findJointProgram, jointResult, karmicArcanaNames, karmicKeyString, parseBirthDate, RELATION_TYPES, type HouseCode, type JointMatrixResult, type RelationType } from '@domain/index';
 import { persistMatrix, persistProfileInfo } from './matrix-persistence';
 import { sparkCelebration } from '@/components/effects/effects';
 import { useMatrix, type GenderOption } from './matrix-context';
@@ -453,6 +453,8 @@ function JointResult({ data, user, selected, onSelectHouse }: {
   // Só as 13 posições com núcleo de conexão são selecionáveis — as demais
   // casas da matriz conjunta não têm nomenclatura/edição do vínculo.
   const jointSelected = selected && CONNECTION_CODES.includes(selected) ? selected : null;
+  const jointProgram = findJointProgram(joint.karmicKey);
+  const karmicNames = karmicArcanaNames(joint.karmicKey);
   const onSelectJointHouse = (code: HouseCode) => {
     if (CONNECTION_CODES.includes(code)) onSelectHouse(code);
   };
@@ -501,6 +503,23 @@ function JointResult({ data, user, selected, onSelectHouse }: {
               )}
             </div>
 
+            {/* Bagagem kármica compartilhada — destaque do vínculo */}
+            <div className="rounded-2xl border border-gold/50 bg-gradient-to-b from-gold/15 to-gold/5 p-5">
+              <p className="t-eyebrow text-gold">Bagagem kármica compartilhada</p>
+              <p className="t-h3 mt-2 text-ivory">
+                {jointProgram?.title || `Programa conjunto ${karmicKeyString(joint.karmicKey)}`}
+              </p>
+              <p className="t-matrix-number mt-2 text-2xl text-gold">
+                Chave {karmicKeyString(joint.karmicKey)}
+              </p>
+              <p className="t-caption mt-2 text-lavender">
+                Tríade do vínculo: {karmicNames[0]} → {karmicNames[1]} → {karmicNames[2]}
+              </p>
+              <p className="t-caption mt-3 text-lavender/80">
+                O programa que os dois carregam juntos — a leitura completa está na Conexão de Almas.
+              </p>
+            </div>
+
             {/* Nove pontos do vínculo */}
             <div className="rounded-2xl border border-gold/25 bg-gold/5 p-5">
               <p className="t-eyebrow text-gold">Nove pontos do vínculo</p>
@@ -512,9 +531,6 @@ function JointResult({ data, user, selected, onSelectHouse }: {
                   </div>
                 ))}
               </div>
-              <p className="t-caption mt-3 text-lavender">
-                Bagagem compartilhada: chave {karmicKeyString(joint.karmicKey)}
-              </p>
               <Button
                 className="mt-4 w-full"
                 onClick={() => navigate(user ? '/app/conexoes' : '/cadastro')}
