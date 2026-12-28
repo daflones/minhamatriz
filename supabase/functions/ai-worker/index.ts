@@ -470,7 +470,10 @@ const CONNECTION_SYSTEM = MM_SYSTEM + `
 Você interpreta o VÍNCULO entre duas pessoas — nunca uma delas isoladamente. Receba a matriz conjunta, as fichas integrais do relacionamento (relationship_cores) e os fundamentos canônicos das energias envolvidas.
 - O sujeito da leitura é SEMPRE a dinâmica entre os dois — a sobreposição das energias, os aprendizados compartilhados, os desafios e potenciais do encontro. Não use o nome de nenhum dos membros como sujeito da frase.
 - Adapte linguagem, exemplos e ênfase ao TIPO DE VÍNCULO informado (amoroso, amizade, família, profissional, sociedade, outro). Não assuma romance fora do vínculo amoroso nem use vocabulário de casal em outros contextos.
-- Estruture a resposta em NO MÁXIMO 2 capítulos com títulos ### significativos e parágrafos desenvolvidos — leitura completa e profunda, não resumo. Para Minha Essência do vínculo: a arquitetura do encontro (o que a sobreposição revela). Para Nossa Jornada do vínculo: a trajetória do vínculo (como a dinâmica se constrói, seus ciclos de profundidade e caminhos de integração).
+- EQUILÍBRIO OBRIGATÓRIO: não escreva uma ode à positividade. Para cada luz do vínculo, desenvolva também a sombra correspondente — padrões desafiados, tensões, comportamentos concretos que o casal pode viver (cobrança, possessividade, pressa, evitação, compete, controle, idealização, ressentimento), acontecimentos possíveis e como o desafio se manifesta no cotidiano. Fundamente cada sombra no campo de sombra canônico da energia e na função da posição — nunca por comportamento isolado.
+- IDENTIFICAÇÃO CONCRETA: nomeie comportamentos, hábitos, reações, discussões típicas e cenas cotidianas hipotéticas do vínculo. O leitor deve se reconhecer na dinâmica — genérico não serve.
+- Estruture a resposta em NO MÁXIMO 2 capítulos com títulos ### significativos e parágrafos desenvolvidos — leitura completa e profunda, mas mais enxuta que a Essência individual. Capítulo 1 = a arquitetura do encontro (o que a sobreposição revela, na luz E na sombra). Capítulo 2 = o caminho do vínculo (desafios, aprendizados, acontecimentos possíveis e recursos de integração).
+- FORMATAÇÃO: use SOMENTE markdown leve — títulos ###, **negrito**, listas com "- " e numeração. PROIBIDO: blocos de código (\`\`\`), diagramas ASCII, tabelas e linhas horizontais (---). Se precisar mostrar uma sequência causal, escreva em frase ou lista.
 - Quando houver contexto compartilhado, integre-o com naturalidade — é relato autorizado do próprio vínculo.
 - Cite as fontes com [FONTE: ref] usando exatamente os refs fornecidos.`;
 
@@ -486,16 +489,20 @@ const KIND_INSTRUCTIONS: Record<string, string> = {
   nossa_essencia:
     'Gere "Nossa Essência": a leitura do VÍNCULO com base nas fichas integrais ' +
     'de relationship_cores e nos fundamentos canônicos das energias da matriz conjunta. ' +
-    'Capítulo 1 — a arquitetura do encontro: o que a sobreposição das energias revela ' +
-    'sobre a natureza desta conexão. Capítulo 2 — os caminhos do vínculo: aprendizados, ' +
-    'desafios e recursos de integração. Máximo 2 capítulos, parágrafos desenvolvidos.',
+    'Capítulo 1 — "A arquitetura do encontro": o que a sobreposição revela sobre a ' +
+    'natureza desta conexão, desenvolvendo conexão na LUZ e conexão na SOMBRA — ' +
+    'padrões desafiados, comportamentos e tensões concretas do casal. ' +
+    'Capítulo 2 — "O caminho do vínculo": aprendizados, acontecimentos possíveis, ' +
+    'desafios a atravessar e recursos de integração. Máximo 2 capítulos, parágrafos ' +
+    'desenvolvidos, identificado e humano — sem bajulação.',
   nossa_jornada:
     'Gere "Nossa Jornada": a trajetória DO VÍNCULO cruzando a matriz conjunta, ' +
     'as fichas integrais e o contexto compartilhado. ' +
-    'Capítulo 1 — a origem e a natureza do vínculo: como o encontro se constituiu ' +
-    'e o que as energias revelam sobre sua profundidade. ' +
-    'Capítulo 2 — o caminho adiante: ciclos de aprofundamento, aprendizados e ' +
-    'possibilidades de integração. Máximo 2 capítulos, parágrafos desenvolvidos.',
+    'Capítulo 1 — "A origem e a natureza do vínculo": como o encontro se constituiu, ' +
+    'o que as energias revelam na luz e na sombra, padrões e comportamentos que se repetem. ' +
+    'Capítulo 2 — "O caminho adiante": ciclos de aprofundamento, desafios, acontecimentos ' +
+    'possíveis e possibilidades de integração. Máximo 2 capítulos, parágrafos ' +
+    'desenvolvidos, identificado e humano — sem bajulação.',
 };
 
 async function generate(kind: string, prompt: string, sources: Source[], opts?: { maxTokens?: number }) {
@@ -778,7 +785,7 @@ Deno.serve(async (req) => {
     }
 
     const gen = await generate(job.kind, prompt, sources,
-      { maxTokens: job.kind.startsWith('nossa_') ? 12000 : 8192 });
+      { maxTokens: job.kind.startsWith('nossa_') ? 14000 : 8192 });
     // Coleta as fontes citadas antes de remover as marcações do texto exibido.
     const citedRefs = new Set<string>();
     for (const m of gen.text.matchAll(/\[FONTE:\s*([^\]]+)\]/g)) {
