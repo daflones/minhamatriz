@@ -203,6 +203,24 @@ export function CalculatorPage() {
                 )}
               </div>
 
+              {/* Conexão de Almas — cálculo gratuito dos nove pontos do vínculo */}
+              <div className="rounded-2xl border border-line bg-plum-deep/60 p-5">
+                <p className="t-eyebrow text-gold">Conexão de Almas</p>
+                <p className="t-h3 mt-2 text-ivory">Você × outra pessoa</p>
+                <p className="t-caption mt-2 text-lavender">
+                  Sobreponha sua matriz à de alguém especial — os nove pontos do
+                  vínculo são calculados gratuitamente.
+                </p>
+                <Button
+                  className="mt-4 w-full"
+                  variant="outline"
+                  onClick={() => navigate(user ? '/app/conexoes' : '/cadastro')}
+                >
+                  {user ? 'Criar uma conexão' : 'Criar conta para continuar'}
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <PreviewCard label="Personalidade" code="A" value={result.positions.A} onClick={() => onSelectHouse('A')} />
                 <PreviewCard label="Bagagem kármica" code="D" value={result.positions.D} onClick={() => onSelectHouse('D')} />

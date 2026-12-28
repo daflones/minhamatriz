@@ -336,8 +336,7 @@ export function ConexaoDetailPage() {
         <SoulConnectionHero />
       </header>
 
-      <SoulConnectionGate connectionId={conn.id}>
-      {/* Nove pontos */}
+      {/* Nove pontos — cálculo gratuito, como a matriz pessoal */}
       <section className="rounded-2xl border border-line bg-plum-deep/60 p-5">
         <p className="t-eyebrow mb-4 text-gold">Nove pontos do vínculo</p>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
@@ -351,6 +350,7 @@ export function ConexaoDetailPage() {
         </div>
       </section>
 
+      <SoulConnectionGate connectionId={conn.id}>
       {/* Interpretação editorial completa de cada ponto */}
       <JointCoreAccordion positions={joint.positions} relationType={conn.role} />
 
@@ -390,13 +390,15 @@ export function ConexaoDetailPage() {
         })()}
       </section>
 
+      </SoulConnectionGate>
+
+      {/* Diagrama da matriz conjunta — cálculo gratuito */}
       <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-4">
         <MatrixDiagram positions={joint.positions} wheelIntervals={computeWheelIntervals(joint.positions)} reveal />
         <p className="t-caption mt-2 text-center text-lavender">
           Matriz conjunta — sobreposição dos nove pontos de ambas as matrizes.
         </p>
       </div>
-      </SoulConnectionGate>
 
       {/* Upsell das leituras do vínculo — visível só para quem ainda não possui cada uma */}
       <ConnectionUpsell connectionId={conn.id} />
@@ -441,8 +443,9 @@ function SoulConnectionGate({ connectionId, children }: { connectionId: string; 
       <HeartHandshake className="mx-auto h-6 w-6 text-gold" />
       <h3 className="t-card mt-3 text-ivory">Conexão de Almas</h3>
       <p className="t-body mx-auto mt-2 max-w-md text-lavender">
-        A leitura da essência deste vínculo — nove pontos, bagagem compartilhada e
-        matriz conjunta. Aquisição avulsa, válida só para esta conexão.
+        A interpretação da essência deste vínculo — o significado de cada ponto,
+        a bagagem compartilhada e a leitura completa da conexão. Você já pode ver
+        os nove pontos calculados acima; a leitura profunda é uma aquisição avulsa.
       </p>
       {!user ? (
         <Button className="mt-5" asChild><Link to="/entrar">Entrar para continuar</Link></Button>

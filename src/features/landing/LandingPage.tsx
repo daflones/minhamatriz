@@ -393,9 +393,12 @@ export function LandingPage() {
                 <p className="t-caption text-lavender">por vínculo</p>
               </div>
             </div>
-            <Button variant="outline" className="mt-4" asChild>
-              <Link to="/calcular">Começar pela minha matriz <ArrowRight className="h-4 w-4" /></Link>
+            <Button className="mt-4" asChild>
+              <Link to="/calcular">Calcular minha conexão <ArrowRight className="h-4 w-4" /></Link>
             </Button>
+            <p className="t-caption mt-3 text-lavender/70">
+              Os nove pontos do vínculo são gratuitos — a leitura profunda é opcional.
+            </p>
           </Reveal>
         </div>
       </Section>
