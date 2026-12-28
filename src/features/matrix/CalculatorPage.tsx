@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import { arcanaById, arcanaRoman, computeNatalMatrix, computePrimary, computeWheelIntervals, jointResult, karmicKeyString, parseBirthDate, type HouseCode, type JointMatrixResult } from '@domain/index';
+import { arcanaById, arcanaRoman, computeNatalMatrix, computePrimary, computeWheelIntervals, jointResult, karmicKeyString, parseBirthDate, RELATION_TYPES, type HouseCode, type JointMatrixResult, type RelationType } from '@domain/index';
 import { persistMatrix, persistProfileInfo } from './matrix-persistence';
 import { sparkCelebration } from '@/components/effects/effects';
 import { useMatrix, type GenderOption } from './matrix-context';
@@ -30,10 +30,22 @@ const GENDERS: { value: GenderOption; label: string }[] = [
  * A matriz inteira é exibida sem corte (não escondemos números p/ forçar compra).
  * Prévias sugeridas pelo mestre: essência E, personalidade A, bagagem kármica.
  */
+type CalcMode = 'matriz' | 'conexao';
+
+interface JointPreview {
+  joint: JointMatrixResult;
+  myName: string;
+  otherName: string;
+  relation: RelationType;
+  myIso: string;
+  otherIso: string;
+}
+
 export function CalculatorPage() {
   const { result, birthDateIso, profile, calculate, setProfile } = useMatrix();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [mode, setMode] = React.useState<CalcMode>('matriz');
   const [iso, setIso] = React.useState(birthDateIso ?? '');
   const [fullName, setFullName] = React.useState(
     profile?.fullName ?? (user?.user_metadata?.display_name as string | undefined) ?? '',
@@ -42,6 +54,7 @@ export function CalculatorPage() {
   const [error, setError] = React.useState<string | null>(null);
   const [selected, setSelected] = React.useState<HouseCode | null>(null);
   const [sheetOpen, setSheetOpen] = React.useState(false);
+  const [joint, setJoint] = React.useState<JointPreview | null>(null);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,71 +82,109 @@ export function CalculatorPage() {
 
   return (
     <div className="mx-auto w-full max-w-[76rem] px-4 py-8 lg:py-14">
-      {/* Formulário compacto */}
+      {/* Seletor: matriz individual ou conexão de almas */}
       <section className="mx-auto max-w-2xl text-center">
         <p className="t-eyebrow text-gold">Cálculo gratuito</p>
-        <h1 className="t-h1 mt-3 text-ivory">
-          Descubra sua <em className="editorial-accent">matriz do destino</em>
-        </h1>
-        <p className="t-lead mt-4 text-lavender">
-          Informe seu nome, data de nascimento e gênero para visualizar as
-          32 posições, a roda da vida e os três propósitos — cálculo
-          determinístico, sem IA.
-        </p>
-        <form onSubmit={submit} className="mx-auto mt-8 flex w-full max-w-md flex-col items-stretch gap-4 text-left" noValidate>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="full-name">
-              Nome completo
-              <span className="ml-1 text-gold" aria-hidden="true">*</span>
-            </Label>
-            <Input
-              id="full-name"
-              autoComplete="name"
-              placeholder="Como você se apresenta"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-            />
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <DateField
-              id="birth-date"
-              value={iso}
-              onChange={setIso}
-              required
-            />
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="gender">
-                Gênero
-                <span className="ml-1 text-gold" aria-hidden="true">*</span>
-              </Label>
-              <select
-                id="gender"
-                value={gender}
-                onChange={(e) => setGender(e.target.value as GenderOption)}
-                className="flex h-11 w-full rounded-lg border border-line-strong bg-obsidian-sunken px-4 py-2 t-body text-ivory transition-colors focus-visible:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
-              >
-                <option value="" disabled>Selecione</option>
-                {GENDERS.map((g) => (
-                  <option key={g.value} value={g.value}>{g.label}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-          {error && (
-            <p role="alert" className="t-caption text-destructive-foreground">{error}</p>
-          )}
-          <Button type="submit" size="lg" disabled={!iso || !fullName.trim() || !gender} className="self-center">
-            Revelar minha matriz
-            <Sparkles className="h-4 w-4" />
-          </Button>
-        </form>
-        <p className="t-caption mt-3 text-lavender/70">
-          Gênero não altera os cálculos — ajuda a personalizar sua experiência.
-          Seus dados não vão a serviços de análise nem ficam em URLs públicas.
-        </p>
+        <div className="mt-5 inline-flex rounded-full border border-line bg-obsidian-sunken/70 p-1" role="tablist" aria-label="Tipo de cálculo">
+          {([
+            ['matriz', 'Minha matriz'],
+            ['conexao', 'Conexão de Almas'],
+          ] as const).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={mode === value}
+              onClick={() => setMode(value)}
+              className={`rounded-full px-5 py-2 t-ui transition-colors ${
+                mode === value ? 'bg-gold/15 text-gold' : 'text-lavender hover:text-ivory'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {mode === 'matriz' ? (
+          <>
+            <h1 className="t-h1 mt-4 text-ivory">
+              Descubra sua <em className="editorial-accent">matriz do destino</em>
+            </h1>
+            <p className="t-lead mt-4 text-lavender">
+              Informe seu nome, data de nascimento e gênero para visualizar as
+              32 posições, a roda da vida e os três propósitos — cálculo
+              determinístico, sem IA.
+            </p>
+            <form onSubmit={submit} className="mx-auto mt-8 flex w-full max-w-md flex-col items-stretch gap-4 text-left" noValidate>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="full-name">
+                  Nome completo
+                  <span className="ml-1 text-gold" aria-hidden="true">*</span>
+                </Label>
+                <Input
+                  id="full-name"
+                  autoComplete="name"
+                  placeholder="Como você se apresenta"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <DateField
+                  id="birth-date"
+                  value={iso}
+                  onChange={setIso}
+                  required
+                />
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="gender">
+                    Gênero
+                    <span className="ml-1 text-gold" aria-hidden="true">*</span>
+                  </Label>
+                  <select
+                    id="gender"
+                    value={gender}
+                    onChange={(e) => setGender(e.target.value as GenderOption)}
+                    className="flex h-11 w-full rounded-lg border border-line-strong bg-obsidian-sunken px-4 py-2 t-body text-ivory transition-colors focus-visible:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+                  >
+                    <option value="" disabled>Selecione</option>
+                    {GENDERS.map((g) => (
+                      <option key={g.value} value={g.value}>{g.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              {error && (
+                <p role="alert" className="t-caption text-destructive-foreground">{error}</p>
+              )}
+              <Button type="submit" size="lg" disabled={!iso || !fullName.trim() || !gender} className="self-center">
+                Revelar minha matriz
+                <Sparkles className="h-4 w-4" />
+              </Button>
+            </form>
+            <p className="t-caption mt-3 text-lavender/70">
+              Gênero não altera os cálculos — ajuda a personalizar sua experiência.
+              Seus dados não vão a serviços de análise nem ficam em URLs públicas.
+            </p>
+          </>
+        ) : (
+          <>
+            <h1 className="t-h1 mt-4 text-ivory">
+              Descubra a <em className="editorial-accent">conexão de almas</em>
+            </h1>
+            <p className="t-lead mt-4 text-lavender">
+              Informe os dados dos dois e o tipo de vínculo para sobrepor as
+              matrizes — os nove pontos, a roda e as 32 posições da conexão são
+              calculados gratuitamente, sem IA.
+            </p>
+            <JointForm onCalculated={setJoint} />
+          </>
+        )}
       </section>
 
-      {/* Resultado: mapa amplo + coluna de resumo */}
+      {/* Resultado: matriz individual */}
+      {mode === 'matriz' && (
+      <>
       <AnimatePresence>
         {result && (
           <motion.section
@@ -212,17 +263,24 @@ export function CalculatorPage() {
         )}
       </AnimatePresence>
 
-      {/* Conexão de Almas — cálculo gratuito dos nove pontos, antes do login */}
-      {result && birthDateIso && (
-        <SoulPreview myIso={birthDateIso} user={!!user} />
-      )}
-
-      {/* Lista acessível das 32 posições */}
+      {/* Lista acessível das 32 posições — matriz individual */}
       {result && (
         <section className="mt-10 rounded-2xl border border-line bg-obsidian-sunken/60 p-4 sm:p-6">
           <h2 className="t-card mb-2 text-ivory">Todas as posições</h2>
           <MatrixHouseList positions={result.positions} selectedHouse={selected} onSelectHouse={onSelectHouse} />
         </section>
+      )}
+      </>
+      )}
+
+      {/* Resultado: conexão de almas — mesmo layout da matriz individual */}
+      {mode === 'conexao' && joint && (
+        <JointResult
+          data={joint}
+          user={!!user}
+          selected={selected}
+          onSelectHouse={onSelectHouse}
+        />
       )}
 
       {/* Sheet mobile com detalhe */}
@@ -231,11 +289,11 @@ export function CalculatorPage() {
           <SheetHeader>
             <SheetTitle>Posição selecionada</SheetTitle>
           </SheetHeader>
-          {selected && result && (
+          {selected && (mode === 'conexao' ? joint?.joint.positions : result?.positions) && (
             <div className="mt-4">
               <HouseDetailPanel
                 code={selected}
-                positions={result.positions}
+                positions={(mode === 'conexao' ? joint?.joint.positions : result?.positions)!}
                 onOpenReading={() => setSheetOpen(false)}
                 compact
               />
@@ -254,96 +312,199 @@ const JOINT_POINTS = [
   ['R', 'Interseção'], ['DINHEIRO', 'Canal material'], ['Y', 'Recursos'],
 ] as const;
 
-/** Prévia gratuita da Conexão de Almas: informa a data da outra pessoa e vê
- *  os nove pontos + diagrama — sem conta. A leitura interpretativa exige
- *  cadastro e é uma aquisição à parte. */
-function SoulPreview({ myIso, user }: { myIso: string; user: boolean }) {
-  const navigate = useNavigate();
+/** Formulário da Conexão de Almas: dados dos dois + tipo de vínculo. */
+function JointForm({ onCalculated }: { onCalculated: (j: JointPreview) => void }) {
+  const { birthDateIso, profile } = useMatrix();
+  const [myName, setMyName] = React.useState(profile?.fullName ?? '');
+  const [myIso, setMyIso] = React.useState(birthDateIso ?? '');
+  const [otherName, setOtherName] = React.useState('');
   const [otherIso, setOtherIso] = React.useState('');
-  const [joint, setJoint] = React.useState<JointMatrixResult | null>(null);
+  const [relation, setRelation] = React.useState<RelationType>('romantic');
   const [error, setError] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
-    if (!otherIso) { setJoint(null); setError(null); return; }
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!myName.trim()) { setError('Informe o seu nome.'); return; }
+    if (!otherName.trim()) { setError('Informe o nome da outra pessoa.'); return; }
     try {
-      setJoint(jointResult(
+      const joint = jointResult(
         computePrimary(parseBirthDate(myIso)),
         computePrimary(parseBirthDate(otherIso)),
-      ));
+      );
       setError(null);
-    } catch {
-      setJoint(null);
-      setError('Data de nascimento inválida.');
+      onCalculated({
+        joint,
+        myName: myName.trim(),
+        otherName: otherName.trim(),
+        relation,
+        myIso,
+        otherIso,
+      });
+      trackEvent('matrix.calculated');
+      sparkCelebration();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Verifique as datas informadas.');
     }
-  }, [myIso, otherIso]);
+  };
 
   return (
-    <section className="mm-connection-header mt-12 rounded-2xl border border-gold/25 bg-gold/5 p-5 sm:p-8" aria-label="Conexão de Almas">
-      <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
-        <div className="min-w-0">
-          <p className="t-eyebrow text-gold">Conexão de Almas</p>
-          <h2 className="t-h2 mt-3 text-ivory">Você × outra pessoa</h2>
-          <p className="t-body mt-3 text-lavender">
-            Sobreponha sua matriz à de alguém especial. Os nove pontos do vínculo
-            e o diagrama são calculados gratuitamente — a interpretação profunda
-            fica disponível depois, dentro da sua conta.
-          </p>
-          <div className="mt-5 max-w-xs">
-            <DateField
-              id="soul-birth-date"
-              label="Data de nascimento da outra pessoa"
-              value={otherIso}
-              onChange={setOtherIso}
+    <form onSubmit={submit} className="mx-auto mt-8 flex w-full max-w-2xl flex-col items-stretch gap-5 text-left" noValidate>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <fieldset className="flex flex-col gap-3 rounded-xl border border-line bg-obsidian-sunken/50 p-4">
+          <legend className="t-eyebrow px-1 text-gold">Você</legend>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="joint-my-name">Nome</Label>
+            <Input
+              id="joint-my-name"
+              autoComplete="name"
+              placeholder="Como você se apresenta"
+              value={myName}
+              onChange={(e) => setMyName(e.target.value)}
             />
-            {error && <p role="alert" className="t-caption mt-2 text-destructive-foreground">{error}</p>}
           </div>
-        </div>
-
-        {joint ? (
-          <div className="min-w-0">
-            <p className="t-eyebrow mb-3 text-gold">Nove pontos do vínculo</p>
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-              {JOINT_POINTS.map(([key, label]) => (
-                <div key={key} className="rounded-lg border border-line bg-obsidian-sunken/60 p-2.5 text-center">
-                  <p className="t-caption text-[0.6rem] text-lavender">{label}</p>
-                  <p className="t-matrix-number mt-1 text-xl text-gold">{joint.positions[key]}</p>
-                  <p className="t-caption mt-0.5 text-ivory">{arcanaRoman(joint.positions[key])} — {arcanaById(joint.positions[key]).name}</p>
-                </div>
-              ))}
-            </div>
-            <p className="t-caption mt-3 text-lavender">
-              Bagagem compartilhada: chave {karmicKeyString(joint.karmicKey)}
-            </p>
-            <div className="mt-4 rounded-xl border border-line bg-obsidian-sunken/60 p-3">
-              <MatrixDiagram
-                positions={joint.positions}
-                wheelIntervals={computeWheelIntervals(joint.positions)}
-                reveal
-              />
-            </div>
-            <Button
-              className="mt-5 w-full sm:w-auto"
-              onClick={() => navigate(user ? '/app/conexoes' : '/cadastro')}
-            >
-              {user ? 'Salvar esta conexão' : 'Criar conta para salvar e ler'}
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-            {!user && (
-              <p className="t-caption mt-2 text-lavender/80">
-                O vínculo é mantido durante o cadastro.{' '}
-                <Link to="/entrar" className="text-gold underline-offset-2 hover:underline">Já tenho conta</Link>
-              </p>
-            )}
+          <DateField id="joint-my-date" label="Data de nascimento" value={myIso} onChange={setMyIso} required />
+        </fieldset>
+        <fieldset className="flex flex-col gap-3 rounded-xl border border-line bg-obsidian-sunken/50 p-4">
+          <legend className="t-eyebrow px-1 text-gold">Outra pessoa</legend>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="joint-other-name">Nome ou iniciais</Label>
+            <Input
+              id="joint-other-name"
+              placeholder="Nome ou apelido"
+              value={otherName}
+              onChange={(e) => setOtherName(e.target.value)}
+            />
           </div>
-        ) : (
-          <div className="flex items-center justify-center rounded-xl border border-dashed border-line p-8">
-            <p className="t-caption text-lavender/70">
-              Informe a data de nascimento ao lado para revelar os nove pontos do vínculo.
-            </p>
-          </div>
-        )}
+          <DateField id="joint-other-date" label="Data de nascimento" value={otherIso} onChange={setOtherIso} required />
+        </fieldset>
       </div>
-    </section>
+      <div className="flex flex-col gap-1.5 sm:max-w-xs">
+        <Label htmlFor="joint-relation">Tipo de vínculo</Label>
+        <select
+          id="joint-relation"
+          value={relation}
+          onChange={(e) => setRelation(e.target.value as RelationType)}
+          className="flex h-11 w-full rounded-lg border border-line-strong bg-obsidian-sunken px-4 py-2 t-body text-ivory transition-colors focus-visible:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+        >
+          {RELATION_TYPES.map((r) => (
+            <option key={r.id} value={r.id}>{r.label}</option>
+          ))}
+        </select>
+      </div>
+      {error && (
+        <p role="alert" className="t-caption text-destructive-foreground">{error}</p>
+      )}
+      <Button
+        type="submit"
+        size="lg"
+        disabled={!myIso || !otherIso || !myName.trim() || !otherName.trim()}
+        className="self-center"
+      >
+        Revelar a conexão
+        <Sparkles className="h-4 w-4" />
+      </Button>
+      <p className="t-caption text-center text-lavender/70">
+        Os cálculos são determinísticos e não usam IA. Seus dados não vão a
+        serviços de análise nem ficam em URLs públicas.
+      </p>
+    </form>
+  );
+}
+
+/** Resultado da conexão: mesmo layout da matriz individual — diagrama,
+ *  detalhe por posição, lista completa e CTA para salvar/ler. */
+function JointResult({ data, user, selected, onSelectHouse }: {
+  data: JointPreview;
+  user: boolean;
+  selected: HouseCode | null;
+  onSelectHouse: (code: HouseCode) => void;
+}) {
+  const navigate = useNavigate();
+  const { joint, myName, otherName, myIso, otherIso } = data;
+  const relationLabel = RELATION_TYPES.find((r) => r.id === data.relation)?.label ?? '';
+
+  return (
+    <>
+      <AnimatePresence>
+        <motion.section
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-12 grid gap-8 lg:grid-cols-[1fr_22rem]"
+          aria-label="Resultado da conexão"
+        >
+          <div className="rounded-2xl border border-line bg-obsidian-sunken/60 p-4 sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="t-card text-ivory">
+                Conexão: {myName.split(/\s+/)[0]} × {otherName.split(/\s+/)[0]}
+              </h2>
+              <p className="t-caption text-lavender">
+                {relationLabel} · {formatDateBR(myIso)} × {formatDateBR(otherIso)}
+              </p>
+            </div>
+            <MatrixDiagram
+              positions={joint.positions}
+              wheelIntervals={computeWheelIntervals(joint.positions)}
+              selectedHouse={selected}
+              onSelectHouse={onSelectHouse}
+              reveal
+            />
+            <p className="t-caption mt-3 text-center text-lavender">
+              Toque em uma posição para ver detalhes. A lista completa está abaixo.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-5">
+            <div className="rounded-2xl border border-line bg-plum-deep/60 p-5">
+              <p className="t-eyebrow text-gold">Detalhe da posição</p>
+              {selected ? (
+                <div className="mt-3">
+                  <HouseDetailPanel code={selected} positions={joint.positions} compact />
+                </div>
+              ) : (
+                <p className="t-body mt-3 text-lavender">Selecione uma casa no mapa.</p>
+              )}
+            </div>
+
+            {/* Nove pontos do vínculo */}
+            <div className="rounded-2xl border border-gold/25 bg-gold/5 p-5">
+              <p className="t-eyebrow text-gold">Nove pontos do vínculo</p>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {JOINT_POINTS.map(([key, label]) => (
+                  <div key={key} className="rounded-lg border border-line bg-obsidian-sunken/60 p-2 text-center">
+                    <p className="t-caption text-[0.55rem] leading-tight text-lavender">{label}</p>
+                    <p className="t-matrix-number mt-1 text-lg text-gold">{joint.positions[key]}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="t-caption mt-3 text-lavender">
+                Bagagem compartilhada: chave {karmicKeyString(joint.karmicKey)}
+              </p>
+              <Button
+                className="mt-4 w-full"
+                onClick={() => navigate(user ? '/app/conexoes' : '/cadastro')}
+              >
+                {user ? 'Salvar esta conexão' : 'Criar conta para salvar e ler'}
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+              {!user && (
+                <p className="t-caption mt-2 text-center text-lavender/80">
+                  O vínculo é mantido durante o cadastro.{' '}
+                  <Link to="/entrar" className="text-gold underline-offset-2 hover:underline">
+                    Já tenho conta
+                  </Link>
+                </p>
+              )}
+            </div>
+          </div>
+        </motion.section>
+      </AnimatePresence>
+
+      <section className="mt-10 rounded-2xl border border-line bg-obsidian-sunken/60 p-4 sm:p-6">
+        <h2 className="t-card mb-2 text-ivory">Todas as posições da conexão</h2>
+        <MatrixHouseList positions={joint.positions} selectedHouse={selected} onSelectHouse={onSelectHouse} />
+      </section>
+    </>
   );
 }
 
