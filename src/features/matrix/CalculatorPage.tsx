@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import { arcanaById, arcanaRoman, computeNatalMatrix, parseBirthDate, type HouseCode } from '@domain/index';
+import { arcanaById, arcanaRoman, computeNatalMatrix, computePrimary, computeWheelIntervals, jointResult, karmicKeyString, parseBirthDate, type HouseCode, type JointMatrixResult } from '@domain/index';
 import { persistMatrix, persistProfileInfo } from './matrix-persistence';
 import { sparkCelebration } from '@/components/effects/effects';
 import { useMatrix, type GenderOption } from './matrix-context';
@@ -203,24 +203,6 @@ export function CalculatorPage() {
                 )}
               </div>
 
-              {/* Conexão de Almas — cálculo gratuito dos nove pontos do vínculo */}
-              <div className="rounded-2xl border border-line bg-plum-deep/60 p-5">
-                <p className="t-eyebrow text-gold">Conexão de Almas</p>
-                <p className="t-h3 mt-2 text-ivory">Você × outra pessoa</p>
-                <p className="t-caption mt-2 text-lavender">
-                  Sobreponha sua matriz à de alguém especial — os nove pontos do
-                  vínculo são calculados gratuitamente.
-                </p>
-                <Button
-                  className="mt-4 w-full"
-                  variant="outline"
-                  onClick={() => navigate(user ? '/app/conexoes' : '/cadastro')}
-                >
-                  {user ? 'Criar uma conexão' : 'Criar conta para continuar'}
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
-
               <div className="grid grid-cols-2 gap-3">
                 <PreviewCard label="Personalidade" code="A" value={result.positions.A} onClick={() => onSelectHouse('A')} />
                 <PreviewCard label="Bagagem kármica" code="D" value={result.positions.D} onClick={() => onSelectHouse('D')} />
@@ -229,6 +211,11 @@ export function CalculatorPage() {
           </motion.section>
         )}
       </AnimatePresence>
+
+      {/* Conexão de Almas — cálculo gratuito dos nove pontos, antes do login */}
+      {result && birthDateIso && (
+        <SoulPreview myIso={birthDateIso} user={!!user} />
+      )}
 
       {/* Lista acessível das 32 posições */}
       {result && (
@@ -257,6 +244,106 @@ export function CalculatorPage() {
         </SheetContent>
       </Sheet>
     </div>
+  );
+}
+
+/** Nove pontos da matriz conjunta — mesmos rótulos de /app/conexoes. */
+const JOINT_POINTS = [
+  ['E', 'Essência do vínculo'], ['A', 'Retrato em conjunto'], ['B', 'Essência superior'],
+  ['W', 'Céu do vínculo'], ['K', 'Terra do vínculo'], ['AMOR', 'Canal relacional'],
+  ['R', 'Interseção'], ['DINHEIRO', 'Canal material'], ['Y', 'Recursos'],
+] as const;
+
+/** Prévia gratuita da Conexão de Almas: informa a data da outra pessoa e vê
+ *  os nove pontos + diagrama — sem conta. A leitura interpretativa exige
+ *  cadastro e é uma aquisição à parte. */
+function SoulPreview({ myIso, user }: { myIso: string; user: boolean }) {
+  const navigate = useNavigate();
+  const [otherIso, setOtherIso] = React.useState('');
+  const [joint, setJoint] = React.useState<JointMatrixResult | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!otherIso) { setJoint(null); setError(null); return; }
+    try {
+      setJoint(jointResult(
+        computePrimary(parseBirthDate(myIso)),
+        computePrimary(parseBirthDate(otherIso)),
+      ));
+      setError(null);
+    } catch {
+      setJoint(null);
+      setError('Data de nascimento inválida.');
+    }
+  }, [myIso, otherIso]);
+
+  return (
+    <section className="mm-connection-header mt-12 rounded-2xl border border-gold/25 bg-gold/5 p-5 sm:p-8" aria-label="Conexão de Almas">
+      <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+        <div className="min-w-0">
+          <p className="t-eyebrow text-gold">Conexão de Almas</p>
+          <h2 className="t-h2 mt-3 text-ivory">Você × outra pessoa</h2>
+          <p className="t-body mt-3 text-lavender">
+            Sobreponha sua matriz à de alguém especial. Os nove pontos do vínculo
+            e o diagrama são calculados gratuitamente — a interpretação profunda
+            fica disponível depois, dentro da sua conta.
+          </p>
+          <div className="mt-5 max-w-xs">
+            <DateField
+              id="soul-birth-date"
+              label="Data de nascimento da outra pessoa"
+              value={otherIso}
+              onChange={setOtherIso}
+            />
+            {error && <p role="alert" className="t-caption mt-2 text-destructive-foreground">{error}</p>}
+          </div>
+        </div>
+
+        {joint ? (
+          <div className="min-w-0">
+            <p className="t-eyebrow mb-3 text-gold">Nove pontos do vínculo</p>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+              {JOINT_POINTS.map(([key, label]) => (
+                <div key={key} className="rounded-lg border border-line bg-obsidian-sunken/60 p-2.5 text-center">
+                  <p className="t-caption text-[0.6rem] text-lavender">{label}</p>
+                  <p className="t-matrix-number mt-1 text-xl text-gold">{joint.positions[key]}</p>
+                  <p className="t-caption mt-0.5 text-ivory">{arcanaRoman(joint.positions[key])} — {arcanaById(joint.positions[key]).name}</p>
+                </div>
+              ))}
+            </div>
+            <p className="t-caption mt-3 text-lavender">
+              Bagagem compartilhada: chave {karmicKeyString(joint.karmicKey)}
+            </p>
+            <div className="mt-4 rounded-xl border border-line bg-obsidian-sunken/60 p-3">
+              <MatrixDiagram
+                positions={joint.positions}
+                wheelIntervals={computeWheelIntervals(joint.positions)}
+                reveal
+              />
+            </div>
+            <Button
+              className="mt-5 w-full sm:w-auto"
+              onClick={() => navigate(user ? '/app/conexoes' : '/cadastro')}
+            >
+              {user ? 'Salvar esta conexão' : 'Criar conta para salvar e ler'}
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+            {!user && (
+              <p className="t-caption mt-2 text-lavender/80">
+                O vínculo é mantido durante o cadastro.{' '}
+                <Link to="/entrar" className="text-gold underline-offset-2 hover:underline">Já tenho conta</Link>
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="flex items-center justify-center rounded-xl border border-dashed border-line p-8">
+            <p className="t-caption text-lavender/70">
+              Informe a data de nascimento ao lado para revelar os nove pontos do vínculo.
+            </p>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
